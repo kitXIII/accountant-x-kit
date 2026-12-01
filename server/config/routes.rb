@@ -5,5 +5,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       get "health", to: "health#show"
     end
+
+    match "*unmatched", to: "not_found#show", via: :all
   end
 end
