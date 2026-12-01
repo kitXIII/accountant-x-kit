@@ -2,14 +2,32 @@
 ruby = "4.0.10"
 node = "26.13.0"
 pnpm = "12.18.0"
+hk = "2.15.0"
+pkl = "0.33.1"
+betterleaks = "1.10.1"
+osv-scanner = "2.7.1"
+hadolint = "2.15.1"
+jactionlint = "2.7.0"
+shellcheck = "0.11.0"
+"github:oasdiff/oasdiff" = "1.41.0"
+"github:agent-sh/agnix" = "0.62.1"
+"npm:@commitlint/cli" = "21.3.0"
+"npm:oxfmt" = "0.81.0"
+
+[env]
+BETTERLEAKS_CONFIG = "{{config_root}}/.betterleaks.toml"
 
 [tasks.db]
 description = "Поднять PostgreSQL в Docker"
 run = "docker compose up -d --wait db"
 
+[tasks.hooks]
+description = "Установить git-хуки hk"
+run = "hk install"
+
 [tasks.setup]
 description = "Установить зависимости и подготовить базу"
-depends = ["db"]
+depends = ["db", "hooks"]
 dir = "server"
 run = [
   "bundle install",
@@ -23,7 +41,7 @@ depends = ["db"]
 run = ["docker compose up -d api", "pnpm -C client dev"]
 
 [tasks."check:server"]
-description = "Тесты, контракт и линтер Rails"
+description = "Тесты, контракт, линтер и анализ безопасности Rails"
 depends = ["db"]
 dir = "server"
 run = [
@@ -31,6 +49,7 @@ run = [
   "bundle exec rake rswag:specs:swaggerize",
   'test -z "$(git status --porcelain swagger)"',
   "bundle exec rubocop",
+  "bundle exec brakeman --quiet --no-pager --exit-on-warn --exit-on-error",
 ]
 
 [tasks."check:client"]
@@ -43,6 +62,41 @@ run = [
   "pnpm -C client test",
 ]
 
+[tasks."check:repo"]
+description = "Секреты, workflow, Dockerfile, формат, инструкции агентов, даты исключений"
+run = [
+  "hk check --all",
+  "betterleaks git --no-banner .",
+  "agnix --strict AGENTS.md",
+  "ruby scripts/check-review-dates.rb",
+]
+
+[tasks."check:contract"]
+description = "Обратная совместимость API с базовой веткой"
+run = '''
+set -e
+base="${BASE_REF:-origin/main}"
+git rev-parse --verify --quiet "$base" >/dev/null || { echo "нет $base: выполните git fetch" >&2; exit 1; }
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+git show "$base:server/swagger/v1/openapi.yaml" > "$tmp"
+oasdiff breaking --fail-on ERR "$tmp" server/swagger/v1/openapi.yaml
+'''
+
+[tasks."check:commits"]
+description = "Сообщения коммитов относительно базовой ветки"
+run = 'commitlint --from "${BASE_REF:-origin/main}" --to HEAD'
+
+[tasks."check:deps"]
+description = "Известные уязвимости в lock-файлах (сеть, запускается по расписанию)"
+run = "osv-scanner scan --lockfile server/Gemfile.lock --lockfile client/pnpm-lock.yaml"
+
 [tasks.check]
 description = "Все проверки, как в CI"
-depends = ["check:server", "check:client"]
+run = [
+  "mise run check:server",
+  "mise run check:client",
+  "mise run check:repo",
+  "mise run check:contract",
+  "mise run check:commits",
+]
