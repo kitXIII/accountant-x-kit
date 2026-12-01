@@ -1,0 +1,22 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+steps {
+    ["betterleaks"] = Builtins.betterleaks
+    ["jactionlint"] = Builtins.jactionlint
+    ["hadolint"] = Builtins.hadolint
+    ["oxfmt"] = (Builtins.oxfmt) {
+        glob = List("client/**/*.ts", "client/**/*.tsx", "client/**/*.js", "client/**/*.json", "client/**/*.css", "client/**/*.html")
+        exclude = List("client/src/api/generated/**", "**/pnpm-lock.yaml")
+    }
+}
+
+hooks {
+    ["commit-msg"] {
+        steps {
+            ["commitlint"] {
+                check = "commitlint --edit {{commit_msg_file}}"
+            }
+        }
+    }
+}

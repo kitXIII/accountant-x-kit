@@ -1,0 +1,9 @@
+# Исключения только для dev-окружения. Каждое исключение — узкое (путь и правило), с причиной и датой пересмотра.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dev-пароль PostgreSQL в compose.yaml, только для локальной базы (review 2027-06-01)"
+paths = ['''^compose\.yaml$''']
+targetRules = ["generic-password"]

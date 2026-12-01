@@ -1,5 +1,7 @@
 FROM ruby:4.0.10-slim
 
+# Dev-образ: версии apt-пакетов не закрепляем, образ пересобирается локально.
+# hadolint ignore=DL3008
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends build-essential libpq-dev git && \
     rm -rf /var/lib/apt/lists/*
