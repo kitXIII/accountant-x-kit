@@ -53,3 +53,14 @@
 ## Перед коммитом
 
 Выполните `mise run check`. Если упал `check:server` или `check:client` из-за изменённых файлов в `swagger/` или `generated/`, закоммитьте их вместе с изменением API.
+
+## Коммиты
+
+Формат: Conventional Commits — `<type>(<scope>): <description>`.
+
+- `type` — один из: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- `scope` — необязателен. Используйте `server`, `client`, `infra` или имя модуля (`api`, `errors`).
+- `description` — в повелительном наклонении, без точки в конце, до 72 символов. Можно на русском.
+- Breaking change: `!` после типа или scope (`feat(api)!: ...`) и блок `BREAKING CHANGE:` в теле коммита.
+- Тело коммита (необязательно) отделяется пустой строкой и объясняет «зачем».
+- Примеры: `feat(api): добавить эндпоинт счетов`, `fix(errors): не терять request_id при 500`, `test(server): покрыть коды ошибок`.
