@@ -1,5 +1,10 @@
 module Api
   class BaseController < ActionController::API
+    rescue_from StandardError do |error|
+      Rails.error.report(error, handled: true)
+      render_error("internal_error", :internal_server_error, "Внутренняя ошибка сервера")
+    end
+
     rescue_from Api::Error do |error|
       render_error(error.code, error.status, error.message, error.details)
     end
