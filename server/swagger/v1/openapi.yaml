@@ -1,0 +1,67 @@
+---
+openapi: 3.0.1
+info:
+  title: Accountant X API
+  version: v1
+paths:
+  "/api/v1/health":
+    get:
+      summary: Проверка работоспособности API
+      operationId: getHealth
+      tags:
+      - Health
+      responses:
+        '200':
+          description: сервис работает
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - status
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - ok
+servers:
+- url: http://localhost:3000
+components:
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              enum:
+              - bad_request
+              - unauthorized
+              - forbidden
+              - not_found
+              - conflict
+              - validation_failed
+              - internal_error
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                required:
+                - field
+                - code
+                properties:
+                  field:
+                    type: string
+                  code:
+                    type: string
+            request_id:
+              type: string

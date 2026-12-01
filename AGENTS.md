@@ -1,0 +1,55 @@
+# Accountant X — инструкции для агентов
+
+## Стек и структура
+
+- `server/` — Rails 8.1 (API-режим) + PostgreSQL, Ruby 4.0.10.
+- `client/` — React + Vite + TypeScript, клиент генерируется orval из OpenAPI.
+- `compose.yaml` — PostgreSQL и dev-контейнер API.
+- `mise.toml` — версии инструментов и **единая точка входа для всех служебных команд**.
+
+## Команды
+
+Используйте только `mise run <задача>`. Список задач: `mise tasks`.
+
+| Задача | Что делает |
+| --- | --- |
+| `mise run setup` | Зависимости Rails и npm, подготовка БД |
+| `mise run dev` | Запуск API в Docker и Vite на хосте |
+| `mise run check:server` | rspec → генерация спеки → проверка её актуальности → rubocop |
+| `mise run check:client` | orval → проверка актуальности клиента → typecheck → lint → test |
+| `mise run check` | Обе проверки, как в CI |
+
+Не запускайте `rails`, `rspec`, `pnpm` напрямую в обход задач, если для действия есть задача.
+
+## Контракт API
+
+- Источник правды — rswag-спеки в `server/spec/requests/api/v1/`.
+- Спека генерируется в `server/swagger/v1/openapi.yaml`, клиент — в `client/src/api/generated/`.
+- **Никогда не редактируйте вручную** `server/swagger/` и `client/src/api/generated/`. Они перегенерируются.
+- Новый эндпоинт: сначала rswag-спека с `operationId` (стабильное имя хука), затем реализация, затем `mise run check`.
+- Версия API — в URL (`/api/v1/...`). В `v1` допускаются только обратно совместимые изменения: новые необязательные поля и новые эндпоинты. Ломающие изменения — только в новой версии.
+- Клиент обращается к API по относительным путям `/api/...`, Vite проксирует их на `localhost:3000`.
+
+## Формат ошибок
+
+Все ошибки API имеют вид:
+
+```json
+{ "error": { "code": "...", "message": "...", "details": [{ "field": "...", "code": "..." }], "request_id": "..." } }
+```
+
+- `code` — только значения из `Api::Error::CODES` (`server/app/errors/api/error.rb`). Новый код добавляйте в список и в схему `Error` в `server/spec/swagger_helper.rb`.
+- Ошибки выбрасываются через `Api::Error` или обрабатываются в `Api::BaseController`. Не используйте `render json:` с ошибкой в обход этого механизма.
+- Клиентский разбор ошибок — `ApiError` в `client/src/api/client.ts`.
+
+## Правила разработки
+
+- Контроллеры API наследуются от `Api::BaseController` и лежат в `app/controllers/api/v1/`.
+- Для каждого нового типа ошибки добавляйте проверку в спеке (статус и структура тела).
+- Не добавляйте зависимости без необходимости. Минимализм — приоритет.
+- Не используйте SQLite и PGLite в тестах и разработке. Тесты идут против PostgreSQL из `compose.yaml`.
+- Конфигурация БД — в `server/config/database.yml`, через переменные `PGHOST`, `PGUSER`, `PGPASSWORD`. Не используйте `DATABASE_URL`: он перекрывает базы всех окружений, включая `test`.
+
+## Перед коммитом
+
+Выполните `mise run check`. Если упал `check:server` или `check:client` из-за изменённых файлов в `swagger/` или `generated/`, закоммитьте их вместе с изменением API.

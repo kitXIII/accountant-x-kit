@@ -1,0 +1,29 @@
+# See https://help.github.com/articles/ignoring-files for more about ignoring files.
+
+# Ignore bundler config.
+/.bundle
+
+# Ignore all logfiles and tempfiles.
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+
+# Ignore secrets.
+.env
+.env.*
+!.env.example
+/config/master.key
+/config/credentials/local.key
+
+# Ignore generated assets and bundled gems.
+/public/assets
+/vendor/bundle
+/node_modules
+
+# Ignore coverage output.
+/coverage/
+
+# Ignore editor and OS files.
+.DS_Store
+.byebug_history

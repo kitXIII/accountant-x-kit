@@ -1,0 +1,48 @@
+[tools]
+ruby = "4.0.10"
+node = "26.13.0"
+pnpm = "12.18.0"
+
+[tasks.db]
+description = "Поднять PostgreSQL в Docker"
+run = "docker compose up -d --wait db"
+
+[tasks.setup]
+description = "Установить зависимости и подготовить базу"
+depends = ["db"]
+dir = "server"
+run = [
+  "bundle install",
+  "bundle exec rails db:prepare",
+  "pnpm -C ../client install",
+]
+
+[tasks.dev]
+description = "Backend и frontend для разработки"
+depends = ["db"]
+run = ["docker compose up -d api", "pnpm -C client dev"]
+
+[tasks."check:server"]
+description = "Тесты, контракт и линтер Rails"
+depends = ["db"]
+dir = "server"
+run = [
+  "bundle exec rspec",
+  "bundle exec rake rswag:specs:swaggerize",
+  'test -z "$(git status --porcelain swagger)"',
+  "bundle exec rubocop",
+]
+
+[tasks."check:client"]
+description = "Клиент по закоммиченной спеке, типы, линт и тесты"
+run = [
+  "pnpm -C client orval",
+  'test -z "$(git status --porcelain client/src/api/generated)"',
+  "pnpm -C client typecheck",
+  "pnpm -C client lint",
+  "pnpm -C client test",
+]
+
+[tasks.check]
+description = "Все проверки, как в CI"
+depends = ["check:server", "check:client"]
