@@ -70,3 +70,17 @@
 - Breaking change: `!` после типа или scope (`feat(api)!: ...`) и блок `BREAKING CHANGE:` в теле коммита.
 - Тело коммита (необязательно) отделяется пустой строкой и объясняет «зачем».
 - Примеры: `feat(api): добавить эндпоинт счетов`, `fix(errors): не терять request_id при 500`, `test(server): покрыть коды ошибок`.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues в `kitXIII/accountant-x-kit`, через `gh`. См. `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Стандартные лейблы: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. См. `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` и `docs/adr/` в корне. См. `docs/agents/domain.md`.
