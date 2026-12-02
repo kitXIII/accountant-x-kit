@@ -1,0 +1,99 @@
+# Accountant X
+
+Rails API и React-клиент в одном репозитории.
+
+## Стек
+
+- **Backend** — Rails 8.1 в API-режиме, Ruby 4.0, PostgreSQL 18. Код в `server/`.
+- **Frontend** — React 19, Vite, TypeScript, TanStack Query. Код в `client/`.
+- **API-клиент** — генерируется из OpenAPI через orval, в `client/src/api/generated/`.
+- **Инструменты** — mise, Docker Compose, hk (git-хуки), commitlint.
+
+## Зависимости проекта
+
+- **[mise](https://mise.jdx.dev)** — обязательная зависимость. Через него ставятся все инструменты проекта, и все команды запускаются через `mise run <задача>`. Прямые вызовы `rails`, `rspec` и `pnpm` в обход задач не используются.
+- **Docker** — нужен для PostgreSQL и dev-контейнера API.
+
+Версии инструментов закреплены в `mise.toml`: Ruby 4.0.10, Node 26.13.0, pnpm 12.18.0, а также hk, betterleaks, osv-scanner, hadolint, jactionlint, shellcheck, oasdiff, agnix и commitlint. Свои версии Ruby и Node ставить не нужно: mise берёт их из `mise.toml`.
+
+Список задач: `mise tasks`.
+
+## Установка
+
+```sh
+mise install        # Устанавливает инструменты из mise.toml
+mise run setup      # Поднимает PostgreSQL, ставит git-хуки, gems и npm-пакеты, готовит базу
+```
+
+## Запуск для разработки
+
+```sh
+mise run dev
+```
+
+Запускает API в Docker на `localhost:3000` и Vite на хосте. Vite проксирует `/api` на API, клиент обращается к относительным путям `/api/...`.
+
+Только база данных:
+
+```sh
+mise run db
+```
+
+## Сборка
+
+```sh
+pnpm -C client build   # tsc -b и vite build
+```
+
+Сборка клиента проверяет типы. Полный прогон проверок описан ниже.
+
+## Контракт API
+
+- Источник правды — rswag-спеки в `server/spec/requests/api/v1/`.
+- Спека генерируется в `server/swagger/v1/openapi.yaml`, клиент — в `client/src/api/generated/`.
+- Эти два каталога **не редактируются вручную**. Их перегенерирует `mise run check`.
+- Версия API в URL (`/api/v1/...`). В `v1` допустимы только обратно совместимые изменения. Ломающие изменения идут в новую версию.
+- Ошибки имеют единый вид `{ "error": { "code", "message", "details", "request_id" } }`. Коды перечислены в `server/app/errors/api/error.rb`.
+
+Новый эндпоинт: сначала rswag-спека с `operationId`, затем реализация, затем `mise run check`. Задача `check:contract` сравнивает спеку с веткой `main` через oasdiff и падает на ломающих изменениях.
+
+## Проверки и тесты
+
+| Команда | Что делает |
+| --- | --- |
+| `mise run check` | Все проверки, как в CI |
+| `mise run check:server` | rspec, актуальность спеки, rubocop, brakeman |
+| `mise run check:client` | orval, актуальность клиента, typecheck, oxlint, vitest |
+| `mise run check:repo` | betterleaks (секреты), hk (workflow, Dockerfile, формат), agnix, даты исключений |
+| `mise run check:contract` | Совместимость API с `origin/main` |
+| `mise run check:commits` | Сообщения коммитов относительно `origin/main` |
+| `mise run check:deps` | Уязвимости в `Gemfile.lock` и `pnpm-lock.yaml` через OSV-Scanner |
+
+Тесты идут против PostgreSQL из `compose.yaml`. SQLite и PGLite не используются.
+
+`check:contract` и `check:commits` сравнивают с `origin/main`. Если ветка не загружена, выполните `git fetch`. В CI база задаётся через `BASE_REF`.
+
+Проверки запускаются последовательно: `orval` переписывает сгенерированный клиент, и параллельный запуск даёт ложные срабатывания.
+
+## Git-хуки и коммиты
+
+`mise run setup` ставит хуки hk:
+
+- `pre-commit` — betterleaks, hadolint, jactionlint, oxfmt на изменённых файлах.
+- `commit-msg` — commitlint.
+
+Хуки не заменяют `mise run check`: CI запускает именно его.
+
+Сообщения коммитов — Conventional Commits: `<type>(<scope>): <description>`. Правила описаны в `commitlint.config.mjs` и в `AGENTS.md`.
+
+## Ветки и слияние
+
+`main` защищён: изменения идут через pull request с зелёными проверками `check` и `deps`. Прямой пуш в `main`, force-push и удаление ветки запрещены. Мерж PR делает человек, см. `AGENTS.md`.
+
+## Исключения из проверок
+
+Исключения линтеров и секретов узкие, с причиной. Исключения секретов в `.betterleaks.toml` имеют дату пересмотра `(review YYYY-MM-DD)`. Просроченная дата роняет `mise run check`.
+
+## Для агентов
+
+Правила для AI-агентов — в `AGENTS.md`.
