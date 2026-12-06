@@ -31,7 +31,7 @@ mise run setup      # Поднимает PostgreSQL, ставит git-хуки, 
 mise run dev
 ```
 
-Запускает API в Docker на `localhost:3000` и Vite на хосте. Vite проксирует `/api` на API, клиент обращается к относительным путям `/api/...`.
+Запускает API в Docker на `localhost:3000` и Vite на хосте. Клиент открывается на `http://localhost:8080`, порт задан в `client/vite.config.ts`. Vite проксирует `/api` на API, клиент обращается к относительным путям `/api/...`.
 
 Только база данных:
 
