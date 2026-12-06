@@ -73,6 +73,11 @@
 
 ## Agent skills
 
+### Локальные навыки
+
+- Навыки проекта находятся в скрытом каталоге `.agents/skills/<skill-id>/SKILL.md`.
+- Если пользователь явно называет навык (`/<skill-id>`), загрузите его через Skill tool по точному ID, даже если его нет в предварительном списке навыков. Соблюдайте заданный самим навыком режим вызова: навыки с `disable-model-invocation: true` или `allow_implicit_invocation: false` вызываются только по явному запросу пользователя.
+
 ### Issue tracker
 
 GitHub Issues в `kitXIII/accountant-x-kit`, через `gh`. См. `docs/agents/issue-tracker.md`.
