@@ -15,5 +15,6 @@ export const ErrorErrorCode = {
   not_found: 'not_found',
   conflict: 'conflict',
   validation_failed: 'validation_failed',
+  too_many_requests: 'too_many_requests',
   internal_error: 'internal_error',
 } as const;

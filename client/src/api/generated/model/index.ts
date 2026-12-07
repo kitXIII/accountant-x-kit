@@ -5,6 +5,28 @@
  * OpenAPI spec version: v1
  */
 
+export * from './confirmEmail200';
+export * from './confirmEmail200User';
+export * from './confirmEmail200UserRole';
+export * from './confirmEmailBody';
+export * from './confirmEmailChange200';
+export * from './confirmEmailChange200User';
+export * from './confirmEmailChange200UserRole';
+export * from './confirmEmailChangeBody';
+export * from './createEmailChange202';
+export * from './createEmailChangeBody';
+export * from './createEmailConfirmation202';
+export * from './createEmailConfirmationBody';
+export * from './createPasswordReset202';
+export * from './createPasswordResetBody';
+export * from './createRegistration201';
+export * from './createRegistration201User';
+export * from './createRegistration201UserRole';
+export * from './createRegistrationBody';
+export * from './createSession201';
+export * from './createSession201User';
+export * from './createSession201UserRole';
+export * from './createSessionBody';
 export * from './error';
 export * from './errorError';
 export * from './errorErrorCode';
@@ -12,3 +34,8 @@ export * from './errorErrorDetailsItem';
 export * from './getCsrfToken200';
 export * from './getHealth200';
 export * from './getHealth200Status';
+export * from './getSession200';
+export * from './getSession200User';
+export * from './getSession200UserRole';
+export * from './updatePasswordReset200';
+export * from './updatePasswordResetBody';

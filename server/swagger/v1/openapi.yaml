@@ -22,6 +22,206 @@ paths:
                 properties:
                   csrf_token:
                     type: string
+  "/api/v1/email-change":
+    post:
+      summary: Запрос смены адреса электронной почты
+      operationId: createEmailChange
+      tags:
+      - Authentication
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '202':
+          description: подтверждение отправлено на новый адрес
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - message
+                properties:
+                  message:
+                    type: string
+        '401':
+          description: требуется вход в систему
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '409':
+          description: адрес недоступен для смены
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+                  format: email
+    patch:
+      summary: Подтверждение смены адреса электронной почты
+      operationId: confirmEmailChange
+      tags:
+      - Authentication
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: адрес электронной почты изменён
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    type: object
+                    required:
+                    - email
+                    - role
+                    - email_confirmed
+                    properties:
+                      email:
+                        type: string
+                        format: email
+                      role:
+                        type: string
+                        enum:
+                        - user
+                        - admin
+                      email_confirmed:
+                        type: boolean
+        '401':
+          description: ссылка недействительна или истекла
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
+  "/api/v1/email-confirmation":
+    post:
+      summary: Повторная отправка письма подтверждения
+      operationId: createEmailConfirmation
+      tags:
+      - Authentication
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '202':
+          description: запрос принят
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - message
+                properties:
+                  message:
+                    type: string
+        '429':
+          description: частота запросов превышена
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+                  format: email
+    patch:
+      summary: Подтверждение адреса электронной почты
+      operationId: confirmEmail
+      tags:
+      - Authentication
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: адрес подтверждён
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    type: object
+                    required:
+                    - email
+                    - role
+                    - email_confirmed
+                    properties:
+                      email:
+                        type: string
+                        format: email
+                      role:
+                        type: string
+                        enum:
+                        - user
+                        - admin
+                      email_confirmed:
+                        type: boolean
+        '401':
+          description: ссылка недействительна или истекла
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
   "/api/v1/health":
     get:
       summary: Проверка работоспособности API
@@ -42,9 +242,282 @@ paths:
                     type: string
                     enum:
                     - ok
+  "/api/v1/password-reset":
+    post:
+      summary: Запрос сброса пароля
+      operationId: createPasswordReset
+      tags:
+      - Authentication
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '202':
+          description: запрос принят
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - message
+                properties:
+                  message:
+                    type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+                  format: email
+    patch:
+      summary: Установка нового пароля
+      operationId: updatePasswordReset
+      tags:
+      - Authentication
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: пароль изменён
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - message
+                properties:
+                  message:
+                    type: string
+        '401':
+          description: ссылка сброса пароля недействительна или истекла
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              - password
+              - password_confirmation
+              properties:
+                token:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+  "/api/v1/registrations":
+    post:
+      summary: Регистрация пользователя
+      operationId: createRegistration
+      tags:
+      - Authentication
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: пользователь зарегистрирован, требуется подтверждение email
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    type: object
+                    required:
+                    - email
+                    - role
+                    - email_confirmed
+                    properties:
+                      email:
+                        type: string
+                        format: email
+                      role:
+                        type: string
+                        enum:
+                        - user
+                        - admin
+                      email_confirmed:
+                        type: boolean
+        '422':
+          description: ошибка валидации
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '403':
+          description: проверка CSRF-токена не пройдена
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              - password_confirmation
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+  "/api/v1/session":
+    post:
+      summary: Вход пользователя
+      operationId: createSession
+      tags:
+      - Authentication
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: пользователь вошёл
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    type: object
+                    required:
+                    - email
+                    - role
+                    - email_confirmed
+                    properties:
+                      email:
+                        type: string
+                        format: email
+                      role:
+                        type: string
+                        enum:
+                        - user
+                        - admin
+                      email_confirmed:
+                        type: boolean
+        '401':
+          description: email не подтверждён
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+    get:
+      summary: Текущий пользователь
+      operationId: getSession
+      tags:
+      - Authentication
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: пользователь аутентифицирован
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - user
+                properties:
+                  user:
+                    type: object
+                    required:
+                    - email
+                    - role
+                    - email_confirmed
+                    properties:
+                      email:
+                        type: string
+                        format: email
+                      role:
+                        type: string
+                        enum:
+                        - user
+                        - admin
+                      email_confirmed:
+                        type: boolean
+        '401':
+          description: сессия отозвана после блокировки пользователя
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    delete:
+      summary: Выход пользователя
+      operationId: destroySession
+      tags:
+      - Authentication
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: сессия завершена
 servers:
 - url: http://localhost:3000
 components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: _accountant_x_session
   schemas:
     Error:
       type: object
@@ -56,6 +529,8 @@ components:
           required:
           - code
           - message
+          - details
+          - request_id
           properties:
             code:
               type: string
@@ -66,6 +541,7 @@ components:
               - not_found
               - conflict
               - validation_failed
+              - too_many_requests
               - internal_error
             message:
               type: string
