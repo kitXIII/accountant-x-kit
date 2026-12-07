@@ -31,13 +31,30 @@ depends = ["db", "hooks"]
 dir = "server"
 run = [
   "bundle install",
+  "pnpm install",
   "bundle exec rails db:prepare",
   "pnpm -C ../client install",
 ]
 
+[tasks."assets:build"]
+description = "Собрать CSS админки для Rails"
+dir = "server"
+run = "bundle exec rails css:build"
+
+[tasks."check:assets"]
+description = "Проверить сборку fingerprinted Rails assets"
+dir = "server"
+run = '''
+set -e
+RAILS_ENV=production SECRET_KEY_BASE=assets-check bundle exec rails assets:precompile
+asset=$(find public/assets -maxdepth 1 -name "admin-*.css" -print -quit)
+test -n "$asset"
+grep -q -- "--bs-gutter-x" "$asset"
+'''
+
 [tasks.dev]
 description = "Backend и frontend для разработки"
-depends = ["db"]
+depends = ["db", "assets:build"]
 run = ["docker compose up -d api", "pnpm -C client dev"]
 
 [tasks.worker]
@@ -47,7 +64,7 @@ run = "RAILS_ENV=production bin/jobs"
 
 [tasks."check:server"]
 description = "Тесты, контракт, линтер и анализ безопасности Rails"
-depends = ["db"]
+depends = ["db", "check:assets"]
 dir = "server"
 run = [
   "bundle exec rspec",
@@ -94,7 +111,7 @@ run = 'commitlint --from "${BASE_REF:-origin/main}" --to HEAD'
 
 [tasks."check:deps"]
 description = "Известные уязвимости в lock-файлах (сеть, запускается по расписанию)"
-run = "osv-scanner scan --lockfile server/Gemfile.lock --lockfile client/pnpm-lock.yaml"
+run = "osv-scanner scan --lockfile server/Gemfile.lock --lockfile server/pnpm-lock.yaml --lockfile client/pnpm-lock.yaml"
 
 [tasks.check]
 description = "Все проверки, как в CI"
