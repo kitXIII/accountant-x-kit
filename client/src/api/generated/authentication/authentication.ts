@@ -629,6 +629,11 @@ export const useUpdatePasswordReset = <TError = Error,
   status: 201
 }
 
+export type createRegistrationResponse403 = {
+  data: Error
+  status: 403
+}
+
 export type createRegistrationResponse422 = {
   data: Error
   status: 422
@@ -637,7 +642,7 @@ export type createRegistrationResponse422 = {
 export type createRegistrationResponseSuccess = (createRegistrationResponse201) & {
   headers: Headers;
 };
-export type createRegistrationResponseError = (createRegistrationResponse422) & {
+export type createRegistrationResponseError = (createRegistrationResponse403 | createRegistrationResponse422) & {
   headers: Headers;
 };
 

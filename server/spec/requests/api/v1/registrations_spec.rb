@@ -93,6 +93,47 @@ RSpec.describe "Registrations", type: :request do
         end
       end
 
+      response "403", "проверка CSRF-токена не пройдена" do
+        schema "$ref" => "#/components/schemas/Error"
+
+        let(:registration) do
+          {
+            email: "new.user@example.test",
+            password: TestCredentials::CURRENT,
+            password_confirmation: TestCredentials::CURRENT
+          }
+        end
+        let(:"X-CSRF-Token") { "invalid-token" }
+
+        run_test! do |response|
+          expect(response.parsed_body).to include(
+            "error" => include(
+              "code" => "forbidden",
+              "request_id" => be_present
+            )
+          )
+        end
+      end
+
+      it "отклоняет запрос регистрации без CSRF-токена" do
+        post "/api/v1/registrations",
+             params: {
+               registration: {
+                 email: "new.user@example.test",
+                 password: TestCredentials::CURRENT,
+                 password_confirmation: TestCredentials::CURRENT
+               }
+             }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(response.parsed_body).to include(
+          "error" => include(
+            "code" => "forbidden",
+            "request_id" => be_present
+          )
+        )
+      end
+
       it "требует подтверждение пароля" do
         get "/api/v1/csrf-token"
         csrf_token = response.parsed_body.fetch("csrf_token")
