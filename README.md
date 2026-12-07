@@ -41,6 +41,16 @@ mise run dev
 
 Перед production-запуском настройте адрес отправителя (`MAILER_SENDER` или `action_mailer.from` в Rails credentials), хост ссылок (`APP_HOST` или `action_mailer.host`) и SMTP-параметры (`SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, при необходимости `SMTP_AUTHENTICATION`, либо `action_mailer.smtp` в credentials). Конкретный почтовый провайдер и его учётные данные выбираются при развёртывании; значения в репозитории не заданы.
 
+### Первый администратор
+
+Зарегистрируйте аккаунт обычным способом, подтвердите его email, затем назначьте роль администратора:
+
+```sh
+ADMIN_EMAIL=admin@example.com mise run db:seed
+```
+
+Seed завершится ошибкой, если `ADMIN_EMAIL` не задан, аккаунт не найден или email ещё не подтверждён. Повторный запуск безопасен.
+
 Только база данных:
 
 ```sh

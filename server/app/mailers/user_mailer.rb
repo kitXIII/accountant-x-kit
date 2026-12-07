@@ -29,12 +29,23 @@ class UserMailer < ApplicationMailer
     )
   end
 
+  def admin_email_change
+    @user = params[:user]
+    @token = params[:token]
+    deliver(
+      to: @user.pending_email,
+      subject: "Подтвердите новый адрес электронной почты",
+      parameter: "token",
+      path: "/admin/email-confirmation"
+    )
+  end
+
   private
 
-  def deliver(to:, subject:, parameter:)
+  def deliver(to:, subject:, parameter:, path: "/")
     host = Rails.application.config.action_mailer.default_url_options[:host] || "localhost:3000"
     scheme = Rails.env.production? ? "https" : "http"
-    url = "#{scheme}://#{host}/?#{parameter}=#{ERB::Util.url_encode(@token)}"
+    url = "#{scheme}://#{host}#{path}?#{parameter}=#{ERB::Util.url_encode(@token)}"
     mail(to:, subject:, body: "Для продолжения откройте ссылку:\n\n#{url}\n")
   end
 end

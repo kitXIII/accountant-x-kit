@@ -24,6 +24,18 @@ RSpec.describe "API CSRF protection", type: :request do
   end
 
   it "принимает токен сессии из HTML-админки" do
+    admin = User.create!(
+      email: "admin@example.test",
+      password: TestCredentials::CURRENT,
+      password_confirmation: TestCredentials::CURRENT,
+      email_confirmed_at: Time.current,
+      role: :admin
+    )
+    get "/api/v1/csrf-token"
+    csrf_token = response.parsed_body.fetch("csrf_token")
+    post "/api/v1/session",
+         params: { session: { email: admin.email, password: TestCredentials::CURRENT } },
+         headers: { "X-CSRF-Token" => csrf_token }
     get "/admin"
     token = response.body.match(/name="csrf-token" content="([^"]+)"/)[1]
 
@@ -33,9 +45,20 @@ RSpec.describe "API CSRF protection", type: :request do
   end
 
   it "сохраняет API-сессию после перехода в HTML-админку" do
+    admin = User.create!(
+      email: "admin@example.test",
+      password: TestCredentials::CURRENT,
+      password_confirmation: TestCredentials::CURRENT,
+      email_confirmed_at: Time.current,
+      role: :admin
+    )
     get "/api/v1/csrf-token"
     token = response.parsed_body.fetch("csrf_token")
+    post "/api/v1/session",
+         params: { session: { email: admin.email, password: TestCredentials::CURRENT } },
+         headers: { "X-CSRF-Token" => token }
     get "/admin"
+    token = response.body.match(/name="csrf-token" content="([^"]+)"/)[1]
 
     post "/api/v1/unknown", headers: { "X-CSRF-Token" => token }
 

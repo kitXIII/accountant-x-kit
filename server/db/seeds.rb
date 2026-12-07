@@ -7,3 +7,12 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+admin_email = ENV.fetch("ADMIN_EMAIL", "").strip.downcase
+raise "ADMIN_EMAIL не задан" if admin_email.blank?
+
+admin = User.find_by(email: admin_email)
+raise "Пользователь #{admin_email} не найден" unless admin
+raise "Email пользователя #{admin_email} не подтверждён" unless admin.email_confirmed?
+
+admin.admin! unless admin.admin?

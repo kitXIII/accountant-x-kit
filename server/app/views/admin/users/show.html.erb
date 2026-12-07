@@ -1,0 +1,77 @@
+<main class="container py-4">
+  <p><%= link_to "К списку пользователей", admin_users_path %></p>
+  <h1>Пользователь: <%= @user.email %></h1>
+
+  <% if params[:notice].present? %>
+    <p class="alert alert-success"><%= params[:notice] %></p>
+  <% end %>
+  <% if @user.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <ul>
+        <% @user.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <dl>
+    <dt>Email</dt>
+    <dd><%= @user.email %></dd>
+    <dt>Ожидает подтверждения</dt>
+    <dd><%= @user.pending_email.presence || "Нет" %></dd>
+    <dt>Роль</dt>
+    <dd><%= @user.role %></dd>
+    <dt>Статус</dt>
+    <dd><%= @user.blocked? ? "Заблокирован" : "Активен" %></dd>
+  </dl>
+
+  <%= form_with model: @user, url: admin_user_path(@user), method: :patch do |form| %>
+    <div class="mb-3">
+      <%= form.label :email, "Новый email", class: "form-label" %>
+      <%= form.email_field :email, value: @user.pending_email || @user.email, required: true, class: "form-control" %>
+    </div>
+    <%= form.submit "Отправить подтверждение email", class: "btn btn-primary" %>
+  <% end %>
+
+  <div class="d-flex gap-2 mt-3">
+    <% if @user.blocked? %>
+      <%= button_to "Разблокировать", unblock_admin_user_path(@user), method: :patch, class: "btn btn-success" %>
+    <% else %>
+      <%= button_to "Заблокировать", block_admin_user_path(@user), method: :patch, class: "btn btn-danger" %>
+    <% end %>
+
+    <%= form_with model: @user, url: role_admin_user_path(@user), method: :patch, class: "d-flex gap-2" do |form| %>
+      <%= form.label :role, "Роль", class: "visually-hidden" %>
+      <%= form.select :role, User.roles.keys, {}, class: "form-select" %>
+      <%= form.submit "Сохранить роль", class: "btn btn-secondary" %>
+    <% end %>
+  </div>
+
+  <%= button_to "Отправить письмо для сброса пароля",
+                password_reset_admin_user_path(@user),
+                method: :post,
+                class: "btn btn-outline-primary mt-3" %>
+
+  <h2 class="mt-4">Аудит</h2>
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Действие</th>
+        <th scope="col">Администратор</th>
+        <th scope="col">Время</th>
+        <th scope="col">Request ID</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @audit_events.each do |event| %>
+        <tr>
+          <td><%= event.action %></td>
+          <td><%= event.actor.email %></td>
+          <td><%= l(event.created_at, format: :long) %></td>
+          <td><%= event.request_id %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</main>

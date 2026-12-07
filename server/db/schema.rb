@@ -10,9 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_212500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "admin_audit_events", force: :cascade do |t|
+    t.bigint "actor_id", null: false
+    t.bigint "target_id", null: false
+    t.string "action", null: false
+    t.string "request_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_admin_audit_events_on_actor_id"
+    t.index ["target_id", "created_at"], name: "index_admin_audit_events_on_target_id_and_created_at"
+    t.index ["target_id"], name: "index_admin_audit_events_on_target_id"
+  end
 
   create_table "authentication_sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -197,6 +209,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
     t.index "lower((email)::text)", name: "index_users_on_lower_email", unique: true
   end
 
+  add_foreign_key "admin_audit_events", "users", column: "actor_id"
+  add_foreign_key "admin_audit_events", "users", column: "target_id"
   add_foreign_key "authentication_sessions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
