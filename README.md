@@ -50,10 +50,11 @@ mise run db
 ## Сборка
 
 ```sh
+mise run assets:build  # Bootstrap CSS для Rails admin
 pnpm -C client build   # tsc -b и vite build
 ```
 
-Сборка клиента проверяет типы. Полный прогон проверок описан ниже.
+Rails assets собираются независимо от React/Vite. Сборка клиента проверяет типы. Полный прогон проверок описан ниже.
 
 ## Контракт API
 
@@ -70,12 +71,12 @@ pnpm -C client build   # tsc -b и vite build
 | Команда | Что делает |
 | --- | --- |
 | `mise run check` | Все проверки, как в CI |
-| `mise run check:server` | rspec, актуальность спеки, rubocop, brakeman |
+| `mise run check:server` | Rails asset precompile, rspec, актуальность спеки, rubocop, brakeman |
 | `mise run check:client` | orval, актуальность клиента, typecheck, oxlint, vitest |
 | `mise run check:repo` | betterleaks (секреты), hk (workflow, Dockerfile, формат), agnix, даты исключений |
 | `mise run check:contract` | Совместимость API с `origin/main` |
 | `mise run check:commits` | Сообщения коммитов относительно `origin/main` |
-| `mise run check:deps` | Уязвимости в `Gemfile.lock` и `pnpm-lock.yaml` через OSV-Scanner |
+| `mise run check:deps` | Уязвимости в `Gemfile.lock` и клиентском/серверном `pnpm-lock.yaml` через OSV-Scanner |
 
 Тесты идут против PostgreSQL из `compose.yaml`. SQLite и PGLite не используются.
 

@@ -1,0 +1,11 @@
+{
+  "name": "accountant-x-server-assets",
+  "private": true,
+  "scripts": {
+    "build:css": "sass --no-source-map --quiet-deps --load-path=node_modules app/stylesheets/admin.scss app/assets/builds/admin.css --style=compressed"
+  },
+  "devDependencies": {
+    "bootstrap": "^5.3.8",
+    "sass": "^1.89.2"
+  }
+}

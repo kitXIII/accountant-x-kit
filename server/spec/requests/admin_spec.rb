@@ -8,6 +8,8 @@ RSpec.describe "Admin", type: :request do
     expect(response.media_type).to eq("text/html")
     expect(response.body).to include("Администрирование")
     expect(response.body).to include('name="csrf-token"')
+    expect(response.body).to match(%r{href="/assets/admin-[a-f0-9]+\.css"})
+    expect(response.body).not_to include("/@vite/")
     expect(response.headers["Set-Cookie"].downcase).to include("httponly", "samesite=lax")
     expect(ActiveRecord::SessionStore::Session.count).to be_positive
   end
