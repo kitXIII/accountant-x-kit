@@ -40,6 +40,11 @@ description = "Backend и frontend для разработки"
 depends = ["db"]
 run = ["docker compose up -d api", "pnpm -C client dev"]
 
+[tasks.worker]
+description = "Запустить production worker Solid Queue"
+dir = "server"
+run = "RAILS_ENV=production bin/jobs"
+
 [tasks."check:server"]
 description = "Тесты, контракт, линтер и анализ безопасности Rails"
 depends = ["db"]

@@ -33,6 +33,14 @@ mise run dev
 
 Запускает API в Docker на `localhost:3000` и Vite на хосте. Клиент открывается на `http://localhost:8080`, порт задан в `client/vite.config.ts`. Vite проксирует `/api` на API, клиент обращается к относительным путям `/api/...`.
 
+### Транзакционные письма и фоновые задачи
+
+В development Active Job использует `:async`, в тестах — тестовый адаптер. В production задания сохраняются в Solid Queue в основной PostgreSQL-БД. Worker запускается отдельно от Puma из той же версии приложения и с теми же настройками БД:
+
+Команда запуска: `mise run worker`.
+
+Перед production-запуском настройте адрес отправителя (`MAILER_SENDER` или `action_mailer.from` в Rails credentials), хост ссылок (`APP_HOST` или `action_mailer.host`) и SMTP-параметры (`SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, при необходимости `SMTP_AUTHENTICATION`, либо `action_mailer.smtp` в credentials). Конкретный почтовый провайдер и его учётные данные выбираются при развёртывании; значения в репозитории не заданы.
+
 Только база данных:
 
 ```sh
