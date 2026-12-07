@@ -37,10 +37,7 @@ mise run dev
 
 В development Active Job использует `:async`, в тестах — тестовый адаптер. В production задания сохраняются в Solid Queue в основной PostgreSQL-БД. Worker запускается отдельно от Puma из той же версии приложения и с теми же настройками БД:
 
-```sh
-cd server
-RAILS_ENV=production bin/jobs
-```
+Команда запуска: `mise run worker`.
 
 Перед production-запуском настройте адрес отправителя (`MAILER_SENDER` или `action_mailer.from` в Rails credentials), хост ссылок (`APP_HOST` или `action_mailer.host`) и SMTP-параметры (`SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, при необходимости `SMTP_AUTHENTICATION`, либо `action_mailer.smtp` в credentials). Конкретный почтовый провайдер и его учётные данные выбираются при развёртывании; значения в репозитории не заданы.
 
