@@ -10,9 +10,16 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_154418) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "authentication_sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_authentication_sessions_on_user_id"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.string "session_id", null: false
@@ -172,6 +179,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_154418) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "users", force: :cascade do |t|
+    t.string "email", null: false
+    t.string "password_digest", null: false
+    t.string "role", default: "user", null: false
+    t.datetime "email_confirmed_at"
+    t.datetime "blocked_at"
+    t.string "email_confirmation_token_digest"
+    t.datetime "email_confirmation_token_expires_at"
+    t.string "password_reset_token_digest"
+    t.datetime "password_reset_token_expires_at"
+    t.string "email_change_token_digest"
+    t.datetime "email_change_token_expires_at"
+    t.string "pending_email"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((email)::text)", name: "index_users_on_lower_email", unique: true
+  end
+
+  add_foreign_key "authentication_sessions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

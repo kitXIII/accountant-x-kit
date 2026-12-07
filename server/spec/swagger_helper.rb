@@ -19,6 +19,13 @@ RSpec.configure do |config|
         }
       ],
       components: {
+        securitySchemes: {
+          SessionCookie: {
+            type: :apiKey,
+            in: :cookie,
+            name: "_accountant_x_session"
+          }
+        },
         schemas: {
           Error: {
             type: :object,
@@ -26,11 +33,11 @@ RSpec.configure do |config|
             properties: {
               error: {
                 type: :object,
-                required: %w[code message],
+                required: %w[code message details request_id],
                 properties: {
                   code: {
                     type: :string,
-                    enum: %w[bad_request unauthorized forbidden not_found conflict validation_failed internal_error]
+                    enum: %w[bad_request unauthorized forbidden not_found conflict validation_failed too_many_requests internal_error]
                   },
                   message: { type: :string },
                   details: {

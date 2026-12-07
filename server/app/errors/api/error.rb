@@ -1,6 +1,6 @@
 module Api
   class Error < StandardError
-    CODES = %w[bad_request unauthorized forbidden not_found conflict validation_failed internal_error].freeze
+    CODES = %w[bad_request unauthorized forbidden not_found conflict validation_failed too_many_requests internal_error].freeze
 
     attr_reader :code, :status, :details
 

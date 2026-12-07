@@ -22,6 +22,10 @@ module Api
       render_error("validation_failed", :unprocessable_content, "Проверьте поля запроса", details)
     end
 
+    rescue_from ActiveRecord::RecordNotUnique do
+      render_error("conflict", :conflict, "Ресурс уже существует")
+    end
+
     rescue_from ActionController::ParameterMissing do |error|
       render_error("bad_request", :bad_request, error.message)
     end
@@ -36,6 +40,26 @@ module Api
       render json: {
         error: { code:, message:, details:, request_id: request.request_id }
       }, status:
+    end
+
+    def current_user
+      current_authentication_session&.user
+    end
+
+    def current_authentication_session
+      return @current_authentication_session if defined?(@current_authentication_session)
+
+      @current_authentication_session = AuthenticationSession.includes(:user).find_by(
+        id: session[:authentication_session_id]
+      )
+    end
+
+    def authenticate_user!
+      user = current_user
+      return if user && user.email_confirmed? && !user.blocked?
+
+      reset_session
+      raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: "Требуется вход в систему")
     end
   end
 end

@@ -10,6 +10,6 @@ import type { ErrorErrorDetailsItem } from './errorErrorDetailsItem';
 export type ErrorError = {
   code: ErrorErrorCode;
   message: string;
-  details?: ErrorErrorDetailsItem[];
-  request_id?: string;
+  details: ErrorErrorDetailsItem[];
+  request_id: string;
 };
