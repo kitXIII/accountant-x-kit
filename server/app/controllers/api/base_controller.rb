@@ -1,5 +1,9 @@
 module Api
   class BaseController < ActionController::API
+    include ActionController::RequestForgeryProtection
+
+    protect_from_forgery with: :exception
+
     rescue_from StandardError do |error|
       Rails.error.report(error, handled: true)
       render_error("internal_error", :internal_server_error, "Внутренняя ошибка сервера")
@@ -20,6 +24,10 @@ module Api
 
     rescue_from ActionController::ParameterMissing do |error|
       render_error("bad_request", :bad_request, error.message)
+    end
+
+    rescue_from ActionController::InvalidAuthenticityToken do
+      render_error("forbidden", :forbidden, "Проверка CSRF-токена не пройдена")
     end
 
     private
