@@ -31,7 +31,7 @@ export class ApiError extends Error {
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 const parseApiResponse = async <T>(response: Response): Promise<T> => {
-  const body = await response.json()
+  const body = response.status === 204 || response.status === 205 ? undefined : await response.json()
 
   if (!response.ok) {
     throw new ApiError(response.status, (body as ApiErrorBody).error)

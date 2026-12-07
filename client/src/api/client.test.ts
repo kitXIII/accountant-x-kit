@@ -23,6 +23,18 @@ describe('customFetch', () => {
     expect(fetch).toHaveBeenCalledOnce()
   })
 
+  it('возвращает undefined data для успешного ответа без тела', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, { csrf_token: 'csrf-token' }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetch)
+
+    const result = await customFetch<{ data: void; status: number }>('/api/v1/session', { method: 'DELETE' })
+
+    expect(result).toMatchObject({ data: undefined, status: 204 })
+  })
+
   it.each(['POST', 'PATCH', 'PUT', 'DELETE'])('получает CSRF-токен и добавляет его к запросу %s', async (method) => {
     const fetch = vi
       .fn()
