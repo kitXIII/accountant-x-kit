@@ -2,6 +2,18 @@
 
 Rails API и React-клиент в одном репозитории.
 
+## Границы приложения
+
+- **React SPA** — пользовательский интерфейс на `/`. В разработке Vite доступен на `http://localhost:8080`.
+- **JSON API** — Rails на `/api/v1`. В разработке API доступен на `http://localhost:3000`, а Vite проксирует запросы `/api` на него.
+- **Rails admin** — HTML-интерфейс на `/admin`, доступный в разработке на `http://localhost:3000/admin`. Он написан на ERB и оформлен Bootstrap; это отдельный от React интерфейс.
+
+Production-конфигурация раздачи SPA и маршрутизации между клиентом и Rails в репозитории не задана: её нужно определить при развёртывании.
+
+Регистрация и подтверждение email реализованы в Rails API. API и admin используют общую DB-backed Rails-сессию: браузер хранит её идентификатор в cookie `HttpOnly` с `SameSite=Lax` (в production cookie также `Secure`). Для изменяющих запросов API требуется CSRF-токен; клиент получает его с `/api/v1/csrf-token` и передаёт в `X-CSRF-Token`.
+
+Новые аккаунты получают роль `user`. Чтобы выдать роль администратора, сначала зарегистрируйте аккаунт и подтвердите email, затем задайте `ADMIN_EMAIL` и выполните `mise run db:seed` (подробности ниже). Google OAuth пока не реализован и остаётся отдельным будущим этапом.
+
 ## Стек
 
 - **Backend** — Rails 8.1 в API-режиме, Ruby 4.0, PostgreSQL 18. Код в `server/`.
@@ -39,7 +51,7 @@ mise run dev
 
 Команда запуска: `mise run worker`.
 
-Перед production-запуском настройте адрес отправителя (`MAILER_SENDER` или `action_mailer.from` в Rails credentials), хост ссылок (`APP_HOST` или `action_mailer.host`) и SMTP-параметры (`SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, при необходимости `SMTP_AUTHENTICATION`, либо `action_mailer.smtp` в credentials). Конкретный почтовый провайдер и его учётные данные выбираются при развёртывании; значения в репозитории не заданы.
+До production-запуска выберите почтового провайдера и настройте адрес отправителя (`MAILER_SENDER` или `action_mailer.from` в Rails credentials), хост ссылок (`APP_HOST` или `action_mailer.host`) и SMTP-параметры (`SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, при необходимости `SMTP_AUTHENTICATION`, либо `action_mailer.smtp` в credentials). Провайдер и его учётные данные в репозитории не заданы.
 
 ### Первый администратор
 
