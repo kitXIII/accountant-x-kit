@@ -1,0 +1,32 @@
+<main class="container py-4">
+  <h1>Пользователи</h1>
+
+  <%= form_with url: admin_users_path, method: :get, class: "row g-2 mb-4" do |form| %>
+    <div class="col-auto">
+      <%= form.label :query, "Поиск по email", class: "visually-hidden" %>
+      <%= form.search_field :query, value: params[:query], class: "form-control" %>
+    </div>
+    <div class="col-auto">
+      <%= form.submit "Найти", class: "btn btn-primary" %>
+    </div>
+  <% end %>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Email</th>
+        <th scope="col">Роль</th>
+        <th scope="col">Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr>
+          <td><%= link_to user.email, admin_user_path(user) %></td>
+          <td><%= user.role %></td>
+          <td><%= user.blocked? ? "Заблокирован" : "Активен" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</main>

@@ -21,6 +21,17 @@ BETTERLEAKS_CONFIG = "{{config_root}}/.betterleaks.toml"
 description = "Поднять PostgreSQL в Docker"
 run = "docker compose up -d --wait db"
 
+[tasks."db:migrate"]
+description = "Применить миграции Rails"
+dir = "server"
+run = "bundle exec rails db:migrate"
+
+[tasks."db:seed"]
+description = "Назначить admin подтверждённому ADMIN_EMAIL, если он задан"
+depends = ["db"]
+dir = "server"
+run = "bundle exec rails db:seed"
+
 [tasks.hooks]
 description = "Установить git-хуки hk"
 run = "hk install"
