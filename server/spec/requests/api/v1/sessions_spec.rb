@@ -113,7 +113,7 @@ RSpec.describe "Sessions", type: :request do
       operationId "getSession"
       tags "Authentication"
       produces "application/json"
-      security [{ SessionCookie: [] }]
+      security [ { SessionCookie: [] } ]
 
       response "200", "пользователь аутентифицирован" do
         schema type: :object,
@@ -182,7 +182,7 @@ RSpec.describe "Sessions", type: :request do
       operationId "destroySession"
       tags "Authentication"
       produces "application/json"
-      security [{ SessionCookie: [] }]
+      security [ { SessionCookie: [] } ]
       parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
 
       response "204", "сессия завершена" do
@@ -211,7 +211,6 @@ RSpec.describe "Sessions", type: :request do
           expect(response).to have_http_status(:unauthorized)
         end
       end
-
     end
   end
 end

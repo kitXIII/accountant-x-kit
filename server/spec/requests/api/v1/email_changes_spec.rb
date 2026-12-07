@@ -11,7 +11,7 @@ RSpec.describe "Email changes", type: :request do
       tags "Authentication"
       consumes "application/json"
       produces "application/json"
-      security [{ SessionCookie: [] }]
+      security [ { SessionCookie: [] } ]
 
       parameter name: :email_change, in: :body, schema: {
         type: :object,
@@ -126,7 +126,7 @@ RSpec.describe "Email changes", type: :request do
       tags "Authentication"
       consumes "application/json"
       produces "application/json"
-      security [{ SessionCookie: [] }]
+      security [ { SessionCookie: [] } ]
 
       parameter name: :email_change, in: :body, schema: {
         type: :object,

@@ -17,7 +17,7 @@ module Api
             code: "validation_failed",
             status: :unprocessable_content,
             message: "Подтвердите пароль",
-            details: [{ field: "password_confirmation", code: "blank" }]
+            details: [ { field: "password_confirmation", code: "blank" } ]
           )
         end
 
