@@ -12,10 +12,17 @@ RSpec.describe "Admin bootstrap seed", type: :request do
     ENV["ADMIN_EMAIL"] = original_admin_email
   end
 
-  it "fails closed when ADMIN_EMAIL is missing" do
+  it "does not fail or promote an account when ADMIN_EMAIL is missing" do
+    user = User.create!(
+      email: "member@example.test",
+      password: TestCredentials::CURRENT,
+      password_confirmation: TestCredentials::CURRENT,
+      email_confirmed_at: Time.current
+    )
     ENV.delete("ADMIN_EMAIL")
 
-    expect { run_seed }.to raise_error(RuntimeError, /ADMIN_EMAIL/)
+    expect { run_seed }.not_to raise_error
+    expect(user.reload).to be_user
   end
 
   it "fails closed when the account does not exist" do

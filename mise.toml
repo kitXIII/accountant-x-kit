@@ -27,7 +27,7 @@ dir = "server"
 run = "bundle exec rails db:migrate"
 
 [tasks."db:seed"]
-description = "Назначить admin подтверждённому ADMIN_EMAIL"
+description = "Назначить admin подтверждённому ADMIN_EMAIL, если он задан"
 depends = ["db"]
 dir = "server"
 run = "bundle exec rails db:seed"
