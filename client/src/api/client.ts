@@ -28,8 +28,36 @@ export class ApiError extends Error {
   }
 }
 
+const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+const getCsrfToken = async (): Promise<string> => {
+  const response = await fetch('/api/v1/csrf-token', {
+    method: 'GET',
+    credentials: 'same-origin',
+  })
+  const body = await response.json()
+
+  if (!response.ok) {
+    throw new ApiError(response.status, (body as ApiErrorBody).error)
+  }
+
+  return (body as { csrf_token: string }).csrf_token
+}
+
 export const customFetch = async <T>(url: string, options: RequestInit): Promise<T> => {
-  const response = await fetch(url, options)
+  const method = (options.method ?? 'GET').toUpperCase()
+  const requestOptions: RequestInit = {
+    ...options,
+    credentials: options.credentials ?? 'same-origin',
+  }
+
+  if (!safeMethods.has(method)) {
+    const headers = new Headers(options.headers)
+    headers.set('X-CSRF-Token', await getCsrfToken())
+    requestOptions.headers = headers
+  }
+
+  const response = await fetch(url, requestOptions)
   const body = await response.json()
 
   if (!response.ok) {
