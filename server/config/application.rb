@@ -7,7 +7,7 @@ require "active_job/railtie"
 require "active_record/railtie"
 # require "active_storage/engine"
 require "action_controller/railtie"
-# require "action_mailer/railtie"
+require "action_mailer/railtie"
 # require "action_mailbox/engine"
 # require "action_text/engine"
 require "action_view/railtie"
@@ -40,5 +40,21 @@ module Server
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    mailer_credentials = Rails.application.credentials.dig(:action_mailer) || {}
+    config.action_mailer.default_options = {
+      from: ENV["MAILER_SENDER"] || mailer_credentials[:from]
+    }.compact
+    config.action_mailer.default_url_options = {
+      host: ENV["APP_HOST"] || mailer_credentials[:host]
+    }.compact
+    smtp_credentials = mailer_credentials[:smtp] || {}
+    config.action_mailer.smtp_settings = {
+      address: ENV["SMTP_ADDRESS"] || smtp_credentials[:address],
+      port: ENV.fetch("SMTP_PORT", smtp_credentials[:port] || 587).to_i,
+      user_name: ENV["SMTP_USERNAME"] || smtp_credentials[:user_name],
+      password: ENV["SMTP_PASSWORD"] || smtp_credentials[:password],
+      authentication: ENV["SMTP_AUTHENTICATION"] || smtp_credentials[:authentication]
+    }.compact
   end
 end
