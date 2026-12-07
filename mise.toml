@@ -39,16 +39,18 @@ run = [
 [tasks."assets:build"]
 description = "Собрать CSS админки для Rails"
 dir = "server"
-run = "pnpm run build:css"
+run = "bundle exec rails css:build"
 
 [tasks."check:assets"]
 description = "Проверить сборку fingerprinted Rails assets"
 dir = "server"
-run = [
-  "RAILS_ENV=production SECRET_KEY_BASE=assets-check bundle exec rails assets:precompile",
-  'test -n "$(find public/assets -maxdepth 1 -name "admin-*.css" -print -quit)"',
-  'grep -q -- "--bs-gutter-x" "$(find public/assets -maxdepth 1 -name "admin-*.css" -print -quit)"',
-]
+run = '''
+set -e
+RAILS_ENV=production SECRET_KEY_BASE=assets-check bundle exec rails assets:precompile
+asset=$(find public/assets -maxdepth 1 -name "admin-*.css" -print -quit)
+test -n "$asset"
+grep -q -- "--bs-gutter-x" "$asset"
+'''
 
 [tasks.dev]
 description = "Backend и frontend для разработки"
