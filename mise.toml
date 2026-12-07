@@ -27,7 +27,7 @@ dir = "server"
 run = "bundle exec rails db:migrate"
 
 [tasks."db:seed"]
-description = "Назначить admin подтверждённому ADMIN_EMAIL, если он задан"
+description = "Создать dev-admin и назначить ADMIN_EMAIL, если он задан"
 depends = ["db"]
 dir = "server"
 run = "bundle exec rails db:seed"
@@ -44,6 +44,7 @@ run = [
   "bundle install",
   "pnpm install",
   "bundle exec rails db:prepare",
+  "bundle exec rails db:seed",
   "pnpm -C ../client install",
 ]
 
