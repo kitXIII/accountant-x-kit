@@ -14,6 +14,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_154418) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
+  create_table "sessions", force: :cascade do |t|
+    t.string "session_id", null: false
+    t.text "data"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["session_id"], name: "index_sessions_on_session_id", unique: true
+  end
+
   create_table "solid_queue_batch_executions", force: :cascade do |t|
     t.bigint "job_id", null: false
     t.bigint "batch_id", null: false

@@ -11,7 +11,9 @@ RSpec.describe "Unknown API route", type: :request do
   end
 
   it "обрабатывает неизвестный путь с любым HTTP-методом" do
-    post "/api/v1/health"
+    get "/api/v1/csrf-token"
+    token = response.parsed_body.fetch("csrf_token")
+    post "/api/v1/health", headers: { "X-CSRF-Token" => token }
 
     expect(response).to have_http_status(:not_found)
     expect(response.parsed_body.dig("error", "code")).to eq("not_found")

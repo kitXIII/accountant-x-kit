@@ -9,5 +9,6 @@ export * from './error';
 export * from './errorError';
 export * from './errorErrorCode';
 export * from './errorErrorDetailsItem';
+export * from './getCsrfToken200';
 export * from './getHealth200';
 export * from './getHealth200Status';

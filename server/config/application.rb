@@ -56,5 +56,13 @@ module Server
       password: ENV["SMTP_PASSWORD"] || smtp_credentials[:password],
       authentication: ENV["SMTP_AUTHENTICATION"] || smtp_credentials[:authentication]
     }.compact
+
+    config.session_store :active_record_store,
+                         key: "_accountant_x_session",
+                         secure: Rails.env.production?,
+                         httponly: true,
+                         same_site: :lax
+    config.middleware.use ActionDispatch::Cookies
+    config.middleware.use config.session_store, config.session_options
   end
 end

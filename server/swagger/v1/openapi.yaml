@@ -4,6 +4,24 @@ info:
   title: Accountant X API
   version: v1
 paths:
+  "/api/v1/csrf-token":
+    get:
+      summary: Получение CSRF-токена для browser-запросов
+      operationId: getCsrfToken
+      tags:
+      - Security
+      responses:
+        '200':
+          description: токен сессии
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - csrf_token
+                properties:
+                  csrf_token:
+                    type: string
   "/api/v1/health":
     get:
       summary: Проверка работоспособности API

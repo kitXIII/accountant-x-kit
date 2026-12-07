@@ -28,13 +28,42 @@ export class ApiError extends Error {
   }
 }
 
-export const customFetch = async <T>(url: string, options: RequestInit): Promise<T> => {
-  const response = await fetch(url, options)
+const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+const parseApiResponse = async <T>(response: Response): Promise<T> => {
   const body = await response.json()
 
   if (!response.ok) {
     throw new ApiError(response.status, (body as ApiErrorBody).error)
   }
+
+  return body as T
+}
+
+const getCsrfToken = async (): Promise<string> => {
+  const response = await fetch('/api/v1/csrf-token', {
+    method: 'GET',
+    credentials: 'same-origin',
+  })
+  const body = await parseApiResponse<{ csrf_token: string }>(response)
+  return body.csrf_token
+}
+
+export const customFetch = async <T>(url: string, options: RequestInit): Promise<T> => {
+  const method = (options.method ?? 'GET').toUpperCase()
+  const requestOptions: RequestInit = {
+    ...options,
+    credentials: options.credentials ?? 'same-origin',
+  }
+
+  if (!safeMethods.has(method)) {
+    const headers = new Headers(options.headers)
+    headers.set('X-CSRF-Token', await getCsrfToken())
+    requestOptions.headers = headers
+  }
+
+  const response = await fetch(url, requestOptions)
+  const body = await parseApiResponse<unknown>(response)
 
   return { data: body, status: response.status, headers: response.headers } as T
 }
