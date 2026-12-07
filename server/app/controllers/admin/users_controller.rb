@@ -46,10 +46,8 @@ module Admin
 
     def block
       @user = User.find(params[:id])
-      User.transaction do
-        User.order(:id).lock.load
-        @user.reload
-        if active_admin?(@user) && active_admin_count <= 1
+      with_users_locked(@user) do
+        if last_active_admin?(@user)
           @user.errors.add(:base, "Нельзя заблокировать последнего активного администратора")
         elsif !@user.blocked?
           @user.update!(blocked_at: Time.current)
@@ -81,12 +79,10 @@ module Admin
     def role
       @user = User.find(params[:id])
       requested_role = params.require(:user).fetch(:role).to_s
-      User.transaction do
-        User.order(:id).lock.load
-        @user.reload
+      with_users_locked(@user) do
         if !User.roles.key?(requested_role)
           @user.errors.add(:role, "недопустима")
-        elsif @user.admin? && requested_role != "admin" && active_admin?(@user) && active_admin_count <= 1
+        elsif @user.admin? && requested_role != "admin" && last_active_admin?(@user)
           @user.errors.add(:base, "Нельзя снять роль с последнего активного администратора")
         elsif requested_role == "admin"
           unless @user.admin?
@@ -134,6 +130,18 @@ module Admin
 
     def active_admin_count
       User.where(role: :admin, blocked_at: nil).where.not(email_confirmed_at: nil).count
+    end
+
+    def last_active_admin?(user)
+      active_admin?(user) && active_admin_count <= 1
+    end
+
+    def with_users_locked(user)
+      User.transaction do
+        User.order(:id).lock.load
+        user.reload
+        yield
+      end
     end
 
     def create_audit_event!(target, action)

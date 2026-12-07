@@ -15,7 +15,9 @@ RSpec.describe "Admin", type: :request do
     sign_in_as(role: :user)
 
     get "/admin"
+    expect(response).to have_http_status(:forbidden)
 
+    get "/admin/users"
     expect(response).to have_http_status(:forbidden)
   end
 

@@ -8,7 +8,7 @@ module Admin
       return if params[:confirmed] == "1"
 
       @token = params[:token].to_s
-      @user = user_for_token
+      @user = user_for_token(@token)
       return if @user&.token_matches?(:email_change, @token)
 
       render :show, status: :unprocessable_content
@@ -16,7 +16,7 @@ module Admin
 
     def create
       token = params[:token].to_s
-      user = User.find_by(email_change_token_digest: Digest::SHA256.hexdigest(token))
+      user = user_for_token(token)
       invalid = false
 
       if user
@@ -50,8 +50,8 @@ module Admin
 
     private
 
-    def user_for_token
-      user = User.find_by(email_change_token_digest: Digest::SHA256.hexdigest(@token))
+    def user_for_token(token)
+      user = User.find_by(email_change_token_digest: Digest::SHA256.hexdigest(token))
       user if user&.pending_email.present?
     end
   end
