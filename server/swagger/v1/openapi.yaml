@@ -321,9 +321,11 @@ paths:
                 password:
                   type: string
                   format: password
+                  minLength: 8
                 password_confirmation:
                   type: string
                   format: password
+                  minLength: 8
   "/api/v1/registrations":
     post:
       summary: Регистрация пользователя
@@ -391,9 +393,11 @@ paths:
                 password:
                   type: string
                   format: password
+                  minLength: 8
                 password_confirmation:
                   type: string
                   format: password
+                  minLength: 8
   "/api/v1/session":
     post:
       summary: Вход пользователя

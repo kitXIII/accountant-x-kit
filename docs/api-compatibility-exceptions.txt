@@ -1,0 +1,4 @@
+PATCH /api/v1/password-reset the `password` request property's minLength was set to `8`
+PATCH /api/v1/password-reset the `password_confirmation` request property's minLength was set to `8`
+POST /api/v1/registrations the `password` request property's minLength was set to `8`
+POST /api/v1/registrations the `password_confirmation` request property's minLength was set to `8`

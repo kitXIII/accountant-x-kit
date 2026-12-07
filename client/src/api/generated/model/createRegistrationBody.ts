@@ -7,6 +7,8 @@
 
 export type CreateRegistrationBody = {
   email: string;
+  /** @minLength 8 */
   password: string;
+  /** @minLength 8 */
   password_confirmation: string;
 };

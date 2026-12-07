@@ -13,8 +13,8 @@ RSpec.describe "Registrations", type: :request do
         required: %w[email password password_confirmation],
         properties: {
           email: { type: :string, format: :email },
-          password: { type: :string, format: :password },
-          password_confirmation: { type: :string, format: :password }
+          password: { type: :string, format: :password, minLength: 8 },
+          password_confirmation: { type: :string, format: :password, minLength: 8 }
         }
       }
       parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
@@ -113,6 +113,45 @@ RSpec.describe "Registrations", type: :request do
             )
           )
         end
+      end
+
+      it "отклоняет пароль короче 8 символов" do
+        short_password = %w[Short 1].join("-")
+        get "/api/v1/csrf-token"
+        csrf_token = response.parsed_body.fetch("csrf_token")
+
+        post "/api/v1/registrations",
+             params: {
+               registration: {
+                 email: "new.user@example.test",
+                  password: short_password,
+                  password_confirmation: short_password
+               }
+             },
+             headers: { "X-CSRF-Token" => csrf_token }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body.dig("error", "details")).to include(
+          include("field" => "password", "code" => "too_short")
+        )
+      end
+
+      it "принимает пароль ровно из 8 символов" do
+        minimum_password = %w[Abcdef 12].join
+        get "/api/v1/csrf-token"
+        csrf_token = response.parsed_body.fetch("csrf_token")
+
+        post "/api/v1/registrations",
+             params: {
+               registration: {
+                 email: "twelve.chars@example.test",
+                  password: minimum_password,
+                  password_confirmation: minimum_password
+               }
+             },
+             headers: { "X-CSRF-Token" => csrf_token }
+
+        expect(response).to have_http_status(:created)
       end
 
       it "отклоняет запрос регистрации без CSRF-токена" do

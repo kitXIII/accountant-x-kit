@@ -10,7 +10,7 @@
 
 if Rails.env.development?
   dev_admin_email = ENV.fetch("DEV_ADMIN_EMAIL", "admin@example.test").strip.downcase
-  dev_admin_password = ENV.fetch("DEV_ADMIN_PASSWORD", "password")
+  dev_admin_password = ENV.fetch("DEV_ADMIN_PASSWORD", "Password123!")
 
   raise "DEV_ADMIN_EMAIL не может быть пустым" if dev_admin_email.blank?
   raise "DEV_ADMIN_PASSWORD не может быть пустым" if dev_admin_password.blank?
