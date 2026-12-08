@@ -109,6 +109,10 @@ run = [
   "pnpm -C client test",
 ]
 
+[tasks."check:i18n"]
+description = "Пользовательские тексты с кириллицей только в i18n-файлах"
+run = "ruby scripts/check-i18n.rb"
+
 [tasks."check:repo"]
 description = "Секреты, workflow, Dockerfile, формат, инструкции агентов, даты исключений"
 run = [
@@ -143,6 +147,7 @@ description = "Все проверки, как в CI"
 run = [
   "mise run check:server",
   "mise run check:client",
+  "mise run check:i18n",
   "mise run check:repo",
   "mise run check:contract",
   "mise run check:commits",
