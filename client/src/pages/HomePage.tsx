@@ -1,22 +1,10 @@
-import { useNavigate } from 'react-router-dom'
-import { useQueryClient } from '@tanstack/react-query'
-import { getGetSessionQueryKey, useDestroySession } from '../api/generated/authentication/authentication'
+import type { GetSession200User } from '../api/generated/model'
 import { AuthCard } from '../components/AuthCard'
+import { useSignOut } from '../hooks/useSignOut'
 import { apiErrorMessage } from '../utils/authErrors'
 
-export function HomePage({ user }: { user: { email: string; role: string } }) {
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
-  const logout = useDestroySession()
-
-  const signOut = () => {
-    logout.mutate(undefined, {
-      onSuccess: async () => {
-        await queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey() })
-        navigate('/login', { replace: true })
-      },
-    })
-  }
+export function HomePage({ user }: { user: GetSession200User }) {
+  const { signOut, isPending, error } = useSignOut()
 
   return (
     <AuthCard eyebrow="Личный кабинет" title="Вы вошли">
@@ -35,13 +23,13 @@ export function HomePage({ user }: { user: { email: string; role: string } }) {
           Открыть админку
         </a>
       )}
-      {logout.error != null ? (
+      {error != null ? (
         <p className="form-error" role="alert">
-          {apiErrorMessage(logout.error, 'Не удалось завершить сеанс.')}
+          {apiErrorMessage(error, 'Не удалось завершить сеанс.')}
         </p>
       ) : null}
-      <button className="button button-primary" disabled={logout.isPending} onClick={signOut} type="button">
-        {logout.isPending ? 'Выходим…' : 'Выйти'}
+      <button className="button button-primary" disabled={isPending} onClick={signOut} type="button">
+        {isPending ? 'Выходим…' : 'Выйти'}
       </button>
     </AuthCard>
   )

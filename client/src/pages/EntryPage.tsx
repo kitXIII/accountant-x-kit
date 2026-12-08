@@ -1,8 +1,9 @@
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
+import type { GetSession200User } from '../api/generated/model'
 import { AuthCard } from '../components/AuthCard'
 import { EmailConfirmationPage } from './EmailConfirmationPage'
 
-export function EntryPage({ user }: { user?: { email: string; role: string } }) {
+export function EntryPage({ user }: { user?: GetSession200User }) {
   const [searchParams] = useSearchParams()
   const location = useLocation()
   const confirmationResult = (location.state as { confirmationResult?: string } | null)?.confirmationResult
