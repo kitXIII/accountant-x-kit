@@ -10,6 +10,7 @@ export function useSignOut() {
   const signOut = () => {
     logout.mutate(undefined, {
       onSuccess: async () => {
+        queryClient.setQueryData(getGetSessionQueryKey(), null)
         await queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey() })
         navigate('/login', { replace: true })
       },
