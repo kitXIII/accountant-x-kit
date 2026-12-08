@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert, Button, Group, TextInput } from '@mantine/core'
 import { useCreateEmailConfirmation } from '../api/generated/authentication/authentication'
 import { apiErrorMessage } from '../utils/authErrors'
+import { t } from '../i18n'
 
 export function ResendConfirmation({ initialEmail }: { initialEmail: string }) {
   const resend = useCreateEmailConfirmation()
@@ -20,7 +21,7 @@ export function ResendConfirmation({ initialEmail }: { initialEmail: string }) {
         <TextInput
           autoComplete="email"
           flex={1}
-          label="Отправить ссылку ещё раз"
+          label={t('resend.label')}
           onChange={(event) => setEmail(event.target.value)}
           required
           withAsterisk={false}
@@ -28,17 +29,17 @@ export function ResendConfirmation({ initialEmail }: { initialEmail: string }) {
           value={email}
         />
         <Button loading={resend.isPending} type="submit" variant="default">
-          Отправить
+          {t('resend.submit')}
         </Button>
       </Group>
       {sent && (
         <Alert color="green" mt="sm" role="status">
-          Если адрес можно подтвердить, письмо отправлено.
+          {t('resend.sent')}
         </Alert>
       )}
       {resend.error && (
         <Alert color="red" mt="sm" role="alert">
-          {apiErrorMessage(resend.error, 'Не удалось отправить письмо.')}
+          {apiErrorMessage(resend.error, t('resend.error'))}
         </Alert>
       )}
     </form>

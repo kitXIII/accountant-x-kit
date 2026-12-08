@@ -1,10 +1,11 @@
 import { Group, Stack, Text } from '@mantine/core'
 import type { GetSession200User } from '../api/generated/model'
 import { AuthCard } from '../components/AuthCard'
+import { t } from '../i18n'
 
 export function HomePage({ user }: { user: GetSession200User }) {
   return (
-    <AuthCard eyebrow="Личный кабинет" title="Вы вошли">
+    <AuthCard eyebrow={t('home.eyebrow')} title={t('home.title')}>
       <Stack component="dl" gap="xs" m={0}>
         <Group component="div" justify="space-between" wrap="nowrap">
           <Text c="dimmed" component="dt" m={0} size="sm">
@@ -16,7 +17,7 @@ export function HomePage({ user }: { user: GetSession200User }) {
         </Group>
         <Group component="div" justify="space-between" wrap="nowrap">
           <Text c="dimmed" component="dt" m={0} size="sm">
-            Роль
+            {t('home.role')}
           </Text>
           <Text component="dd" fw={500} m={0} size="sm">
             {user.role}

@@ -6,6 +6,7 @@ import { getGetSessionQueryKey, useCreateSession } from '../api/generated/authen
 import { AuthCard } from '../components/AuthCard'
 import { ResendConfirmation } from '../components/ResendConfirmation'
 import { apiErrorMessage } from '../utils/authErrors'
+import { t } from '../i18n'
 
 export function LoginPage() {
   const navigate = useNavigate()
@@ -32,15 +33,15 @@ export function LoginPage() {
   const confirmationNotice = (location.state as { confirmationResult?: string } | null)?.confirmationResult
 
   return (
-    <AuthCard eyebrow="Рады видеть вас снова" title="Вход">
+    <AuthCard eyebrow={t('login.eyebrow')} title={t('login.title')}>
       {confirmationNotice === 'success' && (
         <Alert color="green" role="status">
-          Email подтверждён. Теперь войдите в аккаунт.
+          {t('login.confirmed_notice')}
         </Alert>
       )}
       {confirmationNotice === 'invalid' && (
         <Alert color="red" role="alert">
-          Ссылка недействительна или устарела. Запросите новое письмо подтверждения.
+          {t('login.invalid_notice')}
         </Alert>
       )}
       <form onSubmit={submit}>
@@ -56,7 +57,7 @@ export function LoginPage() {
           />
           <PasswordInput
             autoComplete="current-password"
-            label="Пароль"
+            label={t('login.password_label')}
             onChange={(event) => setPassword(event.target.value)}
             required
             withAsterisk={false}
@@ -64,24 +65,24 @@ export function LoginPage() {
           />
           {login.error && (
             <Alert color="red" role="alert">
-              {apiErrorMessage(login.error, 'Неверный адрес или пароль.')}
+              {apiErrorMessage(login.error, t('login.error'))}
             </Alert>
           )}
           <Button loading={login.isPending} type="submit">
-            {login.isPending ? 'Входим…' : 'Войти'}
+            {login.isPending ? t('login.submitting') : t('login.submit')}
           </Button>
         </Stack>
       </form>
       <Stack gap="xs">
         <Anchor component="button" onClick={() => setShowResend((current) => !current)} size="sm" type="button">
-          Не пришло письмо? Отправить повторно
+          {t('login.resend_toggle')}
         </Anchor>
         {showResend && <ResendConfirmation initialEmail={email} />}
       </Stack>
       <Text size="sm" ta="center">
-        Нет аккаунта?{' '}
+        {t('login.register_prompt')}{' '}
         <Anchor component={Link} to="/register">
-          Зарегистрироваться
+          {t('login.register_link')}
         </Anchor>
       </Text>
     </AuthCard>
