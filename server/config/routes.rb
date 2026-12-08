@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
+  mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development? && defined?(LetterOpenerWeb::Engine)
+
   get "admin", to: "admin/dashboard#show"
   get "admin/users", to: "admin/users#index", as: :admin_users
   get "admin/email-confirmation", to: "admin/email_confirmations#show", as: :admin_email_confirmation
