@@ -3,6 +3,7 @@ import { Button, Stack, Text } from '@mantine/core'
 import type { GetSession200User } from '../api/generated/model'
 import { AuthCard } from '../components/AuthCard'
 import { EmailConfirmationPage } from './EmailConfirmationPage'
+import { t } from '../i18n'
 
 export function EntryPage({ user }: { user?: GetSession200User }) {
   const [searchParams] = useSearchParams()
@@ -12,11 +13,11 @@ export function EntryPage({ user }: { user?: GetSession200User }) {
 
   if (confirmationResult === 'success') {
     return (
-      <AuthCard eyebrow="Подтверждение email" title="Адрес подтверждён">
+      <AuthCard eyebrow={t('confirmation.eyebrow')} title={t('entry.confirmed_title')}>
         <Stack gap="md">
-          <Text>Теперь можно войти в Accountant X.</Text>
+          <Text>{t('entry.confirmed_text')}</Text>
           <Button component={Link} replace state={{ confirmationResult: 'success' }} to="/login">
-            Перейти ко входу
+            {t('entry.confirmed_link')}
           </Button>
         </Stack>
       </AuthCard>
@@ -25,11 +26,11 @@ export function EntryPage({ user }: { user?: GetSession200User }) {
 
   if (confirmationResult === 'invalid') {
     return (
-      <AuthCard eyebrow="Подтверждение email" title="Ссылка недействительна">
+      <AuthCard eyebrow={t('confirmation.eyebrow')} title={t('entry.invalid_title')}>
         <Stack gap="md">
-          <Text>Ссылка просрочена или уже использована. Войдите и запросите новое письмо подтверждения.</Text>
+          <Text>{t('entry.invalid_text')}</Text>
           <Button component={Link} replace state={{ confirmationResult: 'invalid' }} to="/login">
-            Ко входу
+            {t('entry.invalid_link')}
           </Button>
         </Stack>
       </AuthCard>

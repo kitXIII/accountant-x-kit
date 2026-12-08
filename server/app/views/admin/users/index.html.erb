@@ -1,22 +1,22 @@
 <main class="container py-4">
-  <h1>Пользователи</h1>
+  <h1><%= t(".title") %></h1>
 
   <%= form_with url: admin_users_path, method: :get, class: "row g-2 mb-4 justify-content-end" do |form| %>
     <div class="col-auto">
-      <%= form.label :query, "Поиск по email", class: "visually-hidden" %>
+      <%= form.label :query, t(".search_label"), class: "visually-hidden" %>
       <%= form.search_field :query, value: params[:query], class: "form-control" %>
     </div>
     <div class="col-auto">
-      <%= form.submit "Найти", class: "btn btn-primary" %>
+      <%= form.submit t(".search_submit"), class: "btn btn-primary" %>
     </div>
   <% end %>
 
   <table class="table">
     <thead>
       <tr>
-        <th scope="col">Email</th>
-        <th scope="col">Роль</th>
-        <th scope="col">Статус</th>
+        <th scope="col"><%= t(".column_email") %></th>
+        <th scope="col"><%= t(".column_role") %></th>
+        <th scope="col"><%= t(".column_status") %></th>
       </tr>
     </thead>
     <tbody>
@@ -24,7 +24,7 @@
         <tr>
           <td><%= link_to user.email, admin_user_path(user) %></td>
           <td><%= user.role %></td>
-          <td><%= user.blocked? ? "Заблокирован" : "Активен" %></td>
+          <td><%= user.blocked? ? t(".status_blocked") : t(".status_active") %></td>
         </tr>
       <% end %>
     </tbody>

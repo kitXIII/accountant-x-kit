@@ -9,6 +9,7 @@ import { EntryPage } from './pages/EntryPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegistrationPage } from './pages/RegistrationPage'
+import { t } from './i18n'
 
 export function AppRoutes() {
   const location = useLocation()
@@ -17,7 +18,7 @@ export function AppRoutes() {
   if (isPending) {
     return (
       <Center mih="100vh">
-        <Text>Проверяем сессию…</Text>
+        <Text>{t('session.checking')}</Text>
       </Center>
     )
   }
@@ -26,7 +27,7 @@ export function AppRoutes() {
     return (
       <Container py="xl" size="xs">
         <Alert color="red" role="alert">
-          Не удалось связаться с сервером. Попробуйте обновить страницу.
+          {t('session.server_error')}
         </Alert>
       </Container>
     )

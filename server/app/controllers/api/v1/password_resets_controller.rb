@@ -4,16 +4,16 @@ module Api
       rate_limit to: 3, within: 15.minutes,
                  by: -> { params.dig(:password_reset, :email).to_s.strip.downcase },
                  name: "email",
-                 with: -> { render_error("too_many_requests", :too_many_requests, "Слишком много попыток. Попробуйте позже") },
+                 with: -> { render_error("too_many_requests", :too_many_requests, I18n.t("errors.too_many_requests")) },
                  only: :create
       rate_limit to: 20, within: 1.hour,
                  by: -> { request.remote_ip },
                  name: "ip",
-                 with: -> { render_error("too_many_requests", :too_many_requests, "Слишком много попыток. Попробуйте позже") },
+                 with: -> { render_error("too_many_requests", :too_many_requests, I18n.t("errors.too_many_requests")) },
                  only: :create
       rate_limit to: 10, within: 15.minutes,
                  by: -> { request.remote_ip },
-                 with: -> { render_error("too_many_requests", :too_many_requests, "Слишком много попыток. Попробуйте позже") },
+                 with: -> { render_error("too_many_requests", :too_many_requests, I18n.t("errors.too_many_requests")) },
                  only: :update
 
       def create
@@ -23,7 +23,7 @@ module Api
           UserMailer.with(user:, token:).password_reset.deliver_later
         end
 
-        render json: { message: "Если адрес зарегистрирован, письмо отправлено" }, status: :accepted
+        render json: { message: I18n.t("auth.password_reset_sent") }, status: :accepted
       end
 
       def update
@@ -32,7 +32,7 @@ module Api
           raise Api::Error.new(
             code: "validation_failed",
             status: :unprocessable_content,
-            message: "Укажите новый пароль и его подтверждение",
+            message: I18n.t("auth.password_reset_fields_required"),
             details: [
               { field: "password", code: "blank" },
               { field: "password_confirmation", code: "blank" }
@@ -43,12 +43,12 @@ module Api
         user = User.find_by(password_reset_token_digest: Digest::SHA256.hexdigest(token.to_s))
 
         unless user
-          raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: "Ссылка сброса пароля недействительна")
+          raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: I18n.t("auth.password_reset_invalid"))
         end
 
         user.with_lock do
           unless user.token_matches?(:password_reset, token)
-            raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: "Ссылка сброса пароля недействительна")
+            raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: I18n.t("auth.password_reset_invalid"))
           end
 
           user.update!(
@@ -60,7 +60,7 @@ module Api
           user.authentication_sessions.destroy_all
         end
 
-        render json: { message: "Пароль изменён" }
+        render json: { message: I18n.t("auth.password_changed") }
       end
 
       private

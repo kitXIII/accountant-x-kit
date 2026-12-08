@@ -6,6 +6,7 @@ import { ApiError } from '../api/client'
 import { AuthCard } from '../components/AuthCard'
 import { apiErrorMessage, apiFieldError } from '../utils/authErrors'
 import { minimumPasswordLength } from '../utils/constants'
+import { t } from '../i18n'
 
 export function RegistrationPage() {
   const navigate = useNavigate()
@@ -31,7 +32,7 @@ export function RegistrationPage() {
           if (error instanceof ApiError && error.status === 422) {
             setFormError('')
           } else {
-            setFormError(apiErrorMessage(error, 'Не удалось создать аккаунт. Попробуйте ещё раз.'))
+            setFormError(apiErrorMessage(error, t('registration.error')))
           }
         },
       },
@@ -45,7 +46,7 @@ export function RegistrationPage() {
   const passwordsMismatch = submitted && password !== passwordConfirmation
 
   return (
-    <AuthCard eyebrow="Создать аккаунт" title="Регистрация">
+    <AuthCard eyebrow={t('registration.eyebrow')} title={t('registration.title')}>
       <form onSubmit={submit} noValidate>
         <Stack gap="md">
           <TextInput
@@ -60,11 +61,11 @@ export function RegistrationPage() {
           />
           <PasswordInput
             autoComplete="new-password"
-            description={`Не менее ${minimumPasswordLength} символов.`}
+            description={t('registration.password_hint', { min: minimumPasswordLength })}
             error={
-              passwordTooShort ? `Пароль должен содержать не менее ${minimumPasswordLength} символов.` : passwordError
+              passwordTooShort ? t('validation.password_too_short', { min: minimumPasswordLength }) : passwordError
             }
-            label="Пароль"
+            label={t('registration.password_label')}
             onChange={(event) => setPassword(event.target.value)}
             required
             withAsterisk={false}
@@ -73,7 +74,7 @@ export function RegistrationPage() {
           <PasswordInput
             autoComplete="new-password"
             error={confirmationError}
-            label="Повторите пароль"
+            label={t('registration.password_repeat')}
             onChange={(event) => setPasswordConfirmation(event.target.value)}
             required
             withAsterisk={false}
@@ -81,7 +82,7 @@ export function RegistrationPage() {
           />
           {passwordsMismatch && (
             <Alert color="red" role="alert">
-              Пароли не совпадают.
+              {t('validation.passwords_mismatch')}
             </Alert>
           )}
           {formError && (
@@ -90,14 +91,14 @@ export function RegistrationPage() {
             </Alert>
           )}
           <Button loading={registration.isPending} type="submit">
-            {registration.isPending ? 'Создаём аккаунт…' : 'Зарегистрироваться'}
+            {registration.isPending ? t('registration.submitting') : t('registration.submit')}
           </Button>
         </Stack>
       </form>
       <Text size="sm" ta="center">
-        Уже есть аккаунт?{' '}
+        {t('registration.login_prompt')}{' '}
         <Anchor component={Link} to="/login">
-          Войти
+          {t('registration.login_link')}
         </Anchor>
       </Text>
     </AuthCard>

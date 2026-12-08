@@ -4,6 +4,7 @@ import { useConfirmEmail } from '../api/generated/authentication/authentication'
 import { ApiError } from '../api/client'
 import { AuthCard } from '../components/AuthCard'
 import { apiErrorMessage } from '../utils/authErrors'
+import { t } from '../i18n'
 
 export function EmailConfirmationPage({ token }: { token: string }) {
   const navigate = useNavigate()
@@ -24,16 +25,16 @@ export function EmailConfirmationPage({ token }: { token: string }) {
   }
 
   return (
-    <AuthCard eyebrow="Подтверждение email" title="Подтвердите адрес">
+    <AuthCard eyebrow={t('confirmation.eyebrow')} title={t('confirmation.title')}>
       <Stack gap="md">
-        <Text>Нажмите кнопку, чтобы подтвердить адрес электронной почты и завершить регистрацию.</Text>
+        <Text>{t('confirmation.description')}</Text>
         {confirmation.error && (
           <Alert color="red" role="alert">
-            {apiErrorMessage(confirmation.error, 'Не удалось подтвердить email. Попробуйте ещё раз.')}
+            {apiErrorMessage(confirmation.error, t('confirmation.error'))}
           </Alert>
         )}
         <Button loading={confirmation.isPending} onClick={confirm} type="button">
-          {confirmation.isPending ? 'Подтверждаем…' : 'Подтвердить email'}
+          {confirmation.isPending ? t('confirmation.submitting') : t('confirmation.submit')}
         </Button>
       </Stack>
     </AuthCard>

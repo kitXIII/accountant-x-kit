@@ -4,6 +4,7 @@ import { Alert, AppShell, Anchor, Box, Button, Container, Group, Text } from '@m
 import type { GetSession200User } from '../api/generated/model'
 import { useSignOut } from '../hooks/useSignOut'
 import { apiErrorMessage } from '../utils/authErrors'
+import { t } from '../i18n'
 
 export function AppLayout({ user, children }: { user?: GetSession200User; children: ReactNode }) {
   const { signOut, isPending, error } = useSignOut()
@@ -16,11 +17,11 @@ export function AppLayout({ user, children }: { user?: GetSession200User; childr
             Accountant X
           </Anchor>
           {user && (
-            <nav aria-label="Навигация">
+            <nav aria-label={t('layout.navigation')}>
               <Group gap="sm">
-                {user.role === 'admin' && <Anchor href="/admin">Администрирование</Anchor>}
+                {user.role === 'admin' && <Anchor href="/admin">{t('layout.admin')}</Anchor>}
                 <Button loading={isPending} onClick={signOut} type="button" variant="default">
-                  {isPending ? 'Выходим…' : 'Выход'}
+                  {isPending ? t('layout.signing_out') : t('layout.sign_out')}
                 </Button>
               </Group>
             </nav>
@@ -31,7 +32,7 @@ export function AppLayout({ user, children }: { user?: GetSession200User; childr
         <Container py="xl" size="xs">
           {error != null ? (
             <Alert color="red" mb="md" role="alert">
-              {apiErrorMessage(error, 'Не удалось завершить сеанс.')}
+              {apiErrorMessage(error, t('layout.sign_out_error'))}
             </Alert>
           ) : null}
           {children}
