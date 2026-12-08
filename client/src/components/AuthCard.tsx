@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react'
+import { Paper, Stack, Text, Title } from '@mantine/core'
 
 export function AuthCard({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
   return (
-    <section className="auth-card">
-      <p className="eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
-      {children}
-    </section>
+    <Paper withBorder p="xl" radius="md" shadow="sm">
+      <Stack gap="md">
+        <Text c="dimmed" fw={600} size="xs" tt="uppercase">
+          {eyebrow}
+        </Text>
+        <Title order={1}>{title}</Title>
+        {children}
+      </Stack>
+    </Paper>
   )
 }

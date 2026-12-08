@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Alert, Center, Container, Text } from '@mantine/core'
 import type { GetSession200User } from './api/generated/model'
+import { AppLayout } from './layouts/AppLayout'
 import { useCurrentUser } from './hooks/useCurrentUser'
 import { CheckEmailPage } from './pages/CheckEmailPage'
 import { EntryPage } from './pages/EntryPage'
@@ -14,65 +16,52 @@ export function AppRoutes() {
 
   if (isPending) {
     return (
-      <main className="auth-page">
-        <p className="status-message">Проверяем сессию…</p>
-      </main>
+      <Center mih="100vh">
+        <Text>Проверяем сессию…</Text>
+      </Center>
     )
   }
 
   if (hasSessionError) {
     return (
-      <main className="auth-page">
-        <p className="status-message" role="alert">
+      <Container py="xl" size="xs">
+        <Alert color="red" role="alert">
           Не удалось связаться с сервером. Попробуйте обновить страницу.
-        </p>
-      </main>
+        </Alert>
+      </Container>
     )
   }
 
   return (
-    <div className="app-shell">
-      <header className="site-header">
-        <Link className="brand" to="/">
-          Accountant X
-        </Link>
-        {user && (
-          <nav aria-label="Навигация">
-            <Link to="/home">Личный кабинет</Link>
-          </nav>
-        )}
-      </header>
-      <main className="auth-page">
-        <Routes>
-          <Route path="/" element={<EntryPage user={user} />} />
-          <Route
-            path="/register"
-            element={
-              <GuestRoute user={user}>
-                <RegistrationPage />
-              </GuestRoute>
-            }
-          />
-          <Route
-            path="/login"
-            element={
-              <GuestRoute user={user}>
-                <LoginPage />
-              </GuestRoute>
-            }
-          />
-          <Route path="/check-email" element={<CheckEmailPage />} />
-          <Route
-            path="/home"
-            element={
-              user ? <HomePage user={user} /> : <Navigate to="/login" replace state={{ from: location.pathname }} />
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <footer className="site-footer">Accountant X</footer>
-    </div>
+    <AppLayout user={user}>
+      <Routes>
+        <Route path="/" element={<EntryPage user={user} />} />
+        <Route
+          path="/register"
+          element={
+            <GuestRoute user={user}>
+              <RegistrationPage />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <GuestRoute user={user}>
+              <LoginPage />
+            </GuestRoute>
+          }
+        />
+        <Route path="/check-email" element={<CheckEmailPage />} />
+        <Route
+          path="/home"
+          element={
+            user ? <HomePage user={user} /> : <Navigate to="/login" replace state={{ from: location.pathname }} />
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AppLayout>
   )
 }
 
