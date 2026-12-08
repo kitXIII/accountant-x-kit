@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  root to: "error_pages#not_found"
   get "up" => "rails/health#show", as: :rails_health_check
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development? && defined?(LetterOpenerWeb::Engine)
