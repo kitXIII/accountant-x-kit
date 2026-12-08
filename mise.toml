@@ -21,6 +21,10 @@ BETTERLEAKS_CONFIG = "{{config_root}}/.betterleaks.toml"
 description = "Поднять PostgreSQL в Docker"
 run = "docker compose up -d --wait db"
 
+[tasks."db:stop"]
+description = "Остановить PostgreSQL и API в Docker"
+run = "docker compose stop api db"
+
 [tasks."db:migrate"]
 description = "Применить миграции Rails"
 dir = "server"
