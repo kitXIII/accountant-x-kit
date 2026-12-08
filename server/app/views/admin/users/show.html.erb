@@ -26,32 +26,34 @@
     <dd><%= @user.blocked? ? "Заблокирован" : "Активен" %></dd>
   </dl>
 
-  <%= form_with model: @user, url: admin_user_path(@user), method: :patch do |form| %>
-    <div class="mb-3">
-      <%= form.label :email, "Новый email", class: "form-label" %>
-      <%= form.email_field :email, value: @user.pending_email || @user.email, required: true, class: "form-control" %>
-    </div>
-    <%= form.submit "Отправить подтверждение email", class: "btn btn-primary" %>
-  <% end %>
-
-  <div class="d-flex gap-2 mt-3">
+  <div class="d-flex flex-column gap-3">
+    <div class="d-flex gap-2">
     <% if @user.blocked? %>
       <%= button_to "Разблокировать", unblock_admin_user_path(@user), method: :patch, class: "btn btn-success" %>
     <% else %>
       <%= button_to "Заблокировать", block_admin_user_path(@user), method: :patch, class: "btn btn-danger" %>
     <% end %>
 
+    <%= button_to "Отправить письмо для сброса пароля",
+                  password_reset_admin_user_path(@user),
+                  method: :post,
+                  class: "btn btn-outline-primary" %>
+    </div>
+
     <%= form_with model: @user, url: role_admin_user_path(@user), method: :patch, class: "d-flex gap-2" do |form| %>
       <%= form.label :role, "Роль", class: "visually-hidden" %>
       <%= form.select :role, User.roles.keys, {}, class: "form-select" %>
       <%= form.submit "Сохранить роль", class: "btn btn-secondary" %>
     <% end %>
-  </div>
 
-  <%= button_to "Отправить письмо для сброса пароля",
-                password_reset_admin_user_path(@user),
-                method: :post,
-                class: "btn btn-outline-primary mt-3" %>
+    <%= form_with model: @user, url: admin_user_path(@user), method: :patch, class: "d-flex gap-2 align-items-end" do |form| %>
+      <div class="flex-grow-1">
+        <%= form.label :email, "Новый email", class: "form-label" %>
+        <%= form.email_field :email, value: @user.pending_email || @user.email, required: true, class: "form-control" %>
+      </div>
+      <%= form.submit "Отправить подтверждение email", class: "btn btn-primary" %>
+    <% end %>
+  </div>
 
   <h2 class="mt-4">Аудит</h2>
   <table class="table">

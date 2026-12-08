@@ -103,6 +103,25 @@ describe('маршруты авторизации', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Не удалось связаться с сервером'))
   })
 
+  it('после выхода уводит на /login и не оставляет /home открытым', async () => {
+    let signedIn = true
+    stubApi({
+      'GET /api/v1/session': () => (signedIn ? userSession() : guestSession()),
+      'DELETE /api/v1/session': () => {
+        signedIn = false
+        return new Response(null, { status: 204 })
+      },
+    })
+
+    renderWithProviders(<App />, { route: '/home' })
+
+    await screen.findByRole('heading', { name: 'Вы вошли' })
+    await userEvent.click(screen.getByRole('button', { name: 'Выход' }))
+
+    await screen.findByRole('heading', { name: 'Вход' })
+    expect(window.location.pathname).toBe('/login')
+  })
+
   it('редиректит неизвестный путь на /', async () => {
     stubApi({ 'GET /api/v1/session': guestSession })
 

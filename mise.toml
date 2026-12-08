@@ -46,6 +46,7 @@ depends = ["db", "hooks"]
 dir = "server"
 run = [
   "bundle install",
+  "docker compose build api",
   "pnpm install",
   "bundle exec rails db:prepare",
   "bundle exec rails db:seed",
@@ -71,7 +72,7 @@ grep -q -- "--bs-gutter-x" "$asset"
 [tasks.dev]
 description = "Backend и frontend для разработки"
 depends = ["db", "assets:build"]
-run = ["docker compose up -d api", "pnpm -C client dev"]
+run = ["docker compose up -d --build api", "pnpm -C client dev"]
 
 [tasks.worker]
 description = "Запустить production worker Solid Queue"
