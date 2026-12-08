@@ -41,6 +41,10 @@ module Server
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # Все тексты приложения хранятся в config/locales/ru.yml; переключение языка отложено (см. ADR-0002).
+    config.i18n.default_locale = :ru
+    config.i18n.available_locales = [ :ru ]
+
     mailer_credentials = Rails.application.credentials.dig(:action_mailer) || {}
     config.action_mailer.default_options = {
       from: ENV["MAILER_SENDER"] || mailer_credentials[:from]
