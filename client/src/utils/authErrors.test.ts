@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError } from './api/client'
+import { ApiError } from '../api/client'
 import { apiErrorMessage, apiFieldError } from './authErrors'
 
 describe('сообщения об ошибках аутентификации', () => {

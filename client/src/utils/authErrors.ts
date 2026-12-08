@@ -1,4 +1,5 @@
-import { ApiError } from './api/client'
+import { ApiError } from '../api/client'
+import { minimumPasswordLength } from './constants'
 
 export function apiFieldError(error: unknown, field: string) {
   if (!(error instanceof ApiError) || error.status !== 422) return ''
@@ -7,7 +8,7 @@ export function apiFieldError(error: unknown, field: string) {
 
   if (field === 'email' && detail.code === 'taken') return 'Этот адрес уже зарегистрирован.'
   if (field === 'password' && detail.code === 'too_short') {
-    return 'Пароль должен содержать не менее 8 символов.'
+    return `Пароль должен содержать не менее ${minimumPasswordLength} символов.`
   }
   if (field === 'password_confirmation') return 'Пароли не совпадают.'
   if (field === 'email') return 'Введите корректный адрес электронной почты.'

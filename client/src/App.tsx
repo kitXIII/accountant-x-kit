@@ -20,9 +20,8 @@ import {
   useGetSession,
 } from './api/generated/authentication/authentication'
 import { ApiError } from './api/client'
-import { apiErrorMessage, apiFieldError } from './authErrors'
-
-const minimumPasswordLength = 8
+import { apiErrorMessage, apiFieldError } from './utils/authErrors'
+import { minimumPasswordLength } from './utils/constants'
 
 function App() {
   return (
