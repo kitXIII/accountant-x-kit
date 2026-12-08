@@ -46,7 +46,7 @@ module Server
       from: ENV["MAILER_SENDER"] || mailer_credentials[:from]
     }.compact
     config.action_mailer.default_url_options = {
-      host: ENV["APP_HOST"] || mailer_credentials[:host]
+      host: ENV["APP_HOST"] || mailer_credentials[:host] || ("localhost:8080" if Rails.env.development?)
     }.compact
     smtp_credentials = mailer_credentials[:smtp] || {}
     config.action_mailer.smtp_settings = {

@@ -51,8 +51,8 @@ RSpec.describe "Password resets", type: :request do
         required: %w[token password password_confirmation],
         properties: {
           token: { type: :string },
-          password: { type: :string, format: :password },
-          password_confirmation: { type: :string, format: :password }
+          password: { type: :string, format: :password, minLength: 8 },
+          password_confirmation: { type: :string, format: :password, minLength: 8 }
         }
       }
       parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
@@ -175,6 +175,33 @@ RSpec.describe "Password resets", type: :request do
         run_test! do |response|
           expect(response.parsed_body.dig("error", "code")).to eq("unauthorized")
         end
+      end
+
+      it "отклоняет новый пароль короче 8 символов" do
+        short_password = %w[Short 1].join("-")
+        user = User.create!(
+          email: "short-password@example.test",
+          password: TestCredentials::CURRENT,
+          password_confirmation: TestCredentials::CURRENT
+        )
+        token = user.issue_token!(:password_reset, expires_in: 1.hour)
+        get "/api/v1/csrf-token"
+        csrf_token = response.parsed_body.fetch("csrf_token")
+
+        patch "/api/v1/password-reset",
+              params: {
+                password_reset: {
+                  token:,
+                  password: short_password,
+                  password_confirmation: short_password
+                }
+              },
+              headers: { "X-CSRF-Token" => csrf_token }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body.dig("error", "details")).to include(
+          include("field" => "password", "code" => "too_short")
+        )
       end
 
       response "429", "частота запросов превышена" do

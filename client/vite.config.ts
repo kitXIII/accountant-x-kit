@@ -9,6 +9,8 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': 'http://localhost:3000',
+      '/admin': 'http://localhost:3000',
+      '/assets': 'http://localhost:3000',
     },
   },
 })

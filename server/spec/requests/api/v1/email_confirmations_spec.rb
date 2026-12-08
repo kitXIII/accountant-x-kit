@@ -115,6 +115,8 @@ RSpec.describe "Email confirmations", type: :request do
                  },
                  headers: { "X-CSRF-Token" => csrf_token }
           end
+          expect(ActionMailer::Base.deliveries.last.body.encoded)
+            .to include("http://example.test/?email_confirmation_token=")
           @confirmation_token = ActionMailer::Base.deliveries.last.body.encoded
             .match(/email_confirmation_token=([^\s&]+)/)[1]
         end

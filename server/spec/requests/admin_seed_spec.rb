@@ -29,6 +29,17 @@ RSpec.describe "Admin bootstrap seed", type: :request do
     expect(admin.authenticate(TestCredentials::CURRENT)).to eq(admin)
   end
 
+  it "uses a default development admin password that meets the minimum length" do
+    allow(Rails).to receive(:env).and_return(ActiveSupport::StringInquirer.new("development"))
+    ENV["DEV_ADMIN_EMAIL"] = "default-dev-admin@example.test"
+    ENV.delete("DEV_ADMIN_PASSWORD")
+
+    expect { run_seed }.to change(User, :count).by(1)
+
+    admin = User.find_by!(email: "default-dev-admin@example.test")
+    expect(admin.authenticate("Password123!")).to eq(admin)
+  end
+
   it "creates a development admin idempotently without changing its password" do
     allow(Rails).to receive(:env).and_return(ActiveSupport::StringInquirer.new("development"))
     ENV["DEV_ADMIN_EMAIL"] = "dev-admin@example.test"

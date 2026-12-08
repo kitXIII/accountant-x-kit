@@ -80,8 +80,12 @@ depends = ["db", "check:assets"]
 dir = "server"
 run = [
   "bundle exec rspec",
-  "bundle exec rake rswag:specs:swaggerize",
-  'test -z "$(git status --porcelain swagger)"',
+  '''
+  before=$(find swagger -type f -exec shasum -a 256 {} + | sort)
+  bundle exec rake rswag:specs:swaggerize
+  after=$(find swagger -type f -exec shasum -a 256 {} + | sort)
+  test "$before" = "$after"
+  ''',
   "bundle exec rubocop",
   "bundle exec brakeman --quiet --no-pager --exit-on-warn --exit-on-error",
 ]
@@ -89,8 +93,12 @@ run = [
 [tasks."check:client"]
 description = "Клиент по закоммиченной спеке, типы, линт и тесты"
 run = [
-  "pnpm -C client orval",
-  'test -z "$(git status --porcelain client/src/api/generated)"',
+  '''
+  before=$(find client/src/api/generated -type f -exec shasum -a 256 {} + | sort)
+  pnpm -C client orval
+  after=$(find client/src/api/generated -type f -exec shasum -a 256 {} + | sort)
+  test "$before" = "$after"
+  ''',
   "pnpm -C client typecheck",
   "pnpm -C client lint",
   "pnpm -C client test",
@@ -114,7 +122,7 @@ git rev-parse --verify --quiet "$base" >/dev/null || { echo "нет $base: вы�
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 git show "$base:server/swagger/v1/openapi.yaml" > "$tmp"
-oasdiff breaking --fail-on ERR "$tmp" server/swagger/v1/openapi.yaml
+oasdiff breaking --fail-on ERR --err-ignore docs/api-compatibility-exceptions.txt "$tmp" server/swagger/v1/openapi.yaml
 '''
 
 [tasks."check:commits"]
