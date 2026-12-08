@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Alert, Button, Group, TextInput } from '@mantine/core'
 import { useCreateEmailConfirmation } from '../api/generated/authentication/authentication'
 import { apiErrorMessage } from '../utils/authErrors'
 
@@ -14,30 +15,31 @@ export function ResendConfirmation({ initialEmail }: { initialEmail: string }) {
   }
 
   return (
-    <form className="resend-form" onSubmit={submit}>
-      <label htmlFor={`resend-email-${initialEmail || 'form'}`}>Отправить ссылку ещё раз</label>
-      <div className="resend-controls">
-        <input
+    <form onSubmit={submit}>
+      <Group align="flex-end" wrap="nowrap">
+        <TextInput
           autoComplete="email"
-          id={`resend-email-${initialEmail || 'form'}`}
+          flex={1}
+          label="Отправить ссылку ещё раз"
           onChange={(event) => setEmail(event.target.value)}
           required
+          withAsterisk={false}
           type="email"
           value={email}
         />
-        <button className="button button-secondary" disabled={resend.isPending} type="submit">
+        <Button loading={resend.isPending} type="submit" variant="default">
           Отправить
-        </button>
-      </div>
+        </Button>
+      </Group>
       {sent && (
-        <p className="form-success" role="status">
+        <Alert color="green" mt="sm" role="status">
           Если адрес можно подтвердить, письмо отправлено.
-        </p>
+        </Alert>
       )}
       {resend.error && (
-        <p className="form-error" role="alert">
+        <Alert color="red" mt="sm" role="alert">
           {apiErrorMessage(resend.error, 'Не удалось отправить письмо.')}
-        </p>
+        </Alert>
       )}
     </form>
   )

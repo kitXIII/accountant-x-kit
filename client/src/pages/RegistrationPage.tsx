@@ -1,5 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Alert, Anchor, Button, PasswordInput, Stack, Text, TextInput } from '@mantine/core'
 import { useCreateRegistration } from '../api/generated/authentication/authentication'
 import { ApiError } from '../api/client'
 import { AuthCard } from '../components/AuthCard'
@@ -40,65 +41,65 @@ export function RegistrationPage() {
   const emailError = apiFieldError(registration.error, 'email')
   const passwordError = apiFieldError(registration.error, 'password')
   const confirmationError = apiFieldError(registration.error, 'password_confirmation')
+  const passwordTooShort = submitted && password.length < minimumPasswordLength
+  const passwordsMismatch = submitted && password !== passwordConfirmation
 
   return (
     <AuthCard eyebrow="Создать аккаунт" title="Регистрация">
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <label htmlFor="registration-email">Email</label>
-        <input
-          autoComplete="email"
-          id="registration-email"
-          onChange={(event) => setEmail(event.target.value)}
-          required
-          type="email"
-          value={email}
-        />
-        {emailError && <FieldError>{emailError}</FieldError>}
-        <label htmlFor="registration-password">Пароль</label>
-        <input
-          autoComplete="new-password"
-          id="registration-password"
-          onChange={(event) => setPassword(event.target.value)}
-          required
-          type="password"
-          value={password}
-        />
-        <p className="field-hint">Не менее {minimumPasswordLength} символов.</p>
-        {submitted && password.length < minimumPasswordLength && (
-          <FieldError>Пароль должен содержать не менее {minimumPasswordLength} символов.</FieldError>
-        )}
-        {passwordError && <FieldError>{passwordError}</FieldError>}
-        <label htmlFor="registration-password-confirmation">Повторите пароль</label>
-        <input
-          autoComplete="new-password"
-          id="registration-password-confirmation"
-          onChange={(event) => setPasswordConfirmation(event.target.value)}
-          required
-          type="password"
-          value={passwordConfirmation}
-        />
-        {submitted && password !== passwordConfirmation && <FieldError>Пароли не совпадают.</FieldError>}
-        {confirmationError && <FieldError>{confirmationError}</FieldError>}
-        {formError && (
-          <p className="form-error" role="alert">
-            {formError}
-          </p>
-        )}
-        <button className="button button-primary" disabled={registration.isPending} type="submit">
-          {registration.isPending ? 'Создаём аккаунт…' : 'Зарегистрироваться'}
-        </button>
+      <form onSubmit={submit} noValidate>
+        <Stack gap="md">
+          <TextInput
+            autoComplete="email"
+            error={emailError}
+            label="Email"
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            withAsterisk={false}
+            type="email"
+            value={email}
+          />
+          <PasswordInput
+            autoComplete="new-password"
+            description={`Не менее ${minimumPasswordLength} символов.`}
+            error={
+              passwordTooShort ? `Пароль должен содержать не менее ${minimumPasswordLength} символов.` : passwordError
+            }
+            label="Пароль"
+            onChange={(event) => setPassword(event.target.value)}
+            required
+            withAsterisk={false}
+            value={password}
+          />
+          <PasswordInput
+            autoComplete="new-password"
+            error={confirmationError}
+            label="Повторите пароль"
+            onChange={(event) => setPasswordConfirmation(event.target.value)}
+            required
+            withAsterisk={false}
+            value={passwordConfirmation}
+          />
+          {passwordsMismatch && (
+            <Alert color="red" role="alert">
+              Пароли не совпадают.
+            </Alert>
+          )}
+          {formError && (
+            <Alert color="red" role="alert">
+              {formError}
+            </Alert>
+          )}
+          <Button loading={registration.isPending} type="submit">
+            {registration.isPending ? 'Создаём аккаунт…' : 'Зарегистрироваться'}
+          </Button>
+        </Stack>
       </form>
-      <p className="form-alternative">
-        Уже есть аккаунт? <Link to="/login">Войти</Link>
-      </p>
+      <Text size="sm" ta="center">
+        Уже есть аккаунт?{' '}
+        <Anchor component={Link} to="/login">
+          Войти
+        </Anchor>
+      </Text>
     </AuthCard>
-  )
-}
-
-function FieldError({ children }: { children: ReactNode }) {
-  return (
-    <p className="field-error" role="alert">
-      {children}
-    </p>
   )
 }

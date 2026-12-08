@@ -1,4 +1,5 @@
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
+import { Button, Stack, Text } from '@mantine/core'
 import type { GetSession200User } from '../api/generated/model'
 import { AuthCard } from '../components/AuthCard'
 import { EmailConfirmationPage } from './EmailConfirmationPage'
@@ -12,15 +13,12 @@ export function EntryPage({ user }: { user?: GetSession200User }) {
   if (confirmationResult === 'success') {
     return (
       <AuthCard eyebrow="Подтверждение email" title="Адрес подтверждён">
-        <p className="copy">Теперь можно войти в Accountant X.</p>
-        <Link
-          className="button button-primary button-link"
-          to="/login"
-          replace
-          state={{ confirmationResult: 'success' }}
-        >
-          Перейти ко входу
-        </Link>
+        <Stack gap="md">
+          <Text>Теперь можно войти в Accountant X.</Text>
+          <Button component={Link} replace state={{ confirmationResult: 'success' }} to="/login">
+            Перейти ко входу
+          </Button>
+        </Stack>
       </AuthCard>
     )
   }
@@ -28,15 +26,12 @@ export function EntryPage({ user }: { user?: GetSession200User }) {
   if (confirmationResult === 'invalid') {
     return (
       <AuthCard eyebrow="Подтверждение email" title="Ссылка недействительна">
-        <p className="copy">Ссылка просрочена или уже использована. Войдите и запросите новое письмо подтверждения.</p>
-        <Link
-          className="button button-primary button-link"
-          to="/login"
-          replace
-          state={{ confirmationResult: 'invalid' }}
-        >
-          Ко входу
-        </Link>
+        <Stack gap="md">
+          <Text>Ссылка просрочена или уже использована. Войдите и запросите новое письмо подтверждения.</Text>
+          <Button component={Link} replace state={{ confirmationResult: 'invalid' }} to="/login">
+            Ко входу
+          </Button>
+        </Stack>
       </AuthCard>
     )
   }

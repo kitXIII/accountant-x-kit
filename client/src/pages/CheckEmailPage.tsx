@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { Anchor, Stack, Text } from '@mantine/core'
 import { AuthCard } from '../components/AuthCard'
 import { ResendConfirmation } from '../components/ResendConfirmation'
 
@@ -8,14 +9,18 @@ export function CheckEmailPage() {
 
   return (
     <AuthCard eyebrow="Почти готово" title="Проверьте почту">
-      <p className="copy">
+      <Text>
         Мы отправили ссылку для подтверждения{initialEmail ? ` на ${initialEmail}` : ''}. Откройте письмо и подтвердите
         адрес.
-      </p>
-      <ResendConfirmation initialEmail={initialEmail} />
-      <p className="form-alternative">
-        <Link to="/login">Вернуться ко входу</Link>
-      </p>
+      </Text>
+      <Stack gap="md">
+        <ResendConfirmation initialEmail={initialEmail} />
+        <Text size="sm" ta="center">
+          <Anchor component={Link} to="/login">
+            Вернуться ко входу
+          </Anchor>
+        </Text>
+      </Stack>
     </AuthCard>
   )
 }

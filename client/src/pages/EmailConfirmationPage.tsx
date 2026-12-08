@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { Alert, Button, Stack, Text } from '@mantine/core'
 import { useConfirmEmail } from '../api/generated/authentication/authentication'
 import { ApiError } from '../api/client'
 import { AuthCard } from '../components/AuthCard'
@@ -24,15 +25,17 @@ export function EmailConfirmationPage({ token }: { token: string }) {
 
   return (
     <AuthCard eyebrow="Подтверждение email" title="Подтвердите адрес">
-      <p className="copy">Нажмите кнопку, чтобы подтвердить адрес электронной почты и завершить регистрацию.</p>
-      {confirmation.error && (
-        <p className="form-error" role="alert">
-          {apiErrorMessage(confirmation.error, 'Не удалось подтвердить email. Попробуйте ещё раз.')}
-        </p>
-      )}
-      <button className="button button-primary" disabled={confirmation.isPending} onClick={confirm} type="button">
-        {confirmation.isPending ? 'Подтверждаем…' : 'Подтвердить email'}
-      </button>
+      <Stack gap="md">
+        <Text>Нажмите кнопку, чтобы подтвердить адрес электронной почты и завершить регистрацию.</Text>
+        {confirmation.error && (
+          <Alert color="red" role="alert">
+            {apiErrorMessage(confirmation.error, 'Не удалось подтвердить email. Попробуйте ещё раз.')}
+          </Alert>
+        )}
+        <Button loading={confirmation.isPending} onClick={confirm} type="button">
+          {confirmation.isPending ? 'Подтверждаем…' : 'Подтвердить email'}
+        </Button>
+      </Stack>
     </AuthCard>
   )
 }
