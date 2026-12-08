@@ -23,6 +23,7 @@ services:
       PGHOST: db
       PGUSER: postgres
       PGPASSWORD: postgres
+      MAILER_SENDER: no-reply@accountant-x.localhost
     ports:
       - "3000:3000"
     volumes:
