@@ -6,12 +6,12 @@ module Api
       rate_limit to: 5, within: 15.minutes,
                  by: -> { params.dig(:session, :email).to_s.strip.downcase },
                  name: "email",
-                 with: -> { render_error("too_many_requests", :too_many_requests, "Слишком много попыток. Попробуйте позже") },
+                 with: -> { render_error("too_many_requests", :too_many_requests, I18n.t("errors.too_many_requests")) },
                  only: :create
       rate_limit to: 20, within: 1.hour,
                  by: -> { request.remote_ip },
                  name: "ip",
-                 with: -> { render_error("too_many_requests", :too_many_requests, "Слишком много попыток. Попробуйте позже") },
+                 with: -> { render_error("too_many_requests", :too_many_requests, I18n.t("errors.too_many_requests")) },
                  only: :create
 
       def show
@@ -21,7 +21,7 @@ module Api
       def create
         user = User.authenticate_by(email: normalized_email, password: session_params[:password])
         unless user && user.email_confirmed? && !user.blocked?
-          raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: "Неверный адрес или пароль")
+          raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: I18n.t("auth.invalid_credentials"))
         end
 
         reset_session

@@ -6,7 +6,7 @@ module Api
 
     rescue_from StandardError do |error|
       Rails.error.report(error, handled: true)
-      render_error("internal_error", :internal_server_error, "Внутренняя ошибка сервера")
+      render_error("internal_error", :internal_server_error, I18n.t("errors.internal_error"))
     end
 
     rescue_from Api::Error do |error|
@@ -14,16 +14,16 @@ module Api
     end
 
     rescue_from ActiveRecord::RecordNotFound do
-      render_error("not_found", :not_found, "Ресурс не найден")
+      render_error("not_found", :not_found, I18n.t("errors.not_found"))
     end
 
     rescue_from ActiveRecord::RecordInvalid do |error|
       details = error.record.errors.map { |e| { field: e.attribute.to_s, code: e.type.to_s } }
-      render_error("validation_failed", :unprocessable_content, "Проверьте поля запроса", details)
+      render_error("validation_failed", :unprocessable_content, I18n.t("errors.validation_failed"), details)
     end
 
     rescue_from ActiveRecord::RecordNotUnique do
-      render_error("conflict", :conflict, "Ресурс уже существует")
+      render_error("conflict", :conflict, I18n.t("errors.conflict"))
     end
 
     rescue_from ActionController::ParameterMissing do |error|
@@ -31,7 +31,7 @@ module Api
     end
 
     rescue_from ActionController::InvalidAuthenticityToken do
-      render_error("forbidden", :forbidden, "Проверка CSRF-токена не пройдена")
+      render_error("forbidden", :forbidden, I18n.t("errors.csrf_failed"))
     end
 
     private
@@ -59,7 +59,7 @@ module Api
       return if user && user.email_confirmed? && !user.blocked?
 
       reset_session
-      raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: "Требуется вход в систему")
+      raise Api::Error.new(code: "unauthorized", status: :unauthorized, message: I18n.t("auth.login_required"))
     end
   end
 end

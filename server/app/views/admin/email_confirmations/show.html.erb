@@ -1,14 +1,14 @@
 <main class="container py-4">
   <% if params[:confirmed] == "1" %>
-    <h1>Адрес электронной почты подтверждён</h1>
+    <h1><%= t(".confirmed_title") %></h1>
   <% elsif @user&.token_matches?(:email_change, @token) %>
-    <h1>Подтверждение нового email</h1>
-    <p>Подтвердите адрес <%= @user.pending_email %>.</p>
+    <h1><%= t(".change_title") %></h1>
+    <p><%= t(".change_text", email: @user.pending_email) %></p>
     <%= form_with url: admin_email_confirmation_path, method: :post do %>
       <%= hidden_field_tag :token, @token %>
-      <%= submit_tag "Подтвердить email", class: "btn btn-primary" %>
+      <%= submit_tag t(".submit"), class: "btn btn-primary" %>
     <% end %>
   <% else %>
-    <h1>Ссылка подтверждения недействительна или устарела</h1>
+    <h1><%= t(".invalid_title") %></h1>
   <% end %>
 </main>

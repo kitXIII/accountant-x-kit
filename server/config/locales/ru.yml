@@ -1,0 +1,91 @@
+ru:
+  activemodel:
+    errors:
+      messages:
+        record_invalid: "Проверка не пройдена: %{errors}"
+  errors:
+    internal_error: "Внутренняя ошибка сервера"
+    not_found: "Ресурс не найден"
+    route_not_found: "Маршрут не найден"
+    validation_failed: "Проверьте поля запроса"
+    conflict: "Ресурс уже существует"
+    csrf_failed: "Проверка CSRF-токена не пройдена"
+    too_many_requests: "Слишком много попыток. Попробуйте позже"
+  auth:
+    login_required: "Требуется вход в систему"
+    invalid_credentials: "Неверный адрес или пароль"
+    password_confirmation_required: "Подтвердите пароль"
+    password_reset_fields_required: "Укажите новый пароль и его подтверждение"
+    password_reset_invalid: "Ссылка сброса пароля недействительна"
+    password_reset_sent: "Если адрес зарегистрирован, письмо отправлено"
+    password_changed: "Пароль изменён"
+    email_confirmation_invalid: "Ссылка подтверждения недействительна"
+    email_confirmation_sent: "Если адрес можно подтвердить, письмо отправлено"
+    email_change_unavailable: "Невозможно использовать этот адрес электронной почты"
+    email_change_invalid: "Ссылка смены адреса недействительна"
+    email_change_sent: "Письмо подтверждения отправлено на новый адрес"
+  mailer:
+    link_instruction: "Для продолжения откройте ссылку:"
+    email_confirmation_subject: "Подтвердите адрес электронной почты"
+    password_reset_subject: "Сброс пароля"
+    email_change_subject: "Подтвердите новый адрес электронной почты"
+  admin:
+    layout:
+      title: "Администрирование"
+    dashboard:
+      show:
+        title: "Администрирование"
+        users_link: "Пользователи"
+    users:
+      index:
+        title: "Пользователи"
+        search_label: "Поиск по email"
+        search_submit: "Найти"
+        column_email: "Email"
+        column_role: "Роль"
+        column_status: "Статус"
+        status_blocked: "Заблокирован"
+        status_active: "Активен"
+      show:
+        back_link: "К списку пользователей"
+        title: "Пользователь: %{email}"
+        email: "Email"
+        pending_email: "Ожидает подтверждения"
+        role: "Роль"
+        status: "Статус"
+        none: "Нет"
+        status_blocked: "Заблокирован"
+        status_active: "Активен"
+        unblock_button: "Разблокировать"
+        block_button: "Заблокировать"
+        password_reset_button: "Отправить письмо для сброса пароля"
+        role_label: "Роль"
+        role_submit: "Сохранить роль"
+        new_email_label: "Новый email"
+        email_submit: "Отправить подтверждение email"
+        audit_title: "Аудит"
+        audit_action: "Действие"
+        audit_actor: "Администратор"
+        audit_time: "Время"
+        audit_request_id: "Request ID"
+      update:
+        email_taken: "уже используется другим пользователем"
+        email_change_sent: "Письмо подтверждения отправлено"
+      block:
+        last_active_admin: "Нельзя заблокировать последнего активного администратора"
+        blocked: "Пользователь заблокирован"
+      unblock:
+        unblocked: "Пользователь разблокирован"
+      role:
+        role_invalid: "недопустима"
+        last_active_admin: "Нельзя снять роль с последнего активного администратора"
+        updated: "Роль пользователя обновлена"
+      password_reset:
+        sent: "Письмо для сброса пароля отправлено"
+    email_confirmations:
+      show:
+        confirmed_title: "Адрес электронной почты подтверждён"
+        change_title: "Подтверждение нового email"
+        change_text: "Подтвердите адрес %{email}."
+        submit: "Подтвердить email"
+        invalid_title: "Ссылка подтверждения недействительна или устарела"

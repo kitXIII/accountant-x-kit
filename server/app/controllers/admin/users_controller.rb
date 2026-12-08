@@ -22,7 +22,7 @@ module Admin
       end
 
       if User.where(email: email).or(User.where(pending_email: email)).where.not(id: @user.id).exists?
-        @user.errors.add(:email, "уже используется другим пользователем")
+        @user.errors.add(:email, I18n.t("admin.users.update.email_taken"))
         load_audit_events
         return render :show, status: :unprocessable_entity
       end
@@ -36,7 +36,7 @@ module Admin
 
       if token
         UserMailer.with(user: @user, token:).admin_email_change.deliver_later
-        redirect_to admin_user_path(@user, notice: "Письмо подтверждения отправлено")
+        redirect_to admin_user_path(@user, notice: I18n.t("admin.users.update.email_change_sent"))
       else
         @user.errors.add(:email, @user.errors.delete(:pending_email).join(", "))
         load_audit_events
@@ -48,7 +48,7 @@ module Admin
       @user = User.find(params[:id])
       with_users_locked(@user) do
         if last_active_admin?(@user)
-          @user.errors.add(:base, "Нельзя заблокировать последнего активного администратора")
+          @user.errors.add(:base, I18n.t("admin.users.block.last_active_admin"))
         elsif !@user.blocked?
           @user.update!(blocked_at: Time.current)
           create_audit_event!(@user, "user_blocked")
@@ -59,7 +59,7 @@ module Admin
         load_audit_events
         render :show, status: :unprocessable_entity
       else
-        redirect_to admin_user_path(@user, notice: "Пользователь заблокирован")
+        redirect_to admin_user_path(@user, notice: I18n.t("admin.users.block.blocked"))
       end
     end
 
@@ -73,7 +73,7 @@ module Admin
           end
         end
       end
-      redirect_to admin_user_path(@user, notice: "Пользователь разблокирован")
+      redirect_to admin_user_path(@user, notice: I18n.t("admin.users.unblock.unblocked"))
     end
 
     def role
@@ -81,9 +81,9 @@ module Admin
       requested_role = params.require(:user).fetch(:role).to_s
       with_users_locked(@user) do
         if !User.roles.key?(requested_role)
-          @user.errors.add(:role, "недопустима")
+          @user.errors.add(:role, I18n.t("admin.users.role.role_invalid"))
         elsif @user.admin? && requested_role != "admin" && last_active_admin?(@user)
-          @user.errors.add(:base, "Нельзя снять роль с последнего активного администратора")
+          @user.errors.add(:base, I18n.t("admin.users.role.last_active_admin"))
         elsif requested_role == "admin"
           unless @user.admin?
             @user.admin!
@@ -101,7 +101,7 @@ module Admin
         load_audit_events
         render :show, status: :unprocessable_entity
       else
-        redirect_to admin_user_path(@user, notice: "Роль пользователя обновлена")
+        redirect_to admin_user_path(@user, notice: I18n.t("admin.users.role.updated"))
       end
     end
 
@@ -115,7 +115,7 @@ module Admin
         end
       end
       UserMailer.with(user: @user, token:).password_reset.deliver_later
-      redirect_to admin_user_path(@user, notice: "Письмо для сброса пароля отправлено")
+      redirect_to admin_user_path(@user, notice: I18n.t("admin.users.password_reset.sent"))
     end
 
     private
