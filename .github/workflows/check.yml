@@ -24,6 +24,14 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
       - run: mise run setup
+      - name: Архитектура (easement, pull request)
+        if: github.event_name == 'pull_request'
+        uses: mokevnin/easement@09f334e02b513378cfa88f603fcdc0b359ca9544 # main
+        with:
+          diff: ${{ github.event.pull_request.base.sha }}
+      - name: Архитектура (easement, default branch)
+        if: github.event_name == 'push'
+        run: mise exec -- easement check --suggest
       - run: mise run check
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || 'HEAD~1' }}
