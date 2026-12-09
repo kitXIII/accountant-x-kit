@@ -19,4 +19,11 @@ hooks {
             }
         }
     }
+    ["pre-push"] {
+        steps {
+            ["easement"] {
+                check = "easement check"
+            }
+        }
+    }
 }

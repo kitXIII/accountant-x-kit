@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mokevnin/easement/main/easement.schema.json
+version: 1
+
+# Серверная часть (Rails API + админка) и клиент (React SPA) — два независимых
+# проекта; общего кода между ними нет, поэтому связи между сторонами не разрешены.
+components:
+  server-api:        { in: server/app/controllers/api }
+  server-admin:      { in: server/app/controllers/admin }
+  server-web:        { in: "server/app/controllers/*.rb" }
+  server-errors:     { in: server/app/errors }
+  server-models:     { in: server/app/models }
+  server-mailers:    { in: server/app/mailers }
+  server-jobs:       { in: server/app/jobs }
+  server-config:     { in: server/config }
+  server-db:         { in: server/db }
+  server-spec:       { in: server/spec }
+
+  client-app:        { in: "client/src/{App,main,routes}.tsx" }
+  client-layouts:    { in: client/src/layouts }
+  client-pages:      { in: client/src/pages }
+  client-components: { in: client/src/components }
+  client-hooks:      { in: client/src/hooks }
+  client-utils:      { in: client/src/utils }
+  client-api:        { in: client/src/api/client.ts }
+  client-generated:
+    in: "client/src/api/generated/**"
+    except: "client/src/api/generated/model/**"
+    allow_importers: [client-hooks]
+    because: сгенерированные хуки вызываются только из client-hooks. Страницы и компоненты получают данные через хуки; новый вызов API — новый хук в client-hooks.
+  client-generated-model:
+    in: "client/src/api/generated/model/**"
+  client-i18n:       { in: client/src/i18n, public: client/src/i18n/index.ts }
+  client-test:       { in: client/src/test }
+
+tests: auto
+
+no_cycles: true
+strict: true
+unowned: [client/vite.config.ts, client/orval.config.ts, commitlint.config.mjs, scripts, server/lib]
+
+target_only: ["client/src/api/generated/**"]
+
+# Клиентские слои сверху вниз: страницы опираются на компоненты и хуки, те — на
+# утилиты, утилиты — на API-ошибку и i18n. Нижний слой не знает о верхнем.
+layers:
+  - client-app
+  - [client-pages, client-layouts]
+  - [client-components, client-hooks]
+  - client-utils
+  - [client-api, client-i18n]
+
+rules:
+  server-api:
+    may_depend_on: [server-errors, server-models, server-mailers]
+    because: API-контроллеры отвечают JSON и зависят только от моделей, почты и Api::Error. Общий код выносите в модели или server/app/errors, а не в контроллеры админки или веба.
+
+  server-admin:
+    may_depend_on: [server-models, server-mailers]
+    because: админка отвечает HTML и не использует Api::Error. Ошибку админки показывайте через flash или render в её контроллере.
+
+  server-models:
+    because: модели — слой данных и не знают о контроллерах, почте и API. Нужные данные передавайте им аргументами.
+
+  server-errors:
+    because: Api::Error — самостоятельный тип без зависимостей. Его вызывают контроллеры API, но не наоборот.
+
+  server-mailers:
+    because: почта получает готовые данные (пользователя и токен) и не зависит от контроллеров. Нужную модель передавайте аргументом из контроллера.
+
+  server-db:
+    may_depend_on: [server-models]
+    because: миграции не зависят от кода приложения, а seeds — только от моделей. Логику засева не выносите в контроллеры.
+
+  server-spec:
+    may_depend_on: [server-api, server-admin, server-errors, server-mailers, server-models]
+    because: спецификации проверяют серверный код и могут видеть части, которые проверяют. Код приложения на спецификации не ссылается.
+
+  client-app:
+    may_depend_on: [client-generated-model]
+    because: корень SPA собирает маршруты и читает типы ответов API. Данные о пользователе берите из client-hooks, а не из сгенерированного кода.
+
+  client-layouts:
+    may_depend_on: [client-generated-model]
+    because: лэйауты используют типы ответов API и хуки из client-hooks. Вызывать сгенерированные функции напрямую нельзя.
+
+  client-components:
+    because: компоненты — презентация. Данные и вызовы API приходят в них из страниц или client-hooks, сами они API не вызывают.
+
+  client-pages:
+    may_depend_on: [client-generated-model]
+    because: страницы используют типы ответов API и хуки из client-hooks. Сгенерированные функции в client-generated напрямую не вызываются; для нового запроса добавьте хук в client-hooks.
+
+  client-hooks:
+    may_depend_on: [client-generated, client-generated-model]
+    because: client-hooks — единственное место, где вызывается сгенерированный API-код. Страницы и компоненты получают данные через хуки.
+
+examples:
+  - { from: server/app/controllers/admin/base_controller.rb, to: server/app/errors/api/error.rb, expect: rejected }
+  - { from: server/app/models/user.rb, to: server/app/mailers/user_mailer.rb, expect: rejected }
+
+accepted_gaps:
+  - { kind: uncovered, files: commitlint.config.mjs, because: "конфиг commitlint читает CLI напрямую, это не модуль приложения и не часть JS-проекта клиента" }
+  - { kind: uncovered, files: "scripts/*.rb", because: "скрипты запускаются через mise run обычным ruby и не входят в Gemfile сервера, поэтому индексатор Ruby их не видит" }
