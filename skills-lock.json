@@ -49,6 +49,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "easement": {
+      "commit": "09f334e02b513378cfa88f603fcdc0b359ca9544",
+      "computedHash": "f603516b840df8470e071918b8053ecadcd35307bcc50f256ce8d269c11f385a",
+      "skillPath": "skills/easement/SKILL.md",
+      "source": "mokevnin/easement",
+      "sourceType": "github"
+    },
     "git-guardrails-claude-code": {
       "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "computedHash": "7aa92e9d469c6cd0b24ed8accb2e4be681c44c1524d71604c06b4055b7b56482",
