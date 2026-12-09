@@ -1,11 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { Alert, Button, Group, TextInput } from '@mantine/core'
-import { useCreateEmailConfirmation } from '../api/generated/authentication/authentication'
 import { apiErrorMessage } from '../utils/authErrors'
 import { t } from '../i18n'
 
-export function ResendConfirmation({ initialEmail }: { initialEmail: string }) {
-  const resend = useCreateEmailConfirmation()
+type ResendMutation = {
+  mutate: (variables: { data: { email: string } }, options?: { onSuccess?: () => void }) => void
+  isPending: boolean
+  error: unknown
+}
+
+export function ResendConfirmation({ initialEmail, resend }: { initialEmail: string; resend: ResendMutation }) {
   const [email, setEmail] = useState(initialEmail)
   const [sent, setSent] = useState(false)
 
@@ -37,11 +41,11 @@ export function ResendConfirmation({ initialEmail }: { initialEmail: string }) {
           {t('resend.sent')}
         </Alert>
       )}
-      {resend.error && (
+      {resend.error != null ? (
         <Alert color="red" mt="sm" role="alert">
           {apiErrorMessage(resend.error, t('resend.error'))}
         </Alert>
-      )}
+      ) : null}
     </form>
   )
 }

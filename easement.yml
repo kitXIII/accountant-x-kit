@@ -25,8 +25,8 @@ components:
   client-generated:
     in: "client/src/api/generated/**"
     except: "client/src/api/generated/model/**"
-    allow_importers: [client-hooks]
-    because: сгенерированные хуки вызываются только из client-hooks. Страницы и компоненты получают данные через хуки; новый вызов API — новый хук в client-hooks.
+    allow_importers: [client-hooks, client-pages]
+    because: один запрос без политики кэша страница вызывает сама. Если запрос меняет кэш или это общая операция, вызов живёт в client-hooks. Компоненты, лэйауты и корень SPA сгенерированные функции не вызывают.
   client-generated-model:
     in: "client/src/api/generated/model/**"
   client-i18n:       { in: client/src/i18n, public: client/src/i18n/index.ts }
@@ -84,19 +84,23 @@ rules:
     because: лэйауты используют типы ответов API и хуки из client-hooks. Вызывать сгенерированные функции напрямую нельзя.
 
   client-components:
-    because: компоненты — презентация. Данные и вызовы API приходят в них из страниц или client-hooks, сами они API не вызывают.
+    because: компоненты — презентация. Данные и мутацию им передаёт страница пропсами, сами они API не вызывают.
 
   client-pages:
-    may_depend_on: [client-generated-model]
-    because: страницы используют типы ответов API и хуки из client-hooks. Сгенерированные функции в client-generated напрямую не вызываются; для нового запроса добавьте хук в client-hooks.
+    may_depend_on: [client-generated, client-generated-model]
+    because: страница вызывает сгенерированный хук для одного запроса и читает типы ответов. Политику кэша и общую операцию выносите в client-hooks. Компоненту передавайте данные или мутацию пропсом.
 
   client-hooks:
     may_depend_on: [client-generated, client-generated-model]
-    because: client-hooks — единственное место, где вызывается сгенерированный API-код. Страницы и компоненты получают данные через хуки.
+    because: client-hooks — операции с поведением приложения (кэш сессии, текущий пользователь, выход). Один запрос без политики кэша страница вызывает сама, из client-generated.
 
 examples:
   - { from: server/app/controllers/admin/base_controller.rb, to: server/app/errors/api/error.rb, expect: rejected }
   - { from: server/app/models/user.rb, to: server/app/mailers/user_mailer.rb, expect: rejected }
+  - { from: client/src/components/ResendConfirmation.tsx, to: client/src/api/generated/authentication/authentication.ts, expect: rejected }
+  - { from: client/src/layouts/AppLayout.tsx, to: client/src/api/generated/authentication/authentication.ts, expect: rejected }
+  - { from: client/src/App.tsx, to: client/src/api/generated/authentication/authentication.ts, expect: rejected }
+  - { from: client/src/pages/RegistrationPage.tsx, to: client/src/api/generated/authentication/authentication.ts, expect: allowed }
 
 accepted_gaps:
   - { kind: uncovered, files: commitlint.config.mjs, because: "конфиг commitlint читает CLI напрямую, это не модуль приложения и не часть JS-проекта клиента" }
