@@ -6,10 +6,12 @@ import { AppLayout } from './layouts/AppLayout'
 import { useCurrentUser } from './hooks/useCurrentUser'
 import { CheckEmailPage } from './pages/CheckEmailPage'
 import { EntryPage } from './pages/EntryPage'
+import { EmailChangeRequestPage } from './pages/EmailChangeRequestPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegistrationPage } from './pages/RegistrationPage'
 import { t } from './i18n'
+import { getReturnTo } from './utils/returnTo'
 
 export function AppRoutes() {
   const location = useLocation()
@@ -57,7 +59,41 @@ export function AppRoutes() {
         <Route
           path="/home"
           element={
-            user ? <HomePage user={user} /> : <Navigate to="/login" replace state={{ from: location.pathname }} />
+            user ? (
+              <HomePage user={user} />
+            ) : (
+              <Navigate
+                to="/login"
+                replace
+                state={{
+                  from: {
+                    pathname: location.pathname,
+                    search: location.search,
+                    hash: location.hash,
+                  },
+                }}
+              />
+            )
+          }
+        />
+        <Route
+          path="/email-change"
+          element={
+            user ? (
+              <EmailChangeRequestPage />
+            ) : (
+              <Navigate
+                to="/login"
+                replace
+                state={{
+                  from: {
+                    pathname: location.pathname,
+                    search: location.search,
+                    hash: location.hash,
+                  },
+                }}
+              />
+            )
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -67,5 +103,6 @@ export function AppRoutes() {
 }
 
 function GuestRoute({ user, children }: { user?: GetSession200User; children: ReactNode }) {
-  return user ? <Navigate to="/home" replace /> : children
+  const location = useLocation()
+  return user ? <Navigate to={getReturnTo(location.state) ?? '/home'} replace /> : children
 }
