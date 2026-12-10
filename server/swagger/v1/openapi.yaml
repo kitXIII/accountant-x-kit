@@ -314,15 +314,10 @@ paths:
               required:
               - token
               - password
-              - password_confirmation
               properties:
                 token:
                   type: string
                 password:
-                  type: string
-                  format: password
-                  minLength: 8
-                password_confirmation:
                   type: string
                   format: password
                   minLength: 8
@@ -385,16 +380,11 @@ paths:
               required:
               - email
               - password
-              - password_confirmation
               properties:
                 email:
                   type: string
                   format: email
                 password:
-                  type: string
-                  format: password
-                  minLength: 8
-                password_confirmation:
                   type: string
                   format: password
                   minLength: 8

@@ -57,7 +57,6 @@ RSpec.describe "Admin bootstrap seed", type: :request do
     user = User.create!(
       email: "dev-admin@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     ENV["DEV_ADMIN_EMAIL"] = user.email
@@ -71,7 +70,6 @@ RSpec.describe "Admin bootstrap seed", type: :request do
     user = User.create!(
       email: "member@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     ENV.delete("ADMIN_EMAIL")
@@ -92,7 +90,6 @@ RSpec.describe "Admin bootstrap seed", type: :request do
     user = User.create!(
       email: "pending@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT
     )
     ENV["ADMIN_EMAIL"] = user.email
 
@@ -104,7 +101,6 @@ RSpec.describe "Admin bootstrap seed", type: :request do
     user = User.create!(
       email: "admin@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     ENV["ADMIN_EMAIL"] = user.email

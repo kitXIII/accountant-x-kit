@@ -28,15 +28,12 @@ module Api
 
       def update
         token = password_reset_params[:token]
-        unless password_reset_params[:password].present? && password_reset_params[:password_confirmation].present?
+        unless password_reset_params[:password].present?
           raise Api::Error.new(
             code: "validation_failed",
             status: :unprocessable_content,
             message: I18n.t("auth.password_reset_fields_required"),
-            details: [
-              { field: "password", code: "blank" },
-              { field: "password_confirmation", code: "blank" }
-            ]
+            details: [ { field: "password", code: "blank" } ]
           )
         end
 
@@ -53,7 +50,6 @@ module Api
 
           user.update!(
             password: password_reset_params[:password],
-            password_confirmation: password_reset_params[:password_confirmation],
             password_reset_token_digest: nil,
             password_reset_token_expires_at: nil
           )
@@ -66,7 +62,7 @@ module Api
       private
 
       def password_reset_params
-        params.require(:password_reset).permit(:email, :token, :password, :password_confirmation)
+        params.require(:password_reset).permit(:email, :token, :password)
       end
 
       def normalized_email

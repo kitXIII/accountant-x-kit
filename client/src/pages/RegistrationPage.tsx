@@ -25,7 +25,7 @@ export function RegistrationPage() {
     if (password !== passwordConfirmation) return
 
     registration.mutate(
-      { data: { email: email.trim(), password, password_confirmation: passwordConfirmation } },
+      { data: { email: email.trim(), password } },
       {
         onSuccess: () => navigate('/check-email', { state: { email: email.trim() } }),
         onError: (error) => {
@@ -41,7 +41,6 @@ export function RegistrationPage() {
 
   const emailError = apiFieldError(registration.error, 'email')
   const passwordError = apiFieldError(registration.error, 'password')
-  const confirmationError = apiFieldError(registration.error, 'password_confirmation')
   const passwordTooShort = submitted && password.length < minimumPasswordLength
   const passwordsMismatch = submitted && password !== passwordConfirmation
 
@@ -73,7 +72,6 @@ export function RegistrationPage() {
           />
           <PasswordInput
             autoComplete="new-password"
-            error={confirmationError}
             label={t('registration.password_repeat')}
             onChange={(event) => setPasswordConfirmation(event.target.value)}
             required

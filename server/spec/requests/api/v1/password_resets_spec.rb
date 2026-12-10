@@ -48,11 +48,10 @@ RSpec.describe "Password resets", type: :request do
 
       parameter name: :password_reset, in: :body, schema: {
         type: :object,
-        required: %w[token password password_confirmation],
+        required: %w[token password],
         properties: {
           token: { type: :string },
-          password: { type: :string, format: :password, minLength: 8 },
-          password_confirmation: { type: :string, format: :password, minLength: 8 }
+          password: { type: :string, format: :password, minLength: 8 }
         }
       }
       parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
@@ -65,8 +64,7 @@ RSpec.describe "Password resets", type: :request do
         let(:password_reset) do
           {
             token: @reset_token,
-            password: TestCredentials::CHANGED,
-            password_confirmation: TestCredentials::CHANGED
+            password: TestCredentials::CHANGED
           }
         end
         let(:"X-CSRF-Token") do
@@ -79,7 +77,6 @@ RSpec.describe "Password resets", type: :request do
           @user = User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
           get "/api/v1/csrf-token"
@@ -110,8 +107,7 @@ RSpec.describe "Password resets", type: :request do
                 params: {
                   password_reset: {
                     token: @reset_token,
-                    password: TestCredentials::CHANGED,
-                    password_confirmation: TestCredentials::CHANGED
+                    password: TestCredentials::CHANGED
                   }
                 },
                 headers: { "X-CSRF-Token" => csrf_token }
@@ -141,8 +137,7 @@ RSpec.describe "Password resets", type: :request do
         let(:password_reset) do
           {
             token: @reset_token,
-            password: TestCredentials::CHANGED,
-            password_confirmation: TestCredentials::CHANGED
+            password: TestCredentials::CHANGED
           }
         end
         let(:"X-CSRF-Token") do
@@ -155,7 +150,6 @@ RSpec.describe "Password resets", type: :request do
           @user = User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
           get "/api/v1/csrf-token"
@@ -182,7 +176,6 @@ RSpec.describe "Password resets", type: :request do
         user = User.create!(
           email: "short-password@example.test",
           password: TestCredentials::CURRENT,
-          password_confirmation: TestCredentials::CURRENT
         )
         token = user.issue_token!(:password_reset, expires_in: 1.hour)
         get "/api/v1/csrf-token"
@@ -192,8 +185,7 @@ RSpec.describe "Password resets", type: :request do
               params: {
                 password_reset: {
                   token:,
-                  password: short_password,
-                  password_confirmation: short_password
+                  password: short_password
                 }
               },
               headers: { "X-CSRF-Token" => csrf_token }
