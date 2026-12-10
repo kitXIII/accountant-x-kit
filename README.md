@@ -18,7 +18,7 @@ React-клиент поддерживает регистрацию, подтве
 
 ## Стек
 
-- **Backend** — Rails 8.1 в API-режиме, Ruby 4.0, PostgreSQL 18. Код в `server/`.
+- **Backend** — Rails 8.1 в API-режиме, Ruby 4.0, PostgreSQL 19. Код в `server/`.
 - **Frontend** — React 19, Vite, TypeScript, TanStack Query. Код в `client/`.
 - **API-клиент** — генерируется из OpenAPI через orval, в `client/src/api/generated/`.
 - **Инструменты** — mise, Docker Compose, hk (git-хуки), commitlint.
@@ -83,6 +83,82 @@ ADMIN_EMAIL=admin@example.com mise run db:seed
 ```sh
 mise run db
 ```
+
+### Переход локальной БД с PostgreSQL 18 на 19
+
+PostgreSQL 19 не может автоматически использовать кластер PostgreSQL 18: формат данных между major-версиями может меняться. В Compose том `pgdata` смонтирован в `/var/lib/postgresql`; официальный образ хранит кластеры 18 и 19 в разных подкаталогах этого тома. Перед переходом сделайте логический дамп и восстановите его в новый кластер. Не используйте `docker compose down -v`: эта команда удаляет тома.
+
+Сделайте дамп **до первого запуска Compose с конфигурацией PostgreSQL 19**. Запустите только сервер 18, остановите API и другие процессы, записывающие данные, но не останавливайте `db`. Дамп содержит все базы и роли, включая хеши паролей. Храните его вне репозитория и ограничьте доступ:
+
+```sh
+set -eu
+umask 077
+backup_dir="$HOME/.local/share/accountant-x/postgres-backups"
+mkdir -p "$backup_dir"
+backup_file="$backup_dir/pg18-$(date +%Y%m%d-%H%M%S).sql"
+
+db_container="$(docker compose ps -q db)"
+test -n "$db_container"
+db_network="$(docker inspect "$db_container" \
+  --format '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}')"
+test -n "$db_network"
+
+docker run --rm --network "$db_network" \
+  -e PGPASSWORD=postgres postgres:19 \
+  pg_dumpall -h db -U postgres --quote-all-identifiers > "$backup_file"
+test -s "$backup_file"
+```
+
+Используется `pg_dumpall` из PostgreSQL 19, рекомендованный для переноса в новую major-версию.
+
+После сохранения дампа обновите образ в `compose.yaml` до 19 и выполните:
+
+```sh
+mise run db:stop
+docker compose run -d --no-deps --service-ports \
+  --name accountant-x-pg19-restore \
+  -e POSTGRES_USER=restore_admin \
+  -e POSTGRES_PASSWORD="$(openssl rand -hex 32)" \
+  db
+```
+
+Восстановление запускается после готовности временного контейнера:
+
+```sh
+attempt=0
+until docker exec accountant-x-pg19-restore \
+  pg_isready -U restore_admin -d postgres; do
+  attempt=$((attempt + 1))
+  if [ "$attempt" -ge 60 ]; then
+    echo "PostgreSQL 19 не запустился; остановите процедуру и сохраните старый кластер" >&2
+    exit 1
+  fi
+  sleep 1
+done
+
+docker exec -i accountant-x-pg19-restore \
+  psql -X -v ON_ERROR_STOP=1 -U restore_admin -d postgres < "$backup_file"
+
+docker exec accountant-x-pg19-restore \
+  psql -X -U restore_admin -d postgres -c '\l'
+```
+
+Проверьте, что восстановление завершилось без ошибок, а базы приложения и нужные роли присутствуют. Если восстановление не удалось, не запускайте API, не повторяйте восстановление поверх частично заполненного кластера и не удаляйте том или исходный кластер PostgreSQL 18.
+
+После успешной проверки запретите вход временной роли и переключите сервис на штатный контейнер:
+
+```sh
+docker exec accountant-x-pg19-restore \
+  psql -X -v ON_ERROR_STOP=1 -U restore_admin -d postgres \
+  -c 'ALTER ROLE restore_admin NOLOGIN'
+docker stop accountant-x-pg19-restore
+docker rm accountant-x-pg19-restore
+mise run db
+```
+
+Временный контейнер и штатный сервис используют тот же том Compose. Исходный кластер 18 остаётся в своём подкаталоге, а восстановленный кластер 19 — в новом. После запуска проверьте, что настройки `PGUSER` и `PGPASSWORD` подходят к восстановленной роли, затем запустите приложение и `mise run check:server`. Не продолжайте при ошибке восстановления; сохраните SQL-дамп и старый кластер, а целевой кластер подготовьте заново только после проверки резервной копии и точного каталога данных.
+
+Источники: [обновление кластера PostgreSQL 19](https://www.postgresql.org/docs/19/upgrading.html), [`pg_dumpall` PostgreSQL 19](https://www.postgresql.org/docs/19/app-pg-dumpall.html), [каталог данных в официальном Docker-образе](https://github.com/docker-library/docs/blob/master/postgres/README.md#pgdata), [заметки о выпуске PostgreSQL 19](https://www.postgresql.org/docs/19/release-19.html).
 
 ## Сборка
 
