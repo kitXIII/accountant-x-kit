@@ -109,8 +109,7 @@ RSpec.describe "Email confirmations", type: :request do
                  params: {
                    registration: {
                      email: "member@example.test",
-                     password: TestCredentials::CURRENT,
-                     password_confirmation: TestCredentials::CURRENT
+                     password: TestCredentials::CURRENT
                    }
                  },
                  headers: { "X-CSRF-Token" => csrf_token }
@@ -151,8 +150,7 @@ RSpec.describe "Email confirmations", type: :request do
                  params: {
                    registration: {
                      email: "member@example.test",
-                     password: TestCredentials::CURRENT,
-                     password_confirmation: TestCredentials::CURRENT
+                     password: TestCredentials::CURRENT
                    }
                  },
                  headers: { "X-CSRF-Token" => csrf_token }

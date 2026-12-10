@@ -9,6 +9,4 @@ export type UpdatePasswordResetBody = {
   token: string;
   /** @minLength 8 */
   password: string;
-  /** @minLength 8 */
-  password_confirmation: string;
 };

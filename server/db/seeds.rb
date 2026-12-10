@@ -25,7 +25,6 @@ if Rails.env.development?
     User.create!(
       email: dev_admin_email,
       password: dev_admin_password,
-      password_confirmation: dev_admin_password,
       email_confirmed_at: Time.current,
       role: :admin
     )

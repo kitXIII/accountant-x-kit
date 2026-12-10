@@ -14,8 +14,7 @@ ru:
   auth:
     login_required: "Требуется вход в систему"
     invalid_credentials: "Неверный адрес или пароль"
-    password_confirmation_required: "Подтвердите пароль"
-    password_reset_fields_required: "Укажите новый пароль и его подтверждение"
+    password_reset_fields_required: "Укажите новый пароль"
     password_reset_invalid: "Ссылка сброса пароля недействительна"
     password_reset_sent: "Если адрес зарегистрирован, письмо отправлено"
     password_changed: "Пароль изменён"

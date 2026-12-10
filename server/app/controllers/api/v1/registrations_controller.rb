@@ -12,15 +12,6 @@ module Api
 
       def create
         attributes = registration_params
-        unless attributes[:password_confirmation].present?
-          raise Api::Error.new(
-            code: "validation_failed",
-            status: :unprocessable_content,
-            message: I18n.t("auth.password_confirmation_required"),
-            details: [ { field: "password_confirmation", code: "blank" } ]
-          )
-        end
-
         user = User.new(attributes)
         user.save!
 
@@ -39,7 +30,7 @@ module Api
       private
 
       def registration_params
-        params.require(:registration).permit(:email, :password, :password_confirmation)
+        params.require(:registration).permit(:email, :password)
       end
     end
   end
