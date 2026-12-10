@@ -6,13 +6,22 @@ import { AppLayout } from './layouts/AppLayout'
 import { useCurrentUser } from './hooks/useCurrentUser'
 import { CheckEmailPage } from './pages/CheckEmailPage'
 import { EntryPage } from './pages/EntryPage'
+import { EmailChangeRequestPage } from './pages/EmailChangeRequestPage'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegistrationPage } from './pages/RegistrationPage'
 import { t } from './i18n'
+import { getReturnTo } from './utils/returnTo'
 
 export function AppRoutes() {
   const location = useLocation()
+  const loginRedirectState = {
+    from: {
+      pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
+    },
+  }
   const { user, isPending, hasSessionError } = useCurrentUser()
 
   if (isPending) {
@@ -56,9 +65,11 @@ export function AppRoutes() {
         <Route path="/check-email" element={<CheckEmailPage />} />
         <Route
           path="/home"
-          element={
-            user ? <HomePage user={user} /> : <Navigate to="/login" replace state={{ from: location.pathname }} />
-          }
+          element={user ? <HomePage user={user} /> : <Navigate to="/login" replace state={loginRedirectState} />}
+        />
+        <Route
+          path="/email-change"
+          element={user ? <EmailChangeRequestPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -67,5 +78,6 @@ export function AppRoutes() {
 }
 
 function GuestRoute({ user, children }: { user?: GetSession200User; children: ReactNode }) {
-  return user ? <Navigate to="/home" replace /> : children
+  const location = useLocation()
+  return user ? <Navigate to={getReturnTo(location.state) ?? '/home'} replace /> : children
 }

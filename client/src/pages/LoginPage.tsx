@@ -6,6 +6,7 @@ import { AuthCard } from '../components/AuthCard'
 import { ResendConfirmation } from '../components/ResendConfirmation'
 import { useSignIn } from '../hooks/useSignIn'
 import { apiErrorMessage } from '../utils/authErrors'
+import { getReturnTo } from '../utils/returnTo'
 import { t } from '../i18n'
 
 function LoginResend({ initialEmail }: { initialEmail: string }) {
@@ -20,10 +21,11 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showResend, setShowResend] = useState(false)
+  const returnTo = getReturnTo(location.state) ?? '/home'
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    signIn(email.trim(), password, () => navigate('/home', { replace: true }))
+    signIn(email.trim(), password, () => navigate(returnTo, { replace: true }))
   }
 
   const confirmationNotice = (location.state as { confirmationResult?: string } | null)?.confirmationResult
