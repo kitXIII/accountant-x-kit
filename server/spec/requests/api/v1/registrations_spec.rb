@@ -10,11 +10,10 @@ RSpec.describe "Registrations", type: :request do
 
       parameter name: :registration, in: :body, schema: {
         type: :object,
-        required: %w[email password password_confirmation],
+        required: %w[email password],
         properties: {
           email: { type: :string, format: :email },
-          password: { type: :string, format: :password, minLength: 8 },
-          password_confirmation: { type: :string, format: :password, minLength: 8 }
+          password: { type: :string, format: :password, minLength: 8 }
         }
       }
       parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
@@ -37,8 +36,7 @@ RSpec.describe "Registrations", type: :request do
         let(:registration) do
           {
             email: "New.User@example.test",
-            password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT
+            password: TestCredentials::CURRENT
           }
         end
         let(:"X-CSRF-Token") do
@@ -66,15 +64,13 @@ RSpec.describe "Registrations", type: :request do
         let!(:existing_user) do
           User.create!(
             email: "new.user@example.test",
-            password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT
+            password: TestCredentials::CURRENT
           )
         end
         let(:registration) do
           {
             email: "New.User@example.test",
-            password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT
+            password: TestCredentials::CURRENT
           }
         end
         let(:"X-CSRF-Token") do
@@ -99,8 +95,7 @@ RSpec.describe "Registrations", type: :request do
         let(:registration) do
           {
             email: "new.user@example.test",
-            password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT
+            password: TestCredentials::CURRENT
           }
         end
         let(:"X-CSRF-Token") { "invalid-token" }
@@ -124,8 +119,7 @@ RSpec.describe "Registrations", type: :request do
              params: {
                registration: {
                  email: "new.user@example.test",
-                  password: short_password,
-                  password_confirmation: short_password
+                  password: short_password
                }
              },
              headers: { "X-CSRF-Token" => csrf_token }
@@ -145,8 +139,7 @@ RSpec.describe "Registrations", type: :request do
              params: {
                registration: {
                  email: "twelve.chars@example.test",
-                  password: minimum_password,
-                  password_confirmation: minimum_password
+                  password: minimum_password
                }
              },
              headers: { "X-CSRF-Token" => csrf_token }
@@ -158,9 +151,8 @@ RSpec.describe "Registrations", type: :request do
         post "/api/v1/registrations",
              params: {
                registration: {
-                 email: "new.user@example.test",
-                 password: TestCredentials::CURRENT,
-                 password_confirmation: TestCredentials::CURRENT
+                  email: "new.user@example.test",
+                  password: TestCredentials::CURRENT
                }
              }
 
@@ -170,25 +162,6 @@ RSpec.describe "Registrations", type: :request do
             "code" => "forbidden",
             "request_id" => be_present
           )
-        )
-      end
-
-      it "требует подтверждение пароля" do
-        get "/api/v1/csrf-token"
-        csrf_token = response.parsed_body.fetch("csrf_token")
-
-        post "/api/v1/registrations",
-             params: {
-               registration: {
-                 email: "new.user@example.test",
-                 password: TestCredentials::CURRENT
-               }
-             },
-             headers: { "X-CSRF-Token" => csrf_token }
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.parsed_body.dig("error", "details")).to include(
-          include("field" => "password_confirmation", "code" => "blank")
         )
       end
 

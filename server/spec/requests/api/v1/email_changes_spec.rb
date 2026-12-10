@@ -36,7 +36,6 @@ RSpec.describe "Email changes", type: :request do
           @user = User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
           get "/api/v1/csrf-token"
@@ -82,7 +81,6 @@ RSpec.describe "Email changes", type: :request do
           User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
         end
@@ -90,7 +88,6 @@ RSpec.describe "Email changes", type: :request do
           User.create!(
             email: "taken@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT
           )
         end
         let(:email_change) { { email: "TAKEN@example.test" } }
@@ -161,7 +158,6 @@ RSpec.describe "Email changes", type: :request do
           @user = User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
           get "/api/v1/csrf-token"
@@ -209,7 +205,6 @@ RSpec.describe "Email changes", type: :request do
           @user = User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
           get "/api/v1/csrf-token"
