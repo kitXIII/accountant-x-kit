@@ -37,7 +37,6 @@ RSpec.describe "Sessions", type: :request do
           User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
         end
@@ -66,7 +65,6 @@ RSpec.describe "Sessions", type: :request do
           User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT
           )
         end
         let(:session) { { email: user.email, password: TestCredentials::CURRENT } }
@@ -93,7 +91,6 @@ RSpec.describe "Sessions", type: :request do
         user = User.create!(
           email: "blocked@example.test",
           password: TestCredentials::CURRENT,
-          password_confirmation: TestCredentials::CURRENT,
           email_confirmed_at: Time.current,
           blocked_at: Time.current
         )
@@ -134,7 +131,6 @@ RSpec.describe "Sessions", type: :request do
           User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
         end
@@ -158,7 +154,6 @@ RSpec.describe "Sessions", type: :request do
           User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
         end
@@ -190,7 +185,6 @@ RSpec.describe "Sessions", type: :request do
           User.create!(
             email: "member@example.test",
             password: TestCredentials::CURRENT,
-            password_confirmation: TestCredentials::CURRENT,
             email_confirmed_at: Time.current
           )
         end

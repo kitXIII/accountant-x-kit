@@ -41,13 +41,11 @@ RSpec.describe "Admin", type: :request do
     User.create!(
       email: "target@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     User.create!(
       email: "other@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
 
@@ -64,7 +62,6 @@ RSpec.describe "Admin", type: :request do
     user = User.create!(
       email: "member@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     get "/admin/users/#{user.id}"
@@ -101,7 +98,6 @@ RSpec.describe "Admin", type: :request do
     user = User.create!(
       email: "member@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     csrf_token = admin_csrf_token(user)
@@ -128,7 +124,6 @@ RSpec.describe "Admin", type: :request do
     user = User.create!(
       email: "member@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     user.authentication_sessions.create!
@@ -179,7 +174,6 @@ RSpec.describe "Admin", type: :request do
     user = User.create!(
       email: "member@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     csrf_token = admin_csrf_token(user)
@@ -202,7 +196,6 @@ RSpec.describe "Admin", type: :request do
     target = User.create!(
       email: "other-admin@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current,
       role: :admin
     )
@@ -226,7 +219,6 @@ RSpec.describe "Admin", type: :request do
     user = User.create!(
       email: "blocked@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current,
       blocked_at: Time.current
     )
@@ -249,7 +241,6 @@ RSpec.describe "Admin", type: :request do
     user = User.create!(
       email: "member@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current
     )
     csrf_token = admin_csrf_token(user)
@@ -285,7 +276,6 @@ RSpec.describe "Admin", type: :request do
     user = User.create!(
       email: "#{role}-#{SecureRandom.hex(4)}@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current,
       role:
     )

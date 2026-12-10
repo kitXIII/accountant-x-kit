@@ -11,7 +11,6 @@ export function apiFieldError(error: unknown, field: string) {
   if (field === 'password' && detail.code === 'too_short') {
     return t('validation.password_too_short', { min: minimumPasswordLength })
   }
-  if (field === 'password_confirmation') return t('validation.passwords_mismatch')
   if (field === 'email') return t('validation.email_invalid')
   return t('validation.field_invalid')
 }

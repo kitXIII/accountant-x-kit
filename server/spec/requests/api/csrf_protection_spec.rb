@@ -27,7 +27,6 @@ RSpec.describe "API CSRF protection", type: :request do
     admin = User.create!(
       email: "admin@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current,
       role: :admin
     )
@@ -48,7 +47,6 @@ RSpec.describe "API CSRF protection", type: :request do
     admin = User.create!(
       email: "admin@example.test",
       password: TestCredentials::CURRENT,
-      password_confirmation: TestCredentials::CURRENT,
       email_confirmed_at: Time.current,
       role: :admin
     )
