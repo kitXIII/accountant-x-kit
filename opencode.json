@@ -6,7 +6,7 @@
         "type": "local",
         "command": ["npx", "-y", "@mantine/mcp-server"]
       },
-      ""chrome-devtools: {
+      "chrome-devtools": {
         "type": "local",
         "command": ["npx", "-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"]
       }
