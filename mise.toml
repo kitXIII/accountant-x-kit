@@ -139,7 +139,13 @@ oasdiff breaking --fail-on ERR --err-ignore docs/api-compatibility-exceptions.tx
 
 [tasks."check:commits"]
 description = "Сообщения коммитов относительно базовой ветки"
-run = 'commitlint --from "${BASE_REF:-origin/main}" --to HEAD'
+run = '''
+if [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then
+  echo "Пропуск commitlint: squash-коммит GitHub создан после проверки pull request"
+else
+  commitlint --from "${BASE_REF:-origin/main}" --to HEAD
+fi
+'''
 
 [tasks."check:deps"]
 description = "Известные уязвимости в lock-файлах (сеть, запускается по расписанию)"
