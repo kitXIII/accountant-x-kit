@@ -15,6 +15,13 @@ import { getReturnTo } from './utils/returnTo'
 
 export function AppRoutes() {
   const location = useLocation()
+  const loginRedirectState = {
+    from: {
+      pathname: location.pathname,
+      search: location.search,
+      hash: location.hash,
+    },
+  }
   const { user, isPending, hasSessionError } = useCurrentUser()
 
   if (isPending) {
@@ -58,43 +65,11 @@ export function AppRoutes() {
         <Route path="/check-email" element={<CheckEmailPage />} />
         <Route
           path="/home"
-          element={
-            user ? (
-              <HomePage user={user} />
-            ) : (
-              <Navigate
-                to="/login"
-                replace
-                state={{
-                  from: {
-                    pathname: location.pathname,
-                    search: location.search,
-                    hash: location.hash,
-                  },
-                }}
-              />
-            )
-          }
+          element={user ? <HomePage user={user} /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route
           path="/email-change"
-          element={
-            user ? (
-              <EmailChangeRequestPage />
-            ) : (
-              <Navigate
-                to="/login"
-                replace
-                state={{
-                  from: {
-                    pathname: location.pathname,
-                    search: location.search,
-                    hash: location.hash,
-                  },
-                }}
-              />
-            )
-          }
+          element={user ? <EmailChangeRequestPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

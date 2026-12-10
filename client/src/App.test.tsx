@@ -150,7 +150,7 @@ describe('маршруты авторизации', () => {
   })
 
   it('показывает ошибку использованного токена и позволяет запросить новое письмо', async () => {
-    stubApi({
+    const fetchMock = stubApi({
       'GET /api/v1/session': userSession,
       'PATCH /api/v1/email-change': () =>
         json(401, { error: { code: 'unauthorized', message: 'Ссылка недействительна' } }),
@@ -158,7 +158,10 @@ describe('маршруты авторизации', () => {
 
     renderWithProviders(<App />, { route: '/?email_change_token=used-token' })
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Подтвердить смену email' }))
+    await screen.findByRole('button', { name: 'Подтвердить смену email' })
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Подтвердить смену email' }))
 
     expect((await screen.findByRole('alert')).textContent).toContain(
       'Ссылка недействительна или уже использована. Запросите новое письмо.',
