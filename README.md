@@ -84,6 +84,17 @@ ADMIN_EMAIL=admin@example.com mise run db:seed
 mise run db
 ```
 
+### Несколько worktree
+
+Host-порт PostgreSQL задаётся переменной `PGPORT` и по умолчанию равен `5432`. Внутри Compose база всегда слушает `5432`, поэтому меняется только порт на хосте. Rails на хосте читает тот же `PGPORT`, так что задавать его нужно и для `mise run db`, и для задач `check`:
+
+```sh
+PGPORT=5433 mise run db
+PGPORT=5433 mise run check:server
+```
+
+Каждый worktree получает собственный Compose-проект и volume, поэтому базы разных worktree не пересекаются, если у них разные `PGPORT`. Порты API (`3000`) и Vite (`8080`) этой настройкой не меняются: `mise run dev` одновременно в двух worktree по-прежнему конфликтует.
+
 ## Сборка
 
 ```sh
