@@ -12,6 +12,8 @@ metadata:
 Use this template for writing the PR body:
 
 ```markdown
+**Source:** #<issue> — <optional: decision or spec this PR implements>
+
 ## Summary
 
 <diagram, diff-sketch, or tree>
@@ -35,6 +37,10 @@ Use this template for writing the PR body:
 ## Sections
 
 Skip all preambles and keep prose brief. Use the user's domain language from `GLOSSARY.md`.
+
+### Source
+
+If the change implements an existing issue or decision (for example, an ADR or a spec issue), link it at the top of the body: `**Source:** #<issue>`. Put the detailed rules in that issue and keep the PR summary short. If there is no source issue, omit the line.
 
 ### Summary
 
