@@ -75,6 +75,7 @@ grep -q -- "--bs-gutter-x" "$asset"
 [tasks.dev]
 description = "Backend и frontend для разработки"
 depends = ["db", "assets:build"]
+depends_post = ["db:stop"]
 run = ["docker compose up -d --build api", "pnpm -C client dev"]
 
 [tasks.worker]
