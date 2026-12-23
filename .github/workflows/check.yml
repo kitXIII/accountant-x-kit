@@ -26,7 +26,7 @@ jobs:
       - run: mise run setup
       - name: Архитектура (easement, pull request)
         if: github.event_name == 'pull_request'
-        uses: mokevnin/easement@09f334e02b513378cfa88f603fcdc0b359ca9544 # main
+        uses: mokevnin/easement@3bbfe655b5ff6b0de4672a6769dd656da9b2a0af # main
         with:
           diff: ${{ github.event.pull_request.base.sha }}
       - name: Архитектура (easement, default branch)
