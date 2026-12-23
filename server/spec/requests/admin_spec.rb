@@ -147,6 +147,22 @@ RSpec.describe "Admin", type: :request do
     expect(response.body).to include("user_blocked", request_id)
   end
 
+  it "блокирует пользователя из HTML-формы с подменой метода PATCH" do
+    sign_in_as_admin
+    user = User.create!(
+      email: "member@example.test",
+      password: TestCredentials::CURRENT,
+      email_confirmed_at: Time.current
+    )
+    csrf_token = admin_csrf_token(user)
+
+    post "/admin/users/#{user.id}/block",
+         params: { _method: "patch", authenticity_token: csrf_token }
+
+    expect(response).to have_http_status(:found)
+    expect(user.reload).to be_blocked
+  end
+
   it "не блокирует последнего активного администратора" do
     admin = sign_in_as_admin
     csrf_token = admin_csrf_token(admin)
