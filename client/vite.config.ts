@@ -14,7 +14,8 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': 'http://localhost:3000',
-      '/admin': 'http://localhost:3000',
+      // Host не переписываем: Rails сравнивает Origin формы с Host при проверке CSRF.
+      '/admin': { target: 'http://localhost:3000', changeOrigin: false },
       '/assets': 'http://localhost:3000',
     },
   },
