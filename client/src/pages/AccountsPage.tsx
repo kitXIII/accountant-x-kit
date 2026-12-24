@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Alert, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
+import { Alert, Anchor, Button, Group, Select, Stack, Text, TextInput } from '@mantine/core'
+import { Link } from 'react-router-dom'
 import { useListAccounts } from '../api/generated/accounts/accounts'
 import type { ListAccounts200AccountsItemKind } from '../api/generated/model'
 import { AuthCard } from '../components/AuthCard'
@@ -93,9 +94,9 @@ export function AccountsPage() {
           ) : (
             data.accounts.map((account) => (
               <Group key={account.id} justify="space-between" wrap="nowrap">
-                <Text m={0} size="sm">
+                <Anchor component={Link} m={0} size="sm" to={`/operations?accountId=${account.id}`}>
                   {account.name}
-                </Text>
+                </Anchor>
                 <Text c={account.balance_cents < 0 ? 'red' : undefined} m={0} size="sm">
                   {formatMoney(account.balance_cents)}
                 </Text>

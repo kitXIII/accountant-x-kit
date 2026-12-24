@@ -22,6 +22,9 @@ export function AppLayout({ user, children }: { user?: GetSession200User; childr
                 <Anchor component={Link} to="/accounts">
                   {t('layout.accounts')}
                 </Anchor>
+                <Anchor component={Link} to="/operations" size="sm">
+                  {t('nav.operations')}
+                </Anchor>
                 <Anchor component={Link} to="/categories" size="sm">
                   {t('nav.expense_categories')}
                 </Anchor>

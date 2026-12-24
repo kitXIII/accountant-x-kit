@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,7 +49,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.integer "amount_cents", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "occurred_on", null: false
+    t.bigint "expense_category_id"
+    t.bigint "income_source_id"
     t.index ["account_id"], name: "index_entries_on_account_id"
+    t.index ["expense_category_id"], name: "index_entries_on_expense_category_id"
+    t.index ["income_source_id"], name: "index_entries_on_income_source_id"
     t.index ["user_id"], name: "index_entries_on_user_id"
   end
 
@@ -254,6 +259,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
   add_foreign_key "admin_audit_events", "users", column: "target_id"
   add_foreign_key "authentication_sessions", "users"
   add_foreign_key "entries", "accounts"
+  add_foreign_key "entries", "expense_categories"
+  add_foreign_key "entries", "income_sources"
   add_foreign_key "entries", "users"
   add_foreign_key "expense_categories", "users"
   add_foreign_key "income_sources", "users"

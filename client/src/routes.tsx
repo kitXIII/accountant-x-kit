@@ -12,6 +12,7 @@ import { ExpenseCategoriesPage } from './pages/ExpenseCategoriesPage'
 import { HomePage } from './pages/HomePage'
 import { IncomeSourcesPage } from './pages/IncomeSourcesPage'
 import { LoginPage } from './pages/LoginPage'
+import { OperationsPage } from './pages/OperationsPage'
 import { RegistrationPage } from './pages/RegistrationPage'
 import { t } from './i18n'
 import { getReturnTo } from './utils/returnTo'
@@ -73,6 +74,10 @@ export function AppRoutes() {
         <Route
           path="/accounts"
           element={user ? <AccountsPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
+        />
+        <Route
+          path="/operations"
+          element={user ? <OperationsPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route
           path="/email-change"
