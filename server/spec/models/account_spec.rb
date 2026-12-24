@@ -25,7 +25,8 @@ RSpec.describe Account, type: :model do
     it "допускает положительный остаток кредитного счёта" do
       # Переплата (например, возврат) делает баланс кредитного счёта положительным.
       account = user.accounts.create!(kind: :credit, name: "Кредитка", initial_balance_cents: 0)
-      account.entries.create!(user:, kind: :income, amount_cents: 20_000)
+      source = user.income_sources.create!(name: "Возврат")
+      account.entries.create!(user:, kind: :income, amount_cents: 20_000, income_source: source, occurred_on: Date.current)
 
       expect(account.balance_cents).to eq(20_000)
     end

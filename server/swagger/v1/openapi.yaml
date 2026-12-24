@@ -344,6 +344,360 @@ paths:
               properties:
                 token:
                   type: string
+  "/api/v1/entries":
+    get:
+      summary: Общая лента операций пользователя
+      operationId: listEntries
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: список операций пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entries
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - kind
+                      - account_id
+                      - account_name
+                      - amount_cents
+                      - occurred_on
+                      - expense_category_id
+                      - expense_category_name
+                      - income_source_id
+                      - income_source_name
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                          - initial_balance
+                          - income
+                          - expense
+                          - transfer
+                        account_id:
+                          type: integer
+                        account_name:
+                          type: string
+                        amount_cents:
+                          type: integer
+                        occurred_on:
+                          type: string
+                          format: date
+                        expense_category_id:
+                          type: integer
+                          nullable: true
+                        expense_category_name:
+                          type: string
+                          nullable: true
+                        income_source_id:
+                          type: integer
+                          nullable: true
+                        income_source_name:
+                          type: string
+                          nullable: true
+    post:
+      summary: Создание дохода или расхода
+      operationId: createEntry
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: доход увеличивает баланс денежного счёта
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entry
+                properties:
+                  entry:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - account_id
+                    - account_name
+                    - amount_cents
+                    - occurred_on
+                    - expense_category_id
+                    - expense_category_name
+                    - income_source_id
+                    - income_source_name
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - initial_balance
+                        - income
+                        - expense
+                        - transfer
+                      account_id:
+                        type: integer
+                      account_name:
+                        type: string
+                      amount_cents:
+                        type: integer
+                      occurred_on:
+                        type: string
+                        format: date
+                      expense_category_id:
+                        type: integer
+                        nullable: true
+                      expense_category_name:
+                        type: string
+                        nullable: true
+                      income_source_id:
+                        type: integer
+                        nullable: true
+                      income_source_name:
+                        type: string
+                        nullable: true
+        '422':
+          description: архивная категория не выбирается для новой операции
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - account_id
+              - amount_cents
+              - occurred_on
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - income
+                  - expense
+                account_id:
+                  type: integer
+                amount_cents:
+                  type: integer
+                  minimum: 1
+                occurred_on:
+                  type: string
+                  format: date
+                expense_category_id:
+                  type: integer
+                income_source_id:
+                  type: integer
+  "/api/v1/accounts/{account_id}/entries":
+    get:
+      summary: История операций счёта
+      operationId: listAccountEntries
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: account_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: история счёта принадлежит текущему пользователю
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entries
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - kind
+                      - account_id
+                      - account_name
+                      - amount_cents
+                      - occurred_on
+                      - expense_category_id
+                      - expense_category_name
+                      - income_source_id
+                      - income_source_name
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                          - initial_balance
+                          - income
+                          - expense
+                          - transfer
+                        account_id:
+                          type: integer
+                        account_name:
+                          type: string
+                        amount_cents:
+                          type: integer
+                        occurred_on:
+                          type: string
+                          format: date
+                        expense_category_id:
+                          type: integer
+                          nullable: true
+                        expense_category_name:
+                          type: string
+                          nullable: true
+                        income_source_id:
+                          type: integer
+                          nullable: true
+                        income_source_name:
+                          type: string
+                          nullable: true
+  "/api/v1/entries/{id}":
+    delete:
+      summary: Отмена операции
+      operationId: cancelEntry
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: отменённый расход больше не влияет на баланс и историю
+    patch:
+      summary: Редактирование дохода или расхода
+      operationId: updateEntry
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: изменение суммы обновляет баланс и запись истории
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entry
+                properties:
+                  entry:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - account_id
+                    - account_name
+                    - amount_cents
+                    - occurred_on
+                    - expense_category_id
+                    - expense_category_name
+                    - income_source_id
+                    - income_source_name
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - initial_balance
+                        - income
+                        - expense
+                        - transfer
+                      account_id:
+                        type: integer
+                      account_name:
+                        type: string
+                      amount_cents:
+                        type: integer
+                      occurred_on:
+                        type: string
+                        format: date
+                      expense_category_id:
+                        type: integer
+                        nullable: true
+                      expense_category_name:
+                        type: string
+                        nullable: true
+                      income_source_id:
+                        type: integer
+                        nullable: true
+                      income_source_name:
+                        type: string
+                        nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - income
+                  - expense
+                account_id:
+                  type: integer
+                amount_cents:
+                  type: integer
+                  minimum: 1
+                occurred_on:
+                  type: string
+                  format: date
+                expense_category_id:
+                  type: integer
+                  nullable: true
+                income_source_id:
+                  type: integer
+                  nullable: true
   "/api/v1/expense-categories":
     get:
       summary: Список категорий расходов

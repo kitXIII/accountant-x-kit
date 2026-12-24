@@ -22,6 +22,6 @@ class Account < ApplicationRecord
   private
 
   def record_initial_balance
-    entries.create!(user:, kind: :initial_balance, amount_cents: initial_balance_cents.to_i)
+    entries.create!(user:, kind: :initial_balance, amount_cents: initial_balance_cents.to_i, occurred_on: Date.current)
   end
 end

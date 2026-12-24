@@ -25,6 +25,8 @@ Rails.application.routes.draw do
       resource :password_reset, only: %i[create update], path: "password-reset"
       resource :email_change, only: %i[create update], path: "email-change"
       resources :accounts, only: %i[index create]
+      get "accounts/:account_id/entries", to: "entries#account_index"
+      resources :entries, only: %i[index create update destroy]
       resources :expense_categories, only: %i[index create update], path: "expense-categories" do
         patch "archive", on: :member
       end
