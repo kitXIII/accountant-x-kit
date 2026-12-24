@@ -28,6 +28,13 @@ export const ru = {
   'accounts.total_balance': 'Общий баланс',
   'accounts.empty': 'Пока нет счетов. Создайте первый счёт, чтобы начать учёт.',
   'accounts.balance_invalid': 'Введите сумму в рублях, например 1000 или 1000,50.',
+  'accounts.archive_action': 'Архивировать «{name}»',
+  'accounts.archive_error': 'Не удалось архивировать счёт.',
+  'accounts.delete_action': 'Удалить «{name}»',
+  'accounts.delete_confirmation': 'Удалить пустой счёт «{name}»? Это действие нельзя отменить.',
+  'accounts.delete_error': 'Не удалось удалить счёт.',
+  'accounts.archived_title': 'В архиве',
+  'accounts.archived_empty': 'Архивных счетов нет.',
 
   'email_change.eyebrow': 'Безопасность аккаунта',
   'email_change.change_link': 'Изменить email',

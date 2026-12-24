@@ -12,12 +12,13 @@ RSpec.describe "Accounts", type: :request do
 
   account_schema = {
     type: :object,
-    required: %w[id kind name balance_cents],
+    required: %w[id kind name balance_cents archived_at],
     properties: {
       id: { type: :integer },
       kind: { type: :string, enum: %w[money credit] },
       name: { type: :string },
-      balance_cents: { type: :integer }
+      balance_cents: { type: :integer },
+      archived_at: { type: :string, format: "date-time", nullable: true }
     }
   }
 
@@ -238,6 +239,220 @@ RSpec.describe "Accounts", type: :request do
         expect(response).to have_http_status(:created)
         account_id = response.parsed_body.dig("account", "id")
         expect(Entry.where(account_id: account_id)).to be_empty
+      end
+    end
+  end
+
+  path "/api/v1/accounts/archived" do
+    get "Список архивных счетов" do
+      operationId "listArchivedAccounts"
+      tags "Accounts"
+      produces "application/json"
+      security [ { SessionCookie: [] } ]
+
+      response "200", "архивные счета пользователя" do
+        schema type: :object,
+               required: %w[accounts total_balance_cents],
+               properties: {
+                 accounts: { type: :array, items: account_schema },
+                 total_balance_cents: { type: :integer }
+               }
+
+        let!(:user) do
+          User.create!(
+            email: "archived@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:archived_account) do
+          user.accounts.create!(kind: :money, name: "Архив", initial_balance_cents: 100_000, archived_at: Time.current)
+        end
+        let!(:active_account) { user.accounts.create!(kind: :money, name: "Активный", initial_balance_cents: 0) }
+
+        before { sign_in_as(user) }
+
+        run_test! do |response|
+          body = response.parsed_body
+          expect(body.fetch("accounts").map { |account| account["id"] }).to eq([ archived_account.id ])
+          expect(body.fetch("total_balance_cents")).to eq(100_000)
+        end
+      end
+    end
+  end
+
+  path "/api/v1/accounts/{id}/archive" do
+    parameter name: :id, in: :path, required: true, schema: { type: :integer }
+
+    patch "Архивация счёта" do
+      operationId "archiveAccount"
+      tags "Accounts"
+      produces "application/json"
+      security [ { SessionCookie: [] } ]
+      parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
+
+      response "200", "счёт архивирован, история сохранена" do
+        schema type: :object,
+               required: %w[account],
+               properties: { account: account_schema }
+
+        let!(:user) do
+          User.create!(
+            email: "archive-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 25_000) }
+        let(:id) { account.id }
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("account", "archived_at")).to be_present
+
+          get "/api/v1/accounts"
+          expect(self.response.parsed_body.fetch("accounts")).to be_empty
+
+          get "/api/v1/accounts/#{account.id}/entries"
+          entries = self.response.parsed_body.fetch("entries")
+          expect(entries.map { |entry| entry["kind"] }).to eq([ "initial_balance" ])
+          expect(entries.first.fetch("amount_cents")).to eq(25_000)
+        end
+      end
+
+      response "404", "счёт другого пользователя не найден" do
+        schema "$ref" => "#/components/schemas/Error"
+
+        let!(:owner) do
+          User.create!(
+            email: "account-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:other_user) do
+          User.create!(
+            email: "account-other@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { owner.accounts.create!(kind: :money, name: "Чужой", initial_balance_cents: 0) }
+        let(:id) { account.id }
+        let(:"X-CSRF-Token") { sign_in_as(other_user) }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("not_found")
+          expect(account.reload.archived_at).to be_nil
+        end
+      end
+    end
+  end
+
+  path "/api/v1/accounts/{id}" do
+    parameter name: :id, in: :path, required: true, schema: { type: :integer }
+
+    delete "Удаление пустого счёта" do
+      operationId "deleteAccount"
+      tags "Accounts"
+      produces "application/json"
+      security [ { SessionCookie: [] } ]
+      parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
+
+      response "204", "пустой счёт удалён" do
+        let!(:user) do
+          User.create!(
+            email: "delete-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { user.accounts.create!(kind: :money, name: "Пустой", initial_balance_cents: 0) }
+        let(:id) { account.id }
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do
+          expect(Account.exists?(account.id)).to be(false)
+        end
+      end
+
+      response "409", "счёт с историей нельзя удалить" do
+        schema "$ref" => "#/components/schemas/Error"
+
+        let!(:user) do
+          User.create!(
+            email: "nonempty-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { user.accounts.create!(kind: :money, name: "С начальным остатком", initial_balance_cents: 1) }
+        let(:id) { account.id }
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do |response|
+          expect(response.parsed_body).to include(
+            "error" => include(
+              "code" => "conflict",
+              "message" => be_present,
+              "details" => [],
+              "request_id" => be_present
+            )
+          )
+          expect(account.reload).to be_present
+          expect(account.entries.pluck(:kind)).to eq([ "initial_balance" ])
+        end
+
+        it "не удаляет счёт, на который был перевод" do
+          user = User.create!(
+            email: "incoming-transfer-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+          source = user.accounts.create!(kind: :money, name: "Источник", initial_balance_cents: 2)
+          destination = user.accounts.create!(kind: :money, name: "Получатель", initial_balance_cents: 0)
+          user.entries.create!(
+            account: source,
+            transfer_account: destination,
+            kind: :transfer,
+            amount_cents: 1,
+            occurred_on: Date.current
+          )
+          csrf_token = sign_in_as(user)
+
+          delete "/api/v1/accounts/#{destination.id}", headers: { "X-CSRF-Token" => csrf_token }
+
+          expect(response).to have_http_status(:conflict)
+          expect(response.parsed_body.dig("error", "code")).to eq("conflict")
+          expect(Account.exists?(destination.id)).to be(true)
+        end
+      end
+
+      response "404", "счёт другого пользователя не найден" do
+        schema "$ref" => "#/components/schemas/Error"
+
+        let!(:owner) do
+          User.create!(
+            email: "delete-account-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:other_user) do
+          User.create!(
+            email: "delete-account-other@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { owner.accounts.create!(kind: :money, name: "Чужой", initial_balance_cents: 0) }
+        let(:id) { account.id }
+        let(:"X-CSRF-Token") { sign_in_as(other_user) }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("not_found")
+          expect(Account.exists?(account.id)).to be(true)
+        end
       end
     end
   end

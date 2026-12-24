@@ -32,6 +32,7 @@ paths:
                       - kind
                       - name
                       - balance_cents
+                      - archived_at
                       properties:
                         id:
                           type: integer
@@ -44,6 +45,10 @@ paths:
                           type: string
                         balance_cents:
                           type: integer
+                        archived_at:
+                          type: string
+                          format: date-time
+                          nullable: true
                   total_balance_cents:
                     type: integer
         '401':
@@ -82,6 +87,7 @@ paths:
                     - kind
                     - name
                     - balance_cents
+                    - archived_at
                     properties:
                       id:
                         type: integer
@@ -94,6 +100,10 @@ paths:
                         type: string
                       balance_cents:
                         type: integer
+                      archived_at:
+                        type: string
+                        format: date-time
+                        nullable: true
         '401':
           description: требуется вход
           content:
@@ -126,6 +136,148 @@ paths:
                 initial_balance_cents:
                   type: integer
                   minimum: 0
+  "/api/v1/accounts/archived":
+    get:
+      summary: Список архивных счетов
+      operationId: listArchivedAccounts
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: архивные счета пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - accounts
+                - total_balance_cents
+                properties:
+                  accounts:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - kind
+                      - name
+                      - balance_cents
+                      - archived_at
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                          - money
+                          - credit
+                        name:
+                          type: string
+                        balance_cents:
+                          type: integer
+                        archived_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+                  total_balance_cents:
+                    type: integer
+  "/api/v1/accounts/{id}/archive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Архивация счёта
+      operationId: archiveAccount
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: счёт архивирован, история сохранена
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - account
+                properties:
+                  account:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - name
+                    - balance_cents
+                    - archived_at
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - money
+                        - credit
+                      name:
+                        type: string
+                      balance_cents:
+                        type: integer
+                      archived_at:
+                        type: string
+                        format: date-time
+                        nullable: true
+        '404':
+          description: счёт другого пользователя не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/accounts/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    delete:
+      summary: Удаление пустого счёта
+      operationId: deleteAccount
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: пустой счёт удалён
+        '409':
+          description: счёт с историей нельзя удалить
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '404':
+          description: счёт другого пользователя не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/csrf-token":
     get:
       summary: Получение CSRF-токена для browser-запросов

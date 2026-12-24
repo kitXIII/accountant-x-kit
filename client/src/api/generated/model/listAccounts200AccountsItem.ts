@@ -11,4 +11,6 @@ export type ListAccounts200AccountsItem = {
   kind: ListAccounts200AccountsItemKind;
   name: string;
   balance_cents: number;
+  /** @nullable */
+  archived_at: string | null;
 };

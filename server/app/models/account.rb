@@ -3,6 +3,9 @@ class Account < ApplicationRecord
   has_many :entries, dependent: :destroy
   has_many :incoming_transfers, class_name: "Entry", foreign_key: :transfer_account_id
 
+  scope :active, -> { where(archived_at: nil) }
+  scope :archived, -> { where.not(archived_at: nil) }
+
   enum :kind, { money: "money", credit: "credit" }, validate: true
 
   # Начальный остаток вводится при создании счёта и фиксируется отдельной записью истории.
@@ -11,9 +14,14 @@ class Account < ApplicationRecord
   validates :name, presence: true
   validates :initial_balance_cents,
             presence: true,
-            numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+            numericality: { only_integer: true, greater_than_or_equal_to: 0 },
+            on: :create
 
   after_create :record_initial_balance, if: -> { initial_balance_cents.to_i.positive? }
+
+  def archived?
+    archived_at.present?
+  end
 
   # Баланс счёта в копейках — сумма вкладов его записей.
   def balance_cents

@@ -24,7 +24,14 @@ Rails.application.routes.draw do
       resource :email_confirmation, only: %i[create update], path: "email-confirmation"
       resource :password_reset, only: %i[create update], path: "password-reset"
       resource :email_change, only: %i[create update], path: "email-change"
-      resources :accounts, only: %i[index create]
+      resources :accounts, only: %i[index create destroy] do
+        collection do
+          get :archived
+        end
+        member do
+          patch :archive
+        end
+      end
       get "accounts/:account_id/entries", to: "entries#account_index"
       resources :entries, only: %i[index create update destroy]
       resources :expense_categories, only: %i[index create update], path: "expense-categories" do

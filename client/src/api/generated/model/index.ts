@@ -5,6 +5,9 @@
  * OpenAPI spec version: v1
  */
 
+export * from './archiveAccount200';
+export * from './archiveAccount200Account';
+export * from './archiveAccount200AccountKind';
 export * from './archiveExpenseCategory200';
 export * from './archiveIncomeSource200';
 export * from './confirmEmail200';
@@ -61,6 +64,9 @@ export * from './listAccountEntries200EntriesItemKind';
 export * from './listAccounts200';
 export * from './listAccounts200AccountsItem';
 export * from './listAccounts200AccountsItemKind';
+export * from './listArchivedAccounts200';
+export * from './listArchivedAccounts200AccountsItem';
+export * from './listArchivedAccounts200AccountsItemKind';
 export * from './listEntries200';
 export * from './listEntries200EntriesItem';
 export * from './listEntries200EntriesItemKind';

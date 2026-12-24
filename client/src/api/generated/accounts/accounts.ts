@@ -24,10 +24,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ArchiveAccount200,
   CreateAccount201,
   CreateAccountBody,
   Error,
-  ListAccounts200
+  ListAccounts200,
+  ListArchivedAccounts200
 } from '../model';
 
 import { customFetch } from '../../client';
@@ -286,4 +288,302 @@ export const useCreateAccount = <TError = Error,
         TContext
       > => {
       return useMutation(getCreateAccountMutationOptions(options), queryClient);
+    }
+    export type listArchivedAccountsResponse200 = {
+  data: ListArchivedAccounts200
+  status: 200
+}
+
+export type listArchivedAccountsResponseSuccess = (listArchivedAccountsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type listArchivedAccountsResponse = (listArchivedAccountsResponseSuccess)
+
+export const getListArchivedAccountsUrl = () => {
+
+
+
+
+  return `/api/v1/accounts/archived`
+}
+
+/**
+ * @summary Список архивных счетов
+ */
+export const listArchivedAccounts = async ( options?: Parameters<typeof customFetch>[1]): Promise<listArchivedAccountsResponse> => {
+
+  return customFetch<listArchivedAccountsResponse>(getListArchivedAccountsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListArchivedAccountsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/accounts/archived`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listArchivedAccounts>>, unknown>;
+    }
+
+
+export const getListArchivedAccountsQueryOptions = <TData = Awaited<ReturnType<typeof listArchivedAccounts>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArchivedAccounts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListArchivedAccountsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listArchivedAccounts>>> = ({ signal }) => listArchivedAccounts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listArchivedAccounts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArchivedAccounts>>, TError> }
+}
+
+export type ListArchivedAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof listArchivedAccounts>>>
+export type ListArchivedAccountsQueryError = unknown
+
+
+/** @summary Список архивных счетов */
+export function useListArchivedAccounts<TData = Awaited<ReturnType<typeof listArchivedAccounts>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArchivedAccounts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArchivedAccounts>>,
+          TError,
+          Awaited<ReturnType<typeof listArchivedAccounts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArchivedAccounts>>, TError> }
+/** @summary Список архивных счетов */
+export function useListArchivedAccounts<TData = Awaited<ReturnType<typeof listArchivedAccounts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArchivedAccounts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArchivedAccounts>>,
+          TError,
+          Awaited<ReturnType<typeof listArchivedAccounts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArchivedAccounts>>, TError> }
+/** @summary Список архивных счетов */
+export function useListArchivedAccounts<TData = Awaited<ReturnType<typeof listArchivedAccounts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArchivedAccounts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArchivedAccounts>>, TError> }
+/** @summary Список архивных счетов */
+export function useListArchivedAccounts<TData = Awaited<ReturnType<typeof listArchivedAccounts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArchivedAccounts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArchivedAccounts>>, TError> } {
+
+  const queryOptions = getListArchivedAccountsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listArchivedAccounts>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type archiveAccountResponse200 = {
+  data: ArchiveAccount200
+  status: 200
+}
+
+export type archiveAccountResponse404 = {
+  data: Error
+  status: 404
+}
+
+export type archiveAccountResponseSuccess = (archiveAccountResponse200) & {
+  headers: Headers;
+};
+export type archiveAccountResponseError = (archiveAccountResponse404) & {
+  headers: Headers;
+};
+
+export type archiveAccountResponse = (archiveAccountResponseSuccess | archiveAccountResponseError)
+
+export const getArchiveAccountUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}/archive`
+}
+
+/**
+ * @summary Архивация счёта
+ */
+export const archiveAccount = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<archiveAccountResponse> => {
+
+  return customFetch<archiveAccountResponse>(getArchiveAccountUrl(id),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+);}
+
+
+
+
+
+export const getArchiveAccountMutationKey = () => ['archiveAccount'] as const;
+
+export const getArchiveAccountMutationOptions = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveAccount>>, TError,ArchiveAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveAccount>>, TError,ArchiveAccountMutationVariables, TContext> => {
+
+const mutationKey = getArchiveAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveAccount>>, ArchiveAccountMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  archiveAccount(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveAccountMutationResult = NonNullable<Awaited<ReturnType<typeof archiveAccount>>>
+
+    export type ArchiveAccountMutationError = Error
+    export type ArchiveAccountMutationVariables = {id: number}
+
+    /** @summary Архивация счёта */
+export const useArchiveAccount = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveAccount>>, TError,ArchiveAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof archiveAccount>>,
+        TError,
+        ArchiveAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveAccountMutationOptions(options), queryClient);
+    }
+    export type deleteAccountResponse204 = {
+  data: void
+  status: 204
+}
+
+export type deleteAccountResponse404 = {
+  data: Error
+  status: 404
+}
+
+export type deleteAccountResponse409 = {
+  data: Error
+  status: 409
+}
+
+export type deleteAccountResponseSuccess = (deleteAccountResponse204) & {
+  headers: Headers;
+};
+export type deleteAccountResponseError = (deleteAccountResponse404 | deleteAccountResponse409) & {
+  headers: Headers;
+};
+
+export type deleteAccountResponse = (deleteAccountResponseSuccess | deleteAccountResponseError)
+
+export const getDeleteAccountUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}`
+}
+
+/**
+ * @summary Удаление пустого счёта
+ */
+export const deleteAccount = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<deleteAccountResponse> => {
+
+  return customFetch<deleteAccountResponse>(getDeleteAccountUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAccountMutationKey = () => ['deleteAccount'] as const;
+
+export const getDeleteAccountMutationOptions = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAccount>>, TError,DeleteAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAccount>>, TError,DeleteAccountMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAccount>>, DeleteAccountMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAccount(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAccountMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAccount>>>
+
+    export type DeleteAccountMutationError = Error
+    export type DeleteAccountMutationVariables = {id: number}
+
+    /** @summary Удаление пустого счёта */
+export const useDeleteAccount = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAccount>>, TError,DeleteAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAccount>>,
+        TError,
+        DeleteAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAccountMutationOptions(options), queryClient);
     }

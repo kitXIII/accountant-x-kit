@@ -11,4 +11,6 @@ export type CreateAccount201Account = {
   kind: CreateAccount201AccountKind;
   name: string;
   balance_cents: number;
+  /** @nullable */
+  archived_at: string | null;
 };

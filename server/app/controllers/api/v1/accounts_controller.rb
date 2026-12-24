@@ -9,7 +9,17 @@ module Api
       wrap_parameters :account, format: %i[json], include: %i[kind name initial_balance_cents]
 
       def index
-        accounts = current_user.accounts.includes(:entries).order(:id).to_a
+        accounts = current_user.accounts.active.includes(:entries).order(:id).to_a
+        payload = accounts.map { |account| account_payload(account) }
+
+        render json: {
+          accounts: payload,
+          total_balance_cents: payload.sum { |account| account[:balance_cents] }
+        }
+      end
+
+      def archived
+        accounts = current_user.accounts.archived.includes(:entries).order(:id).to_a
         payload = accounts.map { |account| account_payload(account) }
 
         render json: {
@@ -25,6 +35,30 @@ module Api
         render json: { account: account_payload(account) }, status: :created
       end
 
+      def archive
+        account = current_user.accounts.find(params[:id])
+        account.update!(archived_at: Time.current) unless account.archived?
+
+        render json: { account: account_payload(account) }
+      end
+
+      def destroy
+        Account.transaction do
+          account = current_user.accounts.lock.find(params[:id])
+          if account.entries.exists? || account.incoming_transfers.exists?
+            raise Api::Error.new(
+              code: "conflict",
+              status: :conflict,
+              message: I18n.t("accounts.delete_conflict")
+            )
+          end
+
+          account.destroy!
+        end
+
+        head :no_content
+      end
+
       private
 
       def account_params
@@ -36,7 +70,8 @@ module Api
           id: account.id,
           kind: account.kind,
           name: account.name,
-          balance_cents: account.balance_cents
+          balance_cents: account.balance_cents,
+          archived_at: account.archived_at
         }
       end
     end

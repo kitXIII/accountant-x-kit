@@ -23,6 +23,8 @@ ru:
     email_change_unavailable: "Невозможно использовать этот адрес электронной почты"
     email_change_invalid: "Ссылка смены адреса недействительна"
     email_change_sent: "Письмо подтверждения отправлено на новый адрес"
+  accounts:
+    delete_conflict: "Нельзя удалить счёт, пока в его истории есть записи"
   mailer:
     link_instruction: "Для продолжения откройте ссылку:"
     email_confirmation_subject: "Подтвердите адрес электронной почты"
