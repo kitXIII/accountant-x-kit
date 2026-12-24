@@ -5,6 +5,8 @@
  * OpenAPI spec version: v1
  */
 
+export * from './archiveExpenseCategory200';
+export * from './archiveIncomeSource200';
 export * from './confirmEmail200';
 export * from './confirmEmail200User';
 export * from './confirmEmail200UserRole';
@@ -17,6 +19,10 @@ export * from './createEmailChange202';
 export * from './createEmailChangeBody';
 export * from './createEmailConfirmation202';
 export * from './createEmailConfirmationBody';
+export * from './createExpenseCategory201';
+export * from './createExpenseCategoryBody';
+export * from './createIncomeSource201';
+export * from './createIncomeSourceBody';
 export * from './createPasswordReset202';
 export * from './createPasswordResetBody';
 export * from './createRegistration201';
@@ -31,11 +37,19 @@ export * from './error';
 export * from './errorError';
 export * from './errorErrorCode';
 export * from './errorErrorDetailsItem';
+export * from './expenseCategory';
 export * from './getCsrfToken200';
 export * from './getHealth200';
 export * from './getHealth200Status';
 export * from './getSession200';
 export * from './getSession200User';
 export * from './getSession200UserRole';
+export * from './incomeSource';
+export * from './listExpenseCategories200';
+export * from './listIncomeSources200';
+export * from './renameExpenseCategory200';
+export * from './renameExpenseCategoryBody';
+export * from './renameIncomeSource200';
+export * from './renameIncomeSourceBody';
 export * from './updatePasswordReset200';
 export * from './updatePasswordResetBody';
