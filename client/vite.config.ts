@@ -11,6 +11,7 @@ export default defineConfig({
     // Юнит-тесты лежат только в src/; e2e-тесты Playwright живут в client/e2e
     // и запускаются через `mise run check:e2e`.
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    exclude: ['e2e/**', 'node_modules/**'],
   },
   server: {
     port: 8080,

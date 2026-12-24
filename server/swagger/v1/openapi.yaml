@@ -344,6 +344,161 @@ paths:
               properties:
                 token:
                   type: string
+  "/api/v1/expense-categories":
+    get:
+      summary: Список категорий расходов
+      operationId: listExpenseCategories
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: категории текущего пользователя (активные и архивные)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_categories
+                properties:
+                  expense_categories:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/ExpenseCategory"
+        '401':
+          description: требуется вход в систему
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    post:
+      summary: Создание категории расходов
+      operationId: createExpenseCategory
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: категория создана
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_category
+                properties:
+                  expense_category:
+                    "$ref": "#/components/schemas/ExpenseCategory"
+        '422':
+          description: пустое или дублирующееся имя
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  "/api/v1/expense-categories/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Переименование категории расходов
+      operationId: renameExpenseCategory
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: категория переименована
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_category
+                properties:
+                  expense_category:
+                    "$ref": "#/components/schemas/ExpenseCategory"
+        '404':
+          description: категория не найдена
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  "/api/v1/expense-categories/{id}/archive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Архивация категории расходов
+      operationId: archiveExpenseCategory
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: категория архивирована
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_category
+                properties:
+                  expense_category:
+                    "$ref": "#/components/schemas/ExpenseCategory"
+        '404':
+          description: категория не найдена
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/health":
     get:
       summary: Проверка работоспособности API
@@ -364,6 +519,161 @@ paths:
                     type: string
                     enum:
                     - ok
+  "/api/v1/income-sources":
+    get:
+      summary: Список источников дохода
+      operationId: listIncomeSources
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: источники текущего пользователя (активные и архивные)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_sources
+                properties:
+                  income_sources:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/IncomeSource"
+        '401':
+          description: требуется вход в систему
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    post:
+      summary: Создание источника дохода
+      operationId: createIncomeSource
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: источник создан
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_source
+                properties:
+                  income_source:
+                    "$ref": "#/components/schemas/IncomeSource"
+        '422':
+          description: пустое или дублирующееся имя
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  "/api/v1/income-sources/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Переименование источника дохода
+      operationId: renameIncomeSource
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: источник переименован
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_source
+                properties:
+                  income_source:
+                    "$ref": "#/components/schemas/IncomeSource"
+        '404':
+          description: источник не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  "/api/v1/income-sources/{id}/archive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Архивация источника дохода
+      operationId: archiveIncomeSource
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: источник архивирован
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_source
+                properties:
+                  income_source:
+                    "$ref": "#/components/schemas/IncomeSource"
+        '404':
+          description: источник не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/password-reset":
     post:
       summary: Запрос сброса пароля
@@ -635,6 +945,36 @@ components:
       in: cookie
       name: _accountant_x_session
   schemas:
+    ExpenseCategory:
+      type: object
+      required:
+      - id
+      - name
+      - archived_at
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
+    IncomeSource:
+      type: object
+      required:
+      - id
+      - name
+      - archived_at
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
     Error:
       type: object
       required:
