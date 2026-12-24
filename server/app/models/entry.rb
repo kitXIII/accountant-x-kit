@@ -1,6 +1,7 @@
 class Entry < ApplicationRecord
   belongs_to :user
   belongs_to :account
+  belongs_to :transfer_account, class_name: "Account", optional: true
   belongs_to :expense_category, optional: true
   belongs_to :income_source, optional: true
 
@@ -15,14 +16,15 @@ class Entry < ApplicationRecord
   validates :occurred_on, presence: true
   validate :classification_matches_kind
   validate :classifications_belong_to_user
+  validate :transfer_accounts_match
 
   # Вклад записи в баланс счёта в копейках. Начальный остаток кредитного счёта
   # означает долг и идёт со знаком «минус», денежного — средства со знаком «плюс».
-  # Доход увеличивает баланс, расход уменьшает. Перевод — одна запись на обе
-  # стороны (откуда «минус», куда «плюс») — будет реализован в тикете переводов.
+  # Доход увеличивает баланс, расход и перевод уменьшают баланс исходного счёта.
+  # Входящий перевод учитывается балансом целевого счёта.
   def balance_effect_cents
     return -amount_cents if account.credit? && initial_balance?
-    return -amount_cents if expense?
+    return -amount_cents if expense? || transfer?
 
     amount_cents
   end
@@ -47,6 +49,18 @@ class Entry < ApplicationRecord
     end
     if income_source && income_source.user_id != user_id
       errors.add(:income_source_id, :invalid)
+    end
+  end
+
+  def transfer_accounts_match
+    if transfer?
+      errors.add(:transfer_account_id, :blank) if transfer_account.nil?
+      errors.add(:transfer_account_id, :invalid) if transfer_account_id == account_id
+      if transfer_account && transfer_account.user_id != user_id
+        errors.add(:transfer_account_id, :invalid)
+      end
+    elsif transfer_account.present?
+      errors.add(:transfer_account_id, :invalid)
     end
   end
 end

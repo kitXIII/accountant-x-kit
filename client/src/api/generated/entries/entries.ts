@@ -193,6 +193,11 @@ export type createEntryResponse201 = {
   status: 201
 }
 
+export type createEntryResponse404 = {
+  data: Error
+  status: 404
+}
+
 export type createEntryResponse422 = {
   data: Error
   status: 422
@@ -201,7 +206,7 @@ export type createEntryResponse422 = {
 export type createEntryResponseSuccess = (createEntryResponse201) & {
   headers: Headers;
 };
-export type createEntryResponseError = (createEntryResponse422) & {
+export type createEntryResponseError = (createEntryResponse404 | createEntryResponse422) & {
   headers: Headers;
 };
 
@@ -216,7 +221,7 @@ export const getCreateEntryUrl = () => {
 }
 
 /**
- * @summary Создание дохода или расхода
+ * @summary Создание дохода, расхода или перевода
  */
 export const createEntry = async (createEntryBody?: CreateEntryBody, options?: Parameters<typeof customFetch>[1]): Promise<createEntryResponse> => {
 
@@ -267,7 +272,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateEntryMutationError = Error
     export type CreateEntryMutationVariables = {data?: CreateEntryBody}
 
-    /** @summary Создание дохода или расхода */
+    /** @summary Создание дохода, расхода или перевода */
 export const useCreateEntry = <TError = Error,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEntry>>, TError,CreateEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -412,7 +417,7 @@ export const getCancelEntryUrl = (id: number,) => {
 }
 
 /**
- * @summary Отмена операции
+ * @summary Удаление дохода, расхода или перевода
  */
 export const cancelEntry = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<cancelEntryResponse> => {
 
@@ -463,7 +468,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CancelEntryMutationError = unknown
     export type CancelEntryMutationVariables = {id: number}
 
-    /** @summary Отмена операции */
+    /** @summary Удаление дохода, расхода или перевода */
 export const useCancelEntry = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelEntry>>, TError,CancelEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -495,7 +500,7 @@ export const getUpdateEntryUrl = (id: number,) => {
 }
 
 /**
- * @summary Редактирование дохода или расхода
+ * @summary Редактирование дохода, расхода или перевода
  */
 export const updateEntry = async (id: number,
     updateEntryBody?: UpdateEntryBody, options?: Parameters<typeof customFetch>[1]): Promise<updateEntryResponse> => {
@@ -547,7 +552,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UpdateEntryMutationError = unknown
     export type UpdateEntryMutationVariables = {id: number;data?: UpdateEntryBody}
 
-    /** @summary Редактирование дохода или расхода */
+    /** @summary Редактирование дохода, расхода или перевода */
 export const useUpdateEntry = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateEntry>>, TError,UpdateEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<

@@ -377,6 +377,8 @@ paths:
                       - expense_category_name
                       - income_source_id
                       - income_source_name
+                      - transfer_account_id
+                      - transfer_account_name
                       properties:
                         id:
                           type: integer
@@ -408,8 +410,14 @@ paths:
                         income_source_name:
                           type: string
                           nullable: true
+                        transfer_account_id:
+                          type: integer
+                          nullable: true
+                        transfer_account_name:
+                          type: string
+                          nullable: true
     post:
-      summary: Создание дохода или расхода
+      summary: Создание дохода, расхода или перевода
       operationId: createEntry
       tags:
       - Entries
@@ -444,6 +452,8 @@ paths:
                     - expense_category_name
                     - income_source_id
                     - income_source_name
+                    - transfer_account_id
+                    - transfer_account_name
                     properties:
                       id:
                         type: integer
@@ -475,8 +485,20 @@ paths:
                       income_source_name:
                         type: string
                         nullable: true
+                      transfer_account_id:
+                        type: integer
+                        nullable: true
+                      transfer_account_name:
+                        type: string
+                        nullable: true
         '422':
           description: архивная категория не выбирается для новой операции
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '404':
+          description: перевод на чужой счёт не раскрывает его существование
           content:
             application/json:
               schema:
@@ -497,6 +519,7 @@ paths:
                   enum:
                   - income
                   - expense
+                  - transfer
                 account_id:
                   type: integer
                 amount_cents:
@@ -508,6 +531,8 @@ paths:
                 expense_category_id:
                   type: integer
                 income_source_id:
+                  type: integer
+                transfer_account_id:
                   type: integer
   "/api/v1/accounts/{account_id}/entries":
     get:
@@ -548,6 +573,8 @@ paths:
                       - expense_category_name
                       - income_source_id
                       - income_source_name
+                      - transfer_account_id
+                      - transfer_account_name
                       properties:
                         id:
                           type: integer
@@ -579,9 +606,15 @@ paths:
                         income_source_name:
                           type: string
                           nullable: true
+                        transfer_account_id:
+                          type: integer
+                          nullable: true
+                        transfer_account_name:
+                          type: string
+                          nullable: true
   "/api/v1/entries/{id}":
     delete:
-      summary: Отмена операции
+      summary: Удаление дохода, расхода или перевода
       operationId: cancelEntry
       tags:
       - Entries
@@ -600,9 +633,9 @@ paths:
           type: string
       responses:
         '204':
-          description: отменённый расход больше не влияет на баланс и историю
+          description: удаление перевода восстанавливает балансы обеих сторон
     patch:
-      summary: Редактирование дохода или расхода
+      summary: Редактирование дохода, расхода или перевода
       operationId: updateEntry
       tags:
       - Entries
@@ -621,7 +654,7 @@ paths:
           type: string
       responses:
         '200':
-          description: изменение суммы обновляет баланс и запись истории
+          description: редактирование перевода обновляет обе стороны одной записи
           content:
             application/json:
               schema:
@@ -642,6 +675,8 @@ paths:
                     - expense_category_name
                     - income_source_id
                     - income_source_name
+                    - transfer_account_id
+                    - transfer_account_name
                     properties:
                       id:
                         type: integer
@@ -673,6 +708,12 @@ paths:
                       income_source_name:
                         type: string
                         nullable: true
+                      transfer_account_id:
+                        type: integer
+                        nullable: true
+                      transfer_account_name:
+                        type: string
+                        nullable: true
       requestBody:
         content:
           application/json:
@@ -684,6 +725,7 @@ paths:
                   enum:
                   - income
                   - expense
+                  - transfer
                 account_id:
                   type: integer
                 amount_cents:
@@ -696,6 +738,9 @@ paths:
                   type: integer
                   nullable: true
                 income_source_id:
+                  type: integer
+                  nullable: true
+                transfer_account_id:
                   type: integer
                   nullable: true
   "/api/v1/expense-categories":

@@ -14,4 +14,5 @@ export type CreateEntryBody = {
   occurred_on: string;
   expense_category_id?: number;
   income_source_id?: number;
+  transfer_account_id?: number;
 };

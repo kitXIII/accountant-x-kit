@@ -6,22 +6,24 @@ import { parseMoneyToCents } from '../utils/money'
 
 export type OperationOption = { value: string; label: string }
 type OperationValues = {
-  kind: 'income' | 'expense'
+  kind: 'income' | 'expense' | 'transfer'
   account_id: number
   amount_cents: number
   occurred_on: string
   expense_category_id?: number
   income_source_id?: number
+  transfer_account_id?: number
 }
 
 export type EditableOperation = {
   id: number
-  kind: 'income' | 'expense'
+  kind: 'income' | 'expense' | 'transfer'
   account_id: number
   amount_cents: number
   occurred_on: string
   expense_category_id: number | null
   income_source_id: number | null
+  transfer_account_id: number | null
 }
 
 type Props = {
@@ -33,6 +35,7 @@ type Props = {
   onClose: () => void
   onSave: (values: OperationValues) => Promise<void>
   onCancelExpense?: () => Promise<void>
+  onDeleteTransfer?: () => Promise<void>
 }
 
 export function OperationModal({
@@ -44,10 +47,12 @@ export function OperationModal({
   onClose,
   onSave,
   onCancelExpense,
+  onDeleteTransfer,
 }: Props) {
   const isMobile = useMediaQuery('(max-width: 48em)')
-  const [kind, setKind] = useState<'income' | 'expense'>(operation?.kind ?? 'expense')
+  const [kind, setKind] = useState<'income' | 'expense' | 'transfer'>(operation?.kind ?? 'expense')
   const [accountId, setAccountId] = useState(String(operation?.account_id ?? accounts[0]?.value ?? ''))
+  const [transferAccountId, setTransferAccountId] = useState(String(operation?.transfer_account_id ?? ''))
   const [amount, setAmount] = useState(operation ? formatAmountInput(operation.amount_cents) : '')
   const [occurredOn, setOccurredOn] = useState(operation?.occurred_on ?? today())
   const [categoryId, setCategoryId] = useState(String(operation?.expense_category_id ?? ''))
@@ -63,7 +68,9 @@ export function OperationModal({
       !occurredOn ||
       amountCents === null ||
       amountCents <= 0 ||
-      (kind === 'expense' ? !categoryId : !sourceId)
+      (kind === 'expense' && !categoryId) ||
+      (kind === 'income' && !sourceId) ||
+      (kind === 'transfer' && !transferAccountId)
     ) {
       setValidationError(true)
       return
@@ -76,7 +83,9 @@ export function OperationModal({
       account_id: Number(accountId),
       amount_cents: amountCents,
       occurred_on: occurredOn,
-      ...(kind === 'expense' ? { expense_category_id: Number(categoryId) } : { income_source_id: Number(sourceId) }),
+      ...(kind === 'expense' ? { expense_category_id: Number(categoryId) } : {}),
+      ...(kind === 'income' ? { income_source_id: Number(sourceId) } : {}),
+      ...(kind === 'transfer' ? { transfer_account_id: Number(transferAccountId) } : {}),
     }
 
     try {
@@ -99,6 +108,18 @@ export function OperationModal({
     }
   }
 
+  const deleteTransfer = async () => {
+    if (!onDeleteTransfer) return
+
+    setSubmitError(false)
+    try {
+      await onDeleteTransfer()
+      onClose()
+    } catch {
+      setSubmitError(true)
+    }
+  }
+
   return (
     <Modal
       centered
@@ -113,10 +134,11 @@ export function OperationModal({
             data={[
               { value: 'expense', label: t('operations.kind_expense') },
               { value: 'income', label: t('operations.kind_income') },
+              { value: 'transfer', label: t('operations.kind_transfer') },
             ]}
             label={t('operations.kind_label')}
             onChange={(value) => {
-              const nextKind = (value as 'income' | 'expense') ?? 'expense'
+              const nextKind = (value as 'income' | 'expense' | 'transfer') ?? 'expense'
               setKind(nextKind)
               setValidationError(false)
             }}
@@ -124,12 +146,20 @@ export function OperationModal({
           />
           <Select
             data={accounts}
-            label={t('operations.account_label')}
+            label={t(kind === 'transfer' ? 'operations.transfer_source_label' : 'operations.account_label')}
             onChange={(value) => setAccountId(value ?? '')}
             required
             value={accountId || null}
           />
-          {kind === 'expense' ? (
+          {kind === 'transfer' ? (
+            <Select
+              data={accounts}
+              label={t('operations.transfer_account_label')}
+              onChange={(value) => setTransferAccountId(value ?? '')}
+              required
+              value={transferAccountId || null}
+            />
+          ) : kind === 'expense' ? (
             <Select
               data={categories}
               label={t('operations.category_label')}
@@ -174,6 +204,11 @@ export function OperationModal({
             {operation?.kind === 'expense' && onCancelExpense && (
               <Button color="red" disabled={saving} onClick={cancelExpense} type="button" variant="light">
                 {t('operations.cancel_expense')}
+              </Button>
+            )}
+            {operation?.kind === 'transfer' && onDeleteTransfer && (
+              <Button color="red" disabled={saving} onClick={deleteTransfer} type="button" variant="light">
+                {t('operations.delete_transfer')}
               </Button>
             )}
             <Button onClick={onClose} type="button" variant="default">

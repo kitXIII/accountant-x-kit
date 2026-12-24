@@ -21,7 +21,7 @@ test('пользователь создаёт и редактирует дохо
   await page.getByRole('link', { name: 'Категории расходов' }).click()
   await page.getByLabel('Новая категория').fill(categoryName)
   await page.getByRole('button', { name: 'Добавить' }).click()
-  await expect(page.getByText(categoryName)).toBeVisible()
+  await expect(page.locator('.mantine-Paper-root').filter({ hasText: categoryName })).toBeVisible()
 
   await page.getByRole('link', { name: 'Источники дохода' }).click()
   await page.getByLabel('Новый источник').fill(sourceName)
@@ -51,7 +51,7 @@ test('пользователь создаёт и редактирует дохо
   await chooseOption(page, 'Категория расходов', categoryName)
   await page.getByLabel('Сумма в рублях').fill('100')
   await page.getByRole('button', { name: 'Сохранить' }).click()
-  await expect(page.getByText(categoryName)).toBeVisible()
+  await expect(page.locator('.mantine-Paper-root').filter({ hasText: categoryName })).toBeVisible()
 
   await page.getByRole('link', { name: 'Счета' }).click()
   await page.getByRole('link', { name: accountName }).click()
@@ -80,14 +80,109 @@ test('пользователь создаёт и редактирует дохо
   await chooseOption(page, 'Источник дохода', sourceName)
   await page.getByLabel('Сумма в рублях').fill('250')
   await page.getByRole('button', { name: 'Сохранить' }).click()
-  await expect(page.getByText(sourceName)).toBeVisible()
+  await expect(page.locator('.mantine-Paper-root').filter({ hasText: sourceName })).toBeVisible()
 
   await page.getByRole('link', { name: 'Счета' }).click()
   await page.getByRole('link', { name: accountName }).click()
   await expect(page.getByText('1 250,00 ₽').first()).toBeVisible()
 })
 
+test('перевод связан с обеими историями, редактируется и удаляется как одна запись', async ({ page }) => {
+  const suffix = Date.now()
+  const sourceName = `Кошелёк ${suffix}`
+  const destinationName = `Копилка ${suffix}`
+
+  await signIn(page)
+  await page.getByRole('link', { name: 'Счета' }).click()
+  await page.getByLabel('Название').fill(sourceName)
+  await page.getByLabel('Начальный остаток').fill('1000')
+  await page.getByRole('button', { name: 'Создать счёт' }).click()
+  await expect(page.getByRole('link', { name: sourceName })).toBeVisible()
+  await page.getByLabel('Название').fill(destinationName)
+  await page.getByLabel('Начальный остаток').fill('250')
+  await page.getByRole('button', { name: 'Создать счёт' }).click()
+  await expect(page.getByRole('link', { name: destinationName })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Операции' }).click()
+  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  const dialog = page.getByRole('dialog')
+  await chooseOption(page, 'Тип операции', 'Перевод')
+  await chooseOption(page, 'Счёт-источник', sourceName)
+  await expect(dialog.getByRole('combobox', { name: 'Счёт-источник' })).toHaveValue(sourceName)
+  await chooseOption(page, 'Счёт-получатель', destinationName)
+  await expect(dialog.getByRole('combobox', { name: 'Счёт-получатель' })).toHaveValue(destinationName)
+  await page.getByLabel('Сумма в рублях').fill('100')
+  const today = await page.evaluate(() => {
+    const date = new Date()
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  })
+  await expect(dialog.getByLabel('Дата операции')).toHaveValue(today)
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+
+  const transferCard = page
+    .locator('.mantine-Paper-root')
+    .filter({ hasText: sourceName })
+    .filter({ hasText: destinationName })
+  await expect(transferCard).toContainText('Перевод')
+  await transferCard.getByRole('button', { name: 'Изменить' }).click()
+  await page.getByLabel('Сумма в рублях').fill('80')
+  await page.getByLabel('Дата операции').fill('2026-12-20')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+
+  await page.getByRole('link', { name: 'Счета' }).click()
+  await page.getByRole('link', { name: destinationName }).click()
+  await expect(page.getByText('330,00 ₽').first()).toBeVisible()
+  const destinationTransfer = page
+    .locator('.mantine-Paper-root')
+    .filter({ hasText: sourceName })
+    .filter({ hasText: destinationName })
+  await expect(destinationTransfer).toContainText('80,00 ₽')
+
+  await page.getByRole('link', { name: 'Счета' }).click()
+  await page.getByRole('link', { name: sourceName }).click()
+  await expect(page.getByText('920,00 ₽').first()).toBeVisible()
+  const sourceTransfer = page
+    .locator('.mantine-Paper-root')
+    .filter({ hasText: sourceName })
+    .filter({ hasText: destinationName })
+  await sourceTransfer.getByRole('button', { name: 'Изменить' }).click()
+  await page.getByRole('button', { name: 'Удалить перевод' }).click()
+
+  await expect(page.getByText('Перевод')).toHaveCount(0)
+  await expect(page.getByText('1 000,00 ₽').first()).toBeVisible()
+  await page.getByRole('link', { name: 'Счета' }).click()
+  await page.getByRole('link', { name: destinationName }).click()
+  await expect(page.getByText('250,00 ₽').first()).toBeVisible()
+  await expect(page.getByText('Перевод')).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Операции' }).click()
+  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await chooseOption(page, 'Тип операции', 'Перевод')
+  await chooseOption(page, 'Счёт-источник', sourceName)
+  await chooseOption(page, 'Счёт-получатель', sourceName)
+  await page.getByLabel('Сумма в рублях').fill('100')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(page.getByRole('alert')).toContainText('Не удалось сохранить операцию')
+  await page.getByRole('button', { name: 'Отмена' }).click()
+
+  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await chooseOption(page, 'Тип операции', 'Перевод')
+  await chooseOption(page, 'Счёт-источник', sourceName)
+  await chooseOption(page, 'Счёт-получатель', destinationName)
+  await page.getByLabel('Сумма в рублях').fill('1001')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(page.getByRole('alert')).toContainText('Не удалось сохранить операцию')
+})
+
 async function chooseOption(page: import('@playwright/test').Page, label: string, option: string) {
   await page.getByRole('dialog').getByLabel(label).click()
   await page.getByRole('option', { name: option }).click()
+}
+
+async function signIn(page: import('@playwright/test').Page) {
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('admin@example.test')
+  await page.getByLabel('Пароль').fill('Password123!')
+  await page.getByRole('button', { name: 'Войти' }).click()
+  await expect(page.getByRole('heading', { name: 'Вы вошли' })).toBeVisible()
 }

@@ -51,7 +51,7 @@ export function useOperations(accountId?: number) {
     await invalidateOperationQueries()
   }
 
-  const cancelEntry = async (id: number) => {
+  const deleteEntry = async (id: number) => {
     await cancelMutation.mutateAsync({ id })
     await invalidateOperationQueries()
   }
@@ -79,7 +79,8 @@ export function useOperations(accountId?: number) {
       (sourcesQuery.data?.status !== undefined && sourcesQuery.data.status !== 200) ||
       (accountEntries.data?.status !== undefined && accountEntries.data.status !== 200),
     isSaving: createMutation.isPending || updateMutation.isPending || cancelMutation.isPending,
-    cancelEntry,
+    cancelEntry: deleteEntry,
+    deleteEntry,
     saveEntry,
   }
 }

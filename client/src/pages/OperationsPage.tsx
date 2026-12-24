@@ -12,7 +12,7 @@ export function OperationsPage() {
   const requestedAccountId = searchParams.get('accountId')
   const parsedAccountId = requestedAccountId ? Number(requestedAccountId) : undefined
   const accountId = parsedAccountId && Number.isSafeInteger(parsedAccountId) ? parsedAccountId : undefined
-  const { accounts, categories, entries, hasError, isLoading, isSaving, cancelEntry, saveEntry, sources } =
+  const { accounts, categories, entries, hasError, isLoading, isSaving, cancelEntry, deleteEntry, saveEntry, sources } =
     useOperations(accountId)
   const [modalOpened, setModalOpened] = useState(false)
   const [editing, setEditing] = useState<EditableOperation>()
@@ -40,7 +40,7 @@ export function OperationsPage() {
   }
 
   const openEditOperation = (entry: (typeof entries)[number]) => {
-    if (entry.kind !== 'income' && entry.kind !== 'expense') return
+    if (entry.kind === 'initial_balance') return
 
     setEditing({
       id: entry.id,
@@ -50,6 +50,7 @@ export function OperationsPage() {
       occurred_on: entry.occurred_on,
       expense_category_id: entry.expense_category_id,
       income_source_id: entry.income_source_id,
+      transfer_account_id: entry.transfer_account_id,
     })
     setModalOpened(true)
   }
@@ -101,7 +102,7 @@ export function OperationsPage() {
       {!isLoading && !hasError && entries.length === 0 && <Text c="dimmed">{t('operations.empty')}</Text>}
 
       {entries.map((entry) => {
-        const isEditable = entry.kind === 'income' || entry.kind === 'expense'
+        const isEditable = entry.kind !== 'initial_balance'
         const description =
           entry.kind === 'expense'
             ? entry.expense_category_name
@@ -118,12 +119,21 @@ export function OperationsPage() {
               <Stack gap={4}>
                 <Text fw={600}>{description ?? t('operations.uncategorized')}</Text>
                 <Text c="dimmed" size="sm">
-                  {entry.account_name} · {entry.occurred_on}
+                  {entry.kind === 'transfer' && entry.transfer_account_name
+                    ? `${entry.account_name} → ${entry.transfer_account_name}`
+                    : entry.account_name}{' '}
+                  · {entry.occurred_on}
                 </Text>
               </Stack>
               <Stack align="end" gap={4}>
                 <Text c={entry.kind === 'expense' ? 'red' : entry.kind === 'income' ? 'green' : undefined} fw={600}>
-                  {sign}
+                  {entry.kind === 'transfer'
+                    ? selectedAccount?.id === entry.account_id
+                      ? '−'
+                      : selectedAccount
+                        ? '+'
+                        : ''
+                    : sign}
                   {formatMoney(entry.amount_cents)}
                 </Text>
                 {isEditable && (
@@ -147,6 +157,7 @@ export function OperationsPage() {
             setEditing(undefined)
           }}
           onCancelExpense={editing ? () => cancelEntry(editing.id) : undefined}
+          onDeleteTransfer={editing?.kind === 'transfer' ? () => deleteEntry(editing.id) : undefined}
           onSave={(values) => saveEntry(editing?.id ?? null, values)}
           operation={editing}
           saving={isSaving}

@@ -11,4 +11,5 @@ export type CreateEntryBodyKind = typeof CreateEntryBodyKind[keyof typeof Create
 export const CreateEntryBodyKind = {
   income: 'income',
   expense: 'expense',
+  transfer: 'transfer',
 } as const;
