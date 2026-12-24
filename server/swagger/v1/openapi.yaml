@@ -4,6 +4,128 @@ info:
   title: Accountant X API
   version: v1
 paths:
+  "/api/v1/accounts":
+    get:
+      summary: Список счетов с балансами
+      operationId: listAccounts
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: список счетов пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - accounts
+                - total_balance_cents
+                properties:
+                  accounts:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - kind
+                      - name
+                      - balance_cents
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                          - money
+                          - credit
+                        name:
+                          type: string
+                        balance_cents:
+                          type: integer
+                  total_balance_cents:
+                    type: integer
+        '401':
+          description: требуется вход
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    post:
+      summary: Создание счёта
+      operationId: createAccount
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: денежный счёт создан
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - account
+                properties:
+                  account:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - name
+                    - balance_cents
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - money
+                        - credit
+                      name:
+                        type: string
+                      balance_cents:
+                        type: integer
+        '401':
+          description: требуется вход
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '422':
+          description: ошибка валидации
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - name
+              - initial_balance_cents
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - money
+                  - credit
+                name:
+                  type: string
+                initial_balance_cents:
+                  type: integer
+                  minimum: 0
   "/api/v1/csrf-token":
     get:
       summary: Получение CSRF-токена для browser-запросов

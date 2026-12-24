@@ -4,6 +4,7 @@ import { Alert, Center, Container, Text } from '@mantine/core'
 import type { GetSession200User } from './api/generated/model'
 import { AppLayout } from './layouts/AppLayout'
 import { useCurrentUser } from './hooks/useCurrentUser'
+import { AccountsPage } from './pages/AccountsPage'
 import { CheckEmailPage } from './pages/CheckEmailPage'
 import { EntryPage } from './pages/EntryPage'
 import { EmailChangeRequestPage } from './pages/EmailChangeRequestPage'
@@ -66,6 +67,10 @@ export function AppRoutes() {
         <Route
           path="/home"
           element={user ? <HomePage user={user} /> : <Navigate to="/login" replace state={loginRedirectState} />}
+        />
+        <Route
+          path="/accounts"
+          element={user ? <AccountsPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route
           path="/email-change"
