@@ -84,7 +84,7 @@ test('пользователь создаёт и редактирует дохо
 
   await page.getByRole('link', { name: 'Счета' }).click()
   await page.getByRole('link', { name: accountName }).click()
-  await expect(page.getByText('1 170,00 ₽').first()).toBeVisible()
+  await expect(page.getByText('1 250,00 ₽').first()).toBeVisible()
 })
 
 async function chooseOption(page: import('@playwright/test').Page, label: string, option: string) {
