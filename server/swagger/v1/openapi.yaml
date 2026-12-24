@@ -352,6 +352,17 @@ paths:
       - Entries
       security:
       - SessionCookie: []
+      parameters:
+      - name: account_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: expense_category_id
+        in: query
+        required: false
+        schema:
+          type: integer
       responses:
         '200':
           description: список операций пользователя

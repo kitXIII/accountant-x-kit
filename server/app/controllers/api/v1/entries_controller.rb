@@ -8,7 +8,17 @@ module Api
       ]
 
       def index
-        render_entries(current_user.entries.includes(:account, :transfer_account, :expense_category, :income_source))
+        entries = current_user.entries
+        if params[:account_id].present?
+          entries = entries.where(account_id: params[:account_id]).or(
+            current_user.entries.where(transfer_account_id: params[:account_id])
+          )
+        end
+        if params[:expense_category_id].present?
+          entries = entries.where(kind: :expense, expense_category_id: params[:expense_category_id])
+        end
+
+        render_entries(entries.includes(:account, :transfer_account, :expense_category, :income_source))
       end
 
       def account_index

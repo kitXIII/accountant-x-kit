@@ -3,7 +3,6 @@ import {
   getListEntriesQueryKey,
   useCancelEntry,
   useCreateEntry,
-  useListAccountEntries,
   useListEntries,
   useUpdateEntry,
 } from '../api/generated/entries/entries'
@@ -14,15 +13,12 @@ import type { CreateEntryBody, UpdateEntryBody } from '../api/generated/model'
 
 export type OperationValues = CreateEntryBody
 
-export function useOperations(accountId?: number) {
+export function useOperations(accountId?: number, expenseCategoryId?: number) {
   const queryClient = useQueryClient()
   const accountsQuery = useListAccounts()
   const categoriesQuery = useListExpenseCategories()
   const sourcesQuery = useListIncomeSources()
-  const entriesQuery = useListEntries({ query: { enabled: accountId === undefined } })
-  const accountEntriesQuery = useListAccountEntries(accountId ?? 0, {
-    query: { enabled: accountId !== undefined },
-  })
+  const entriesQuery = useListEntries({ account_id: accountId, expense_category_id: expenseCategoryId })
   const createMutation = useCreateEntry()
   const cancelMutation = useCancelEntry()
   const updateMutation = useUpdateEntry()
@@ -56,28 +52,26 @@ export function useOperations(accountId?: number) {
     await invalidateOperationQueries()
   }
 
-  const accountEntries = accountId === undefined ? entriesQuery : accountEntriesQuery
   const categories = categoriesQuery.data?.status === 200 ? categoriesQuery.data.data.expense_categories : []
   const sources = sourcesQuery.data?.status === 200 ? sourcesQuery.data.data.income_sources : []
   const accounts = accountsQuery.data?.status === 200 ? accountsQuery.data.data.accounts : []
-  const entries = accountEntries.data?.status === 200 ? accountEntries.data.data.entries : []
+  const entries = entriesQuery.data?.status === 200 ? entriesQuery.data.data.entries : []
 
   return {
     accounts,
     categories,
     entries,
     sources,
-    isLoading:
-      accountsQuery.isPending || categoriesQuery.isPending || sourcesQuery.isPending || accountEntries.isPending,
+    isLoading: accountsQuery.isPending || categoriesQuery.isPending || sourcesQuery.isPending || entriesQuery.isPending,
     hasError:
       accountsQuery.isError ||
       categoriesQuery.isError ||
       sourcesQuery.isError ||
-      accountEntries.isError ||
+      entriesQuery.isError ||
       (accountsQuery.data?.status !== undefined && accountsQuery.data.status !== 200) ||
       (categoriesQuery.data?.status !== undefined && categoriesQuery.data.status !== 200) ||
       (sourcesQuery.data?.status !== undefined && sourcesQuery.data.status !== 200) ||
-      (accountEntries.data?.status !== undefined && accountEntries.data.status !== 200),
+      (entriesQuery.data?.status !== undefined && entriesQuery.data.status !== 200),
     isSaving: createMutation.isPending || updateMutation.isPending || cancelMutation.isPending,
     cancelEntry: deleteEntry,
     deleteEntry,

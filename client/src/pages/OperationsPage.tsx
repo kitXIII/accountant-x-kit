@@ -12,8 +12,11 @@ export function OperationsPage() {
   const requestedAccountId = searchParams.get('accountId')
   const parsedAccountId = requestedAccountId ? Number(requestedAccountId) : undefined
   const accountId = parsedAccountId && Number.isSafeInteger(parsedAccountId) ? parsedAccountId : undefined
+  const requestedCategoryId = searchParams.get('categoryId')
+  const parsedCategoryId = requestedCategoryId ? Number(requestedCategoryId) : undefined
+  const categoryId = parsedCategoryId && Number.isSafeInteger(parsedCategoryId) ? parsedCategoryId : undefined
   const { accounts, categories, entries, hasError, isLoading, isSaving, cancelEntry, deleteEntry, saveEntry, sources } =
-    useOperations(accountId)
+    useOperations(accountId, categoryId)
   const [modalOpened, setModalOpened] = useState(false)
   const [editing, setEditing] = useState<EditableOperation>()
 
@@ -56,7 +59,25 @@ export function OperationsPage() {
   }
 
   const accountOptionsWithAll = [{ value: 'all', label: t('operations.all_accounts') }, ...accountOptions]
+  const categoryFilterOptions: OperationOption[] = [
+    { value: 'all', label: t('operations.all_categories') },
+    ...categories.map((category) => ({
+      value: String(category.id),
+      label: category.archived_at === null ? category.name : `${category.name} (${t('operations.archived_item')})`,
+    })),
+  ]
   const selectedAccount = accounts.find((account) => account.id === accountId)
+  const updateFilter = (key: 'accountId' | 'categoryId', value: string | null) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      if (value === 'all' || value === null) {
+        next.delete(key)
+      } else {
+        next.set(key, value)
+      }
+      return next
+    })
+  }
 
   return (
     <Stack gap="md">
@@ -75,14 +96,15 @@ export function OperationsPage() {
       <Select
         data={accountOptionsWithAll}
         label={t('operations.account_filter')}
-        onChange={(value) => {
-          if (value === 'all' || value === null) {
-            setSearchParams({})
-          } else {
-            setSearchParams({ accountId: value })
-          }
-        }}
+        onChange={(value) => updateFilter('accountId', value)}
         value={accountId === undefined ? 'all' : String(accountId)}
+      />
+
+      <Select
+        data={categoryFilterOptions}
+        label={t('operations.category_filter')}
+        onChange={(value) => updateFilter('categoryId', value)}
+        value={categoryId === undefined ? 'all' : String(categoryId)}
       />
 
       {selectedAccount && (

@@ -29,6 +29,7 @@ import type {
   Error,
   ListAccountEntries200,
   ListEntries200,
+  ListEntriesParams,
   UpdateEntry200,
   UpdateEntryBody
 } from '../model';
@@ -87,20 +88,27 @@ export type listEntriesResponseSuccess = (listEntriesResponse200) & {
 
 export type listEntriesResponse = (listEntriesResponseSuccess)
 
-export const getListEntriesUrl = () => {
+export const getListEntriesUrl = (params?: ListEntriesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v1/entries`
+  return stringifiedParams.length > 0 ? `/api/v1/entries?${stringifiedParams}` : `/api/v1/entries`
 }
 
 /**
  * @summary Общая лента операций пользователя
  */
-export const listEntries = async ( options?: Parameters<typeof customFetch>[1]): Promise<listEntriesResponse> => {
+export const listEntries = async (params?: ListEntriesParams, options?: Parameters<typeof customFetch>[1]): Promise<listEntriesResponse> => {
 
-  return customFetch<listEntriesResponse>(getListEntriesUrl(),
+  return customFetch<listEntriesResponse>(getListEntriesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -113,24 +121,24 @@ export const listEntries = async ( options?: Parameters<typeof customFetch>[1]):
 
 
 
-export const getListEntriesQueryKey = () => {
+export const getListEntriesQueryKey = (params?: ListEntriesParams,) => {
     const queryKey = [
-    `/api/v1/entries`
+    `/api/v1/entries`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEntries>>, unknown>;
     }
 
 
-export const getListEntriesQueryOptions = <TData = Awaited<ReturnType<typeof listEntries>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getListEntriesQueryOptions = <TData = Awaited<ReturnType<typeof listEntries>>, TError = unknown>(params?: ListEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListEntriesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListEntriesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEntries>>> = ({ signal }) => listEntries({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEntries>>> = ({ signal }) => listEntries(params, { signal, ...requestOptions });
 
 
 
@@ -145,7 +153,7 @@ export type ListEntriesQueryError = unknown
 
 /** @summary Общая лента операций пользователя */
 export function useListEntries<TData = Awaited<ReturnType<typeof listEntries>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>> & Pick<
+ params: undefined |  ListEntriesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listEntries>>,
           TError,
@@ -156,7 +164,7 @@ export function useListEntries<TData = Awaited<ReturnType<typeof listEntries>>, 
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEntries>>, TError> }
 /** @summary Общая лента операций пользователя */
 export function useListEntries<TData = Awaited<ReturnType<typeof listEntries>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>> & Pick<
+ params?: ListEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listEntries>>,
           TError,
@@ -167,16 +175,16 @@ export function useListEntries<TData = Awaited<ReturnType<typeof listEntries>>, 
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEntries>>, TError> }
 /** @summary Общая лента операций пользователя */
 export function useListEntries<TData = Awaited<ReturnType<typeof listEntries>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ params?: ListEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEntries>>, TError> }
 /** @summary Общая лента операций пользователя */
 export function useListEntries<TData = Awaited<ReturnType<typeof listEntries>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ params?: ListEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEntries>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEntries>>, TError> } {
 
-  const queryOptions = getListEntriesQueryOptions(options)
+  const queryOptions = getListEntriesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEntries>>, TError> };
 

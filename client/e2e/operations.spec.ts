@@ -174,6 +174,79 @@ test('перевод связан с обеими историями, редак
   await expect(page.getByRole('alert')).toContainText('Не удалось сохранить операцию')
 })
 
+test('лента фильтруется по счёту и категории, перевод виден с обеих сторон', async ({ page }) => {
+  const suffix = Date.now()
+  const sourceName = `Кошелёк ленты ${suffix}`
+  const destinationName = `Копилка ленты ${suffix}`
+  const foodCategory = `Продукты ленты ${suffix}`
+  const travelCategory = `Транспорт ленты ${suffix}`
+
+  await signIn(page)
+  await page.getByRole('link', { name: 'Счета' }).click()
+  await page.getByLabel('Название').fill(sourceName)
+  await page.getByLabel('Начальный остаток').fill('1000')
+  await page.getByRole('button', { name: 'Создать счёт' }).click()
+  await expect(page.getByRole('link', { name: sourceName })).toBeVisible()
+  await page.getByLabel('Название').fill(destinationName)
+  await page.getByLabel('Начальный остаток').fill('500')
+  await page.getByRole('button', { name: 'Создать счёт' }).click()
+  await expect(page.getByRole('link', { name: destinationName })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Категории расходов' }).click()
+  await page.getByLabel('Новая категория').fill(foodCategory)
+  await page.getByRole('button', { name: 'Добавить' }).click()
+  await page.getByLabel('Новая категория').fill(travelCategory)
+  await page.getByRole('button', { name: 'Добавить' }).click()
+
+  await page.getByRole('link', { name: 'Операции' }).click()
+  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await chooseOption(page, 'Финансовый счёт', sourceName)
+  await chooseOption(page, 'Категория расходов', foodCategory)
+  await page.getByLabel('Сумма в рублях').fill('100')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+
+  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await chooseOption(page, 'Финансовый счёт', destinationName)
+  await chooseOption(page, 'Категория расходов', travelCategory)
+  await page.getByLabel('Сумма в рублях').fill('50')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+
+  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await chooseOption(page, 'Тип операции', 'Перевод')
+  await chooseOption(page, 'Счёт-источник', sourceName)
+  await chooseOption(page, 'Счёт-получатель', destinationName)
+  await page.getByLabel('Сумма в рублях').fill('25')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+
+  await page.getByLabel('Категория расходов').click()
+  await page.getByRole('option', { name: foodCategory }).click()
+  await expect(page.locator('.mantine-Paper-root').filter({ hasText: foodCategory })).toBeVisible()
+  await expect(page.locator('.mantine-Paper-root').filter({ hasText: travelCategory })).toHaveCount(0)
+  await expect(
+    page.locator('.mantine-Paper-root').filter({ hasText: sourceName }).filter({ hasText: destinationName }),
+  ).toHaveCount(0)
+  await expect(page).toHaveURL(/categoryId=\d+/)
+
+  await page.getByLabel('Финансовый счёт').click()
+  await page.getByRole('option', { name: sourceName }).click()
+  await expect(page.locator('.mantine-Paper-root').filter({ hasText: foodCategory })).toBeVisible()
+  await expect(page).toHaveURL(/accountId=\d+.*categoryId=\d+|categoryId=\d+.*accountId=\d+/)
+
+  await page.getByLabel('Категория расходов').click()
+  await page.getByRole('option', { name: 'Все категории' }).click()
+  const transfer = page
+    .locator('.mantine-Paper-root')
+    .filter({ hasText: sourceName })
+    .filter({ hasText: destinationName })
+  await expect(transfer).toContainText('Перевод')
+
+  await page.getByLabel('Финансовый счёт').click()
+  await page.getByRole('option', { name: destinationName }).click()
+  await expect(
+    page.locator('.mantine-Paper-root').filter({ hasText: sourceName }).filter({ hasText: destinationName }),
+  ).toContainText('Перевод')
+})
+
 async function chooseOption(page: import('@playwright/test').Page, label: string, option: string) {
   await page.getByRole('dialog').getByLabel(label).click()
   await page.getByRole('option', { name: option }).click()

@@ -64,6 +64,7 @@ export * from './listAccounts200AccountsItemKind';
 export * from './listEntries200';
 export * from './listEntries200EntriesItem';
 export * from './listEntries200EntriesItemKind';
+export * from './listEntriesParams';
 export * from './listExpenseCategories200';
 export * from './listIncomeSources200';
 export * from './renameExpenseCategory200';
