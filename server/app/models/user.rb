@@ -2,6 +2,10 @@ class User < ApplicationRecord
   has_secure_password
 
   has_many :authentication_sessions, dependent: :destroy
+  has_many :accounts, dependent: :destroy
+  has_many :entries, dependent: :destroy
+  has_many :expense_categories, dependent: :destroy
+  has_many :income_sources, dependent: :destroy
 
   enum :role, { user: "user", admin: "admin" }, default: :user
 

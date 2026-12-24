@@ -19,11 +19,28 @@ Rails.application.routes.draw do
     namespace :v1 do
       get "health", to: "health#show"
       get "csrf-token", to: "csrf_tokens#show"
+      get "overview", to: "overview#show"
       resources :registrations, only: :create
       resource :session, only: %i[show create destroy]
       resource :email_confirmation, only: %i[create update], path: "email-confirmation"
       resource :password_reset, only: %i[create update], path: "password-reset"
       resource :email_change, only: %i[create update], path: "email-change"
+      resources :accounts, only: %i[index create destroy] do
+        collection do
+          get :archived
+        end
+        member do
+          patch :archive
+        end
+      end
+      get "accounts/:account_id/entries", to: "entries#account_index"
+      resources :entries, only: %i[index create update destroy]
+      resources :expense_categories, only: %i[index create update], path: "expense-categories" do
+        patch "archive", on: :member
+      end
+      resources :income_sources, only: %i[index create update], path: "income-sources" do
+        patch "archive", on: :member
+      end
     end
 
     match "*unmatched", to: "not_found#show", via: :all

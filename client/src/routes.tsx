@@ -4,11 +4,15 @@ import { Alert, Center, Container, Text } from '@mantine/core'
 import type { GetSession200User } from './api/generated/model'
 import { AppLayout } from './layouts/AppLayout'
 import { useCurrentUser } from './hooks/useCurrentUser'
+import { AccountsPage } from './pages/AccountsPage'
 import { CheckEmailPage } from './pages/CheckEmailPage'
 import { EntryPage } from './pages/EntryPage'
 import { EmailChangeRequestPage } from './pages/EmailChangeRequestPage'
+import { ExpenseCategoriesPage } from './pages/ExpenseCategoriesPage'
 import { HomePage } from './pages/HomePage'
+import { IncomeSourcesPage } from './pages/IncomeSourcesPage'
 import { LoginPage } from './pages/LoginPage'
+import { OperationsPage } from './pages/OperationsPage'
 import { RegistrationPage } from './pages/RegistrationPage'
 import { t } from './i18n'
 import { getReturnTo } from './utils/returnTo'
@@ -68,8 +72,24 @@ export function AppRoutes() {
           element={user ? <HomePage user={user} /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route
+          path="/accounts"
+          element={user ? <AccountsPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
+        />
+        <Route
+          path="/operations"
+          element={user ? <OperationsPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
+        />
+        <Route
           path="/email-change"
           element={user ? <EmailChangeRequestPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
+        />
+        <Route
+          path="/categories"
+          element={user ? <ExpenseCategoriesPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
+        />
+        <Route
+          path="/sources"
+          element={user ? <IncomeSourcesPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

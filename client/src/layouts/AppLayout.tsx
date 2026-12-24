@@ -19,6 +19,18 @@ export function AppLayout({ user, children }: { user?: GetSession200User; childr
           {user && (
             <nav aria-label={t('layout.navigation')}>
               <Group gap="sm">
+                <Anchor component={Link} to="/accounts">
+                  {t('layout.accounts')}
+                </Anchor>
+                <Anchor component={Link} to="/operations" size="sm">
+                  {t('nav.operations')}
+                </Anchor>
+                <Anchor component={Link} to="/categories" size="sm">
+                  {t('nav.expense_categories')}
+                </Anchor>
+                <Anchor component={Link} to="/sources" size="sm">
+                  {t('nav.income_sources')}
+                </Anchor>
                 {user.role === 'admin' && <Anchor href="/admin">{t('layout.admin')}</Anchor>}
                 <Button loading={isPending} onClick={signOut} type="button" variant="default">
                   {isPending ? t('layout.signing_out') : t('layout.sign_out')}

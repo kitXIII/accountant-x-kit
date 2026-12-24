@@ -36,7 +36,7 @@ tests: auto
 
 no_cycles: true
 strict: true
-unowned: [client/vite.config.ts, client/orval.config.ts, commitlint.config.mjs, scripts, server/lib]
+unowned: [client/vite.config.ts, client/orval.config.ts, client/playwright.config.ts, client/e2e, commitlint.config.mjs, scripts, server/lib]
 
 target_only: ["client/src/api/generated/**"]
 

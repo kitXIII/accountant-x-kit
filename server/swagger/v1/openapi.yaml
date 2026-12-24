@@ -4,6 +4,280 @@ info:
   title: Accountant X API
   version: v1
 paths:
+  "/api/v1/accounts":
+    get:
+      summary: Список счетов с балансами
+      operationId: listAccounts
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: список счетов пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - accounts
+                - total_balance_cents
+                properties:
+                  accounts:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - kind
+                      - name
+                      - balance_cents
+                      - archived_at
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                          - money
+                          - credit
+                        name:
+                          type: string
+                        balance_cents:
+                          type: integer
+                        archived_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+                  total_balance_cents:
+                    type: integer
+        '401':
+          description: требуется вход
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    post:
+      summary: Создание счёта
+      operationId: createAccount
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: денежный счёт создан
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - account
+                properties:
+                  account:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - name
+                    - balance_cents
+                    - archived_at
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - money
+                        - credit
+                      name:
+                        type: string
+                      balance_cents:
+                        type: integer
+                      archived_at:
+                        type: string
+                        format: date-time
+                        nullable: true
+        '401':
+          description: требуется вход
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '422':
+          description: ошибка валидации
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - name
+              - initial_balance_cents
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - money
+                  - credit
+                name:
+                  type: string
+                initial_balance_cents:
+                  type: integer
+                  minimum: 0
+  "/api/v1/accounts/archived":
+    get:
+      summary: Список архивных счетов
+      operationId: listArchivedAccounts
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: архивные счета пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - accounts
+                - total_balance_cents
+                properties:
+                  accounts:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - kind
+                      - name
+                      - balance_cents
+                      - archived_at
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                          - money
+                          - credit
+                        name:
+                          type: string
+                        balance_cents:
+                          type: integer
+                        archived_at:
+                          type: string
+                          format: date-time
+                          nullable: true
+                  total_balance_cents:
+                    type: integer
+  "/api/v1/accounts/{id}/archive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Архивация счёта
+      operationId: archiveAccount
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: счёт архивирован, история сохранена
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - account
+                properties:
+                  account:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - name
+                    - balance_cents
+                    - archived_at
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - money
+                        - credit
+                      name:
+                        type: string
+                      balance_cents:
+                        type: integer
+                      archived_at:
+                        type: string
+                        format: date-time
+                        nullable: true
+        '404':
+          description: счёт другого пользователя не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/accounts/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    delete:
+      summary: Удаление пустого счёта
+      operationId: deleteAccount
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: счёт с нулевым начальным остатком удалён
+        '409':
+          description: счёт с историей нельзя удалить
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '404':
+          description: счёт другого пользователя не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/csrf-token":
     get:
       summary: Получение CSRF-токена для browser-запросов
@@ -222,6 +496,571 @@ paths:
               properties:
                 token:
                   type: string
+  "/api/v1/entries":
+    get:
+      summary: Общая лента операций пользователя
+      operationId: listEntries
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: account_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: expense_category_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: список операций пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entries
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - kind
+                      - account_id
+                      - account_name
+                      - amount_cents
+                      - occurred_on
+                      - expense_category_id
+                      - expense_category_name
+                      - income_source_id
+                      - income_source_name
+                      - transfer_account_id
+                      - transfer_account_name
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                          - initial_balance
+                          - income
+                          - expense
+                          - transfer
+                        account_id:
+                          type: integer
+                        account_name:
+                          type: string
+                        amount_cents:
+                          type: integer
+                        occurred_on:
+                          type: string
+                          format: date
+                        expense_category_id:
+                          type: integer
+                          nullable: true
+                        expense_category_name:
+                          type: string
+                          nullable: true
+                        income_source_id:
+                          type: integer
+                          nullable: true
+                        income_source_name:
+                          type: string
+                          nullable: true
+                        transfer_account_id:
+                          type: integer
+                          nullable: true
+                        transfer_account_name:
+                          type: string
+                          nullable: true
+    post:
+      summary: Создание дохода, расхода или перевода
+      operationId: createEntry
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: доход увеличивает баланс денежного счёта
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entry
+                properties:
+                  entry:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - account_id
+                    - account_name
+                    - amount_cents
+                    - occurred_on
+                    - expense_category_id
+                    - expense_category_name
+                    - income_source_id
+                    - income_source_name
+                    - transfer_account_id
+                    - transfer_account_name
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - initial_balance
+                        - income
+                        - expense
+                        - transfer
+                      account_id:
+                        type: integer
+                      account_name:
+                        type: string
+                      amount_cents:
+                        type: integer
+                      occurred_on:
+                        type: string
+                        format: date
+                      expense_category_id:
+                        type: integer
+                        nullable: true
+                      expense_category_name:
+                        type: string
+                        nullable: true
+                      income_source_id:
+                        type: integer
+                        nullable: true
+                      income_source_name:
+                        type: string
+                        nullable: true
+                      transfer_account_id:
+                        type: integer
+                        nullable: true
+                      transfer_account_name:
+                        type: string
+                        nullable: true
+        '422':
+          description: архивная категория не выбирается для новой операции
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '404':
+          description: перевод на чужой счёт не раскрывает его существование
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kind
+              - account_id
+              - amount_cents
+              - occurred_on
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - income
+                  - expense
+                  - transfer
+                account_id:
+                  type: integer
+                amount_cents:
+                  type: integer
+                  minimum: 1
+                occurred_on:
+                  type: string
+                  format: date
+                expense_category_id:
+                  type: integer
+                income_source_id:
+                  type: integer
+                transfer_account_id:
+                  type: integer
+  "/api/v1/accounts/{account_id}/entries":
+    get:
+      summary: История операций счёта
+      operationId: listAccountEntries
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: account_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: история счёта принадлежит текущему пользователю
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entries
+                properties:
+                  entries:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - kind
+                      - account_id
+                      - account_name
+                      - amount_cents
+                      - occurred_on
+                      - expense_category_id
+                      - expense_category_name
+                      - income_source_id
+                      - income_source_name
+                      - transfer_account_id
+                      - transfer_account_name
+                      properties:
+                        id:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                          - initial_balance
+                          - income
+                          - expense
+                          - transfer
+                        account_id:
+                          type: integer
+                        account_name:
+                          type: string
+                        amount_cents:
+                          type: integer
+                        occurred_on:
+                          type: string
+                          format: date
+                        expense_category_id:
+                          type: integer
+                          nullable: true
+                        expense_category_name:
+                          type: string
+                          nullable: true
+                        income_source_id:
+                          type: integer
+                          nullable: true
+                        income_source_name:
+                          type: string
+                          nullable: true
+                        transfer_account_id:
+                          type: integer
+                          nullable: true
+                        transfer_account_name:
+                          type: string
+                          nullable: true
+  "/api/v1/entries/{id}":
+    delete:
+      summary: Удаление дохода, расхода или перевода
+      operationId: cancelEntry
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: удаление перевода восстанавливает балансы обеих сторон
+    patch:
+      summary: Редактирование дохода, расхода или перевода
+      operationId: updateEntry
+      tags:
+      - Entries
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: редактирование перевода обновляет обе стороны одной записи
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - entry
+                properties:
+                  entry:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - account_id
+                    - account_name
+                    - amount_cents
+                    - occurred_on
+                    - expense_category_id
+                    - expense_category_name
+                    - income_source_id
+                    - income_source_name
+                    - transfer_account_id
+                    - transfer_account_name
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - initial_balance
+                        - income
+                        - expense
+                        - transfer
+                      account_id:
+                        type: integer
+                      account_name:
+                        type: string
+                      amount_cents:
+                        type: integer
+                      occurred_on:
+                        type: string
+                        format: date
+                      expense_category_id:
+                        type: integer
+                        nullable: true
+                      expense_category_name:
+                        type: string
+                        nullable: true
+                      income_source_id:
+                        type: integer
+                        nullable: true
+                      income_source_name:
+                        type: string
+                        nullable: true
+                      transfer_account_id:
+                        type: integer
+                        nullable: true
+                      transfer_account_name:
+                        type: string
+                        nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                  - income
+                  - expense
+                  - transfer
+                account_id:
+                  type: integer
+                amount_cents:
+                  type: integer
+                  minimum: 1
+                occurred_on:
+                  type: string
+                  format: date
+                expense_category_id:
+                  type: integer
+                  nullable: true
+                income_source_id:
+                  type: integer
+                  nullable: true
+                transfer_account_id:
+                  type: integer
+                  nullable: true
+  "/api/v1/expense-categories":
+    get:
+      summary: Список категорий расходов
+      operationId: listExpenseCategories
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: категории текущего пользователя (активные и архивные)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_categories
+                properties:
+                  expense_categories:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/ExpenseCategory"
+        '401':
+          description: требуется вход в систему
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    post:
+      summary: Создание категории расходов
+      operationId: createExpenseCategory
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: категория создана
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_category
+                properties:
+                  expense_category:
+                    "$ref": "#/components/schemas/ExpenseCategory"
+        '422':
+          description: пустое или дублирующееся имя
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  "/api/v1/expense-categories/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Переименование категории расходов
+      operationId: renameExpenseCategory
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: категория переименована
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_category
+                properties:
+                  expense_category:
+                    "$ref": "#/components/schemas/ExpenseCategory"
+        '404':
+          description: категория не найдена
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  "/api/v1/expense-categories/{id}/archive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Архивация категории расходов
+      operationId: archiveExpenseCategory
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: категория архивирована
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_category
+                properties:
+                  expense_category:
+                    "$ref": "#/components/schemas/ExpenseCategory"
+        '404':
+          description: категория не найдена
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/health":
     get:
       summary: Проверка работоспособности API
@@ -242,6 +1081,210 @@ paths:
                     type: string
                     enum:
                     - ok
+  "/api/v1/income-sources":
+    get:
+      summary: Список источников дохода
+      operationId: listIncomeSources
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: источники текущего пользователя (активные и архивные)
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_sources
+                properties:
+                  income_sources:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/IncomeSource"
+        '401':
+          description: требуется вход в систему
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+    post:
+      summary: Создание источника дохода
+      operationId: createIncomeSource
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: источник создан
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_source
+                properties:
+                  income_source:
+                    "$ref": "#/components/schemas/IncomeSource"
+        '422':
+          description: пустое или дублирующееся имя
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  "/api/v1/income-sources/{id}":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Переименование источника дохода
+      operationId: renameIncomeSource
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: источник переименован
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_source
+                properties:
+                  income_source:
+                    "$ref": "#/components/schemas/IncomeSource"
+        '404':
+          description: источник не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  "/api/v1/income-sources/{id}/archive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Архивация источника дохода
+      operationId: archiveIncomeSource
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: источник архивирован
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_source
+                properties:
+                  income_source:
+                    "$ref": "#/components/schemas/IncomeSource"
+        '404':
+          description: источник не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/overview":
+    get:
+      summary: Обзор баланса и денежного потока за текущий месяц
+      operationId: getMonthlyOverview
+      tags:
+      - Overview
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: обзор текущего пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - total_balance_cents
+                - month_start
+                - month_end
+                - month_income_cents
+                - month_expense_cents
+                - month_cash_flow_cents
+                - accounts_count
+                - operations_count
+                properties:
+                  total_balance_cents:
+                    type: integer
+                  month_start:
+                    type: string
+                    format: date
+                  month_end:
+                    type: string
+                    format: date
+                  month_income_cents:
+                    type: integer
+                  month_expense_cents:
+                    type: integer
+                  month_cash_flow_cents:
+                    type: integer
+                  accounts_count:
+                    type: integer
+                  operations_count:
+                    type: integer
+        '401':
+          description: требуется вход
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/password-reset":
     post:
       summary: Запрос сброса пароля
@@ -513,6 +1556,36 @@ components:
       in: cookie
       name: _accountant_x_session
   schemas:
+    ExpenseCategory:
+      type: object
+      required:
+      - id
+      - name
+      - archived_at
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
+    IncomeSource:
+      type: object
+      required:
+      - id
+      - name
+      - archived_at
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        archived_at:
+          type: string
+          format: date-time
+          nullable: true
     Error:
       type: object
       required:

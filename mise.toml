@@ -113,6 +113,16 @@ run = [
   "pnpm -C client test",
 ]
 
+[tasks."check:e2e"]
+description = "e2e браузера (Playwright) против API и Vite"
+depends = ["db", "db:migrate"]
+depends_post = ["db:stop"]
+run = [
+  "docker compose up -d --build api",
+  "pnpm -C client exec playwright install --with-deps chromium",
+  "pnpm -C client exec playwright test",
+]
+
 [tasks."check:i18n"]
 description = "Пользовательские тексты с кириллицей только в i18n-файлах"
 run = "ruby scripts/check-i18n.rb"
@@ -157,6 +167,7 @@ description = "Все проверки, как в CI"
 run = [
   "mise run check:server",
   "mise run check:client",
+  "mise run check:e2e",
   "mise run check:i18n",
   "mise run check:repo",
   "mise run check:contract",
