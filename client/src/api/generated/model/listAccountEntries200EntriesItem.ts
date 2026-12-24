@@ -21,4 +21,8 @@ export type ListAccountEntries200EntriesItem = {
   income_source_id: number | null;
   /** @nullable */
   income_source_name: string | null;
+  /** @nullable */
+  transfer_account_id: number | null;
+  /** @nullable */
+  transfer_account_name: string | null;
 };

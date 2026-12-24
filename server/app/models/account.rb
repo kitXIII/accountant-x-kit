@@ -1,6 +1,7 @@
 class Account < ApplicationRecord
   belongs_to :user
   has_many :entries, dependent: :destroy
+  has_many :incoming_transfers, class_name: "Entry", foreign_key: :transfer_account_id
 
   enum :kind, { money: "money", credit: "credit" }, validate: true
 
@@ -16,7 +17,7 @@ class Account < ApplicationRecord
 
   # Баланс счёта в копейках — сумма вкладов его записей.
   def balance_cents
-    entries.sum(&:balance_effect_cents)
+    entries.sum(&:balance_effect_cents) + incoming_transfers.sum(:amount_cents)
   end
 
   private

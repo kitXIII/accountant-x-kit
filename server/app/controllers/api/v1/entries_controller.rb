@@ -4,59 +4,75 @@ module Api
       before_action :authenticate_user!
 
       wrap_parameters :entry, format: %i[json], include: %i[
-        kind account_id amount_cents occurred_on expense_category_id income_source_id
+        kind account_id transfer_account_id amount_cents occurred_on expense_category_id income_source_id
       ]
 
       def index
-        render_entries(current_user.entries.includes(:account, :expense_category, :income_source))
+        render_entries(current_user.entries.includes(:account, :transfer_account, :expense_category, :income_source))
       end
 
       def account_index
         account = current_user.accounts.find(params[:account_id])
-        render_entries(account.entries.includes(:account, :expense_category, :income_source))
+        entries = current_user.entries.where(account_id: account.id).or(
+          current_user.entries.where(transfer_account_id: account.id)
+        )
+        render_entries(entries.includes(:account, :transfer_account, :expense_category, :income_source))
       end
 
       def create
         attributes = entry_params
         account = current_user.accounts.find(entry_account_id)
+        transfer_account = current_user.accounts.find(attributes[:transfer_account_id]) if attributes[:transfer_account_id].present?
 
         Entry.transaction do
-          account.lock!
+          Account.where(id: [ account.id, transfer_account&.id ].compact).order(:id).lock.load
           entry = current_user.entries.new(attributes.except(:account_id))
           entry.account = account
+          entry.transfer_account = transfer_account
           assign_classification(entry, attributes)
           ensure_operation_kind!(entry)
           entry.save!
-          validate_balance!(entry, account.balance_cents)
+          validate_balances!(entry)
           render json: { entry: entry_payload(entry) }, status: :created
         end
       end
 
       def update
-        entry = current_user.entries.where(kind: %w[income expense]).find(params[:id])
+        entry = current_user.entries.where(kind: %w[income expense transfer]).find(params[:id])
         attributes = entry_params
         previous_account = entry.account
+        previous_transfer_account = entry.transfer_account
         account_id = entry_account_id
         account = account_id.present? ? current_user.accounts.find(account_id) : previous_account
+        transfer_account =
+          if attributes[:kind].present? && attributes[:kind] != "transfer"
+            nil
+          elsif attributes.key?(:transfer_account_id)
+            current_user.accounts.find(attributes[:transfer_account_id]) if attributes[:transfer_account_id].present?
+          else
+            previous_transfer_account
+          end
 
         Entry.transaction do
-          Account.where(id: [ previous_account.id, account.id ]).order(:id).lock.load
-          entry.assign_attributes(attributes.except(:account_id))
+          Account.where(id: [ previous_account.id, previous_transfer_account&.id, account.id, transfer_account&.id ])
+                 .order(:id).lock.load
+          entry.assign_attributes(attributes.except(:account_id, :transfer_account_id))
           entry.account = account
+          entry.transfer_account = transfer_account
           assign_classification(entry, attributes)
           ensure_operation_kind!(entry)
           entry.save!
 
-          validate_balance!(entry, account.balance_cents)
+          validate_balances!(entry)
           render json: { entry: entry_payload(entry) }
         end
       end
 
       def destroy
-        entry = current_user.entries.where(kind: %w[income expense]).find(params[:id])
+        entry = current_user.entries.where(kind: %w[income expense transfer]).find(params[:id])
 
         Entry.transaction do
-          entry.account.lock!
+          Account.where(id: [ entry.account_id, entry.transfer_account_id ].compact).order(:id).lock.load
           entry.destroy!
           head :no_content
         end
@@ -66,7 +82,7 @@ module Api
 
       def entry_params
         params.require(:entry).permit(
-          :kind, :amount_cents, :occurred_on, :expense_category_id, :income_source_id
+          :kind, :amount_cents, :occurred_on, :expense_category_id, :income_source_id, :transfer_account_id
         )
       end
 
@@ -98,15 +114,21 @@ module Api
         raise ActiveRecord::RecordInvalid, entry
       end
 
-      def validate_balance!(entry, resulting_balance)
-        return if entry.account.credit? || resulting_balance >= 0
+      def validate_balances!(entry)
+        if entry.account.money? && entry.account.balance_cents.negative?
+          entry.errors.add(:account_id, :invalid)
+          raise ActiveRecord::RecordInvalid, entry
+        end
 
-        entry.errors.add(:account_id, :invalid)
+        return unless entry.transfer? && entry.transfer_account.credit? &&
+                      entry.transfer_account.balance_cents.positive?
+
+        entry.errors.add(:transfer_account_id, :invalid)
         raise ActiveRecord::RecordInvalid, entry
       end
 
       def ensure_operation_kind!(entry)
-        return if entry.income? || entry.expense?
+        return if entry.income? || entry.expense? || entry.transfer?
 
         entry.errors.add(:kind, :inclusion)
         raise ActiveRecord::RecordInvalid, entry
@@ -127,7 +149,9 @@ module Api
           expense_category_id: entry.expense_category_id,
           expense_category_name: entry.expense_category&.name,
           income_source_id: entry.income_source_id,
-          income_source_name: entry.income_source&.name
+          income_source_name: entry.income_source&.name,
+          transfer_account_id: entry.transfer_account_id,
+          transfer_account_name: entry.transfer_account&.name
         }
       end
     end

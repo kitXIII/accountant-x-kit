@@ -16,4 +16,6 @@ export type UpdateEntryBody = {
   expense_category_id?: number | null;
   /** @nullable */
   income_source_id?: number | null;
+  /** @nullable */
+  transfer_account_id?: number | null;
 };

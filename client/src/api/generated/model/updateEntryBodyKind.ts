@@ -11,4 +11,5 @@ export type UpdateEntryBodyKind = typeof UpdateEntryBodyKind[keyof typeof Update
 export const UpdateEntryBodyKind = {
   income: 'income',
   expense: 'expense',
+  transfer: 'transfer',
 } as const;
