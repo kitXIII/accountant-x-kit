@@ -10,8 +10,18 @@ export const ru = {
   'layout.sign_out_error': 'Не удалось завершить сеанс.',
 
   'home.eyebrow': 'Личный кабинет',
-  'home.title': 'Вы вошли',
+  'home.title': 'Обзор месяца',
+  'home.email': 'Email',
   'home.role': 'Роль',
+
+  'overview.loading': 'Загружаем обзор…',
+  'overview.error': 'Не удалось загрузить обзор.',
+  'overview.total_balance': 'Общий баланс',
+  'overview.month_cash_flow': 'Денежный поток за текущий месяц',
+  'overview.no_accounts': 'Счетов пока нет. Добавьте финансовый счёт, чтобы начать учёт.',
+  'overview.add_account': 'Добавить счёт',
+  'overview.no_operations': 'Операций пока нет. Добавьте первую операцию.',
+  'overview.add_operation': 'Добавить операцию',
 
   'accounts.eyebrow': 'Счета',
   'accounts.title': 'Мои счета',

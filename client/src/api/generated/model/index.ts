@@ -51,6 +51,7 @@ export * from './expenseCategory';
 export * from './getCsrfToken200';
 export * from './getHealth200';
 export * from './getHealth200Status';
+export * from './getMonthlyOverview200';
 export * from './getSession200';
 export * from './getSession200User';
 export * from './getSession200UserRole';

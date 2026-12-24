@@ -1073,6 +1073,55 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Error"
+  "/api/v1/overview":
+    get:
+      summary: Обзор баланса и денежного потока за текущий месяц
+      operationId: getMonthlyOverview
+      tags:
+      - Overview
+      security:
+      - SessionCookie: []
+      responses:
+        '200':
+          description: обзор текущего пользователя
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - total_balance_cents
+                - month_start
+                - month_end
+                - month_income_cents
+                - month_expense_cents
+                - month_cash_flow_cents
+                - accounts_count
+                - operations_count
+                properties:
+                  total_balance_cents:
+                    type: integer
+                  month_start:
+                    type: string
+                    format: date
+                  month_end:
+                    type: string
+                    format: date
+                  month_income_cents:
+                    type: integer
+                  month_expense_cents:
+                    type: integer
+                  month_cash_flow_cents:
+                    type: integer
+                  accounts_count:
+                    type: integer
+                  operations_count:
+                    type: integer
+        '401':
+          description: требуется вход
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/password-reset":
     post:
       summary: Запрос сброса пароля
