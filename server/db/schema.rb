@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_212500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,6 +31,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_212500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_authentication_sessions_on_user_id"
+  end
+
+  create_table "expense_categories", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "user_id, lower((name)::text)", name: "index_expense_categories_on_user_id_and_lower_name", unique: true
+    t.index ["user_id"], name: "index_expense_categories_on_user_id"
+  end
+
+  create_table "income_sources", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "user_id, lower((name)::text)", name: "index_income_sources_on_user_id_and_lower_name", unique: true
+    t.index ["user_id"], name: "index_income_sources_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -212,6 +232,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_212500) do
   add_foreign_key "admin_audit_events", "users", column: "actor_id"
   add_foreign_key "admin_audit_events", "users", column: "target_id"
   add_foreign_key "authentication_sessions", "users"
+  add_foreign_key "expense_categories", "users"
+  add_foreign_key "income_sources", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

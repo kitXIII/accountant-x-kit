@@ -24,6 +24,12 @@ Rails.application.routes.draw do
       resource :email_confirmation, only: %i[create update], path: "email-confirmation"
       resource :password_reset, only: %i[create update], path: "password-reset"
       resource :email_change, only: %i[create update], path: "email-change"
+      resources :expense_categories, only: %i[index create update], path: "expense-categories" do
+        patch "archive", on: :member
+      end
+      resources :income_sources, only: %i[index create update], path: "income-sources" do
+        patch "archive", on: :member
+      end
     end
 
     match "*unmatched", to: "not_found#show", via: :all

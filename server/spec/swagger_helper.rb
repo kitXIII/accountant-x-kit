@@ -27,6 +27,24 @@ RSpec.configure do |config|
           }
         },
         schemas: {
+          ExpenseCategory: {
+            type: :object,
+            required: %w[id name archived_at],
+            properties: {
+              id: { type: :integer },
+              name: { type: :string },
+              archived_at: { type: :string, format: "date-time", nullable: true }
+            }
+          },
+          IncomeSource: {
+            type: :object,
+            required: %w[id name archived_at],
+            properties: {
+              id: { type: :integer },
+              name: { type: :string },
+              archived_at: { type: :string, format: "date-time", nullable: true }
+            }
+          },
           Error: {
             type: :object,
             required: %w[error],
