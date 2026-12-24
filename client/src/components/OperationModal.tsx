@@ -131,6 +131,7 @@ export function OperationModal({
       <form onSubmit={submit}>
         <Stack gap="md">
           <Select
+            allowDeselect={false}
             data={[
               { value: 'expense', label: t('operations.kind_expense') },
               { value: 'income', label: t('operations.kind_income') },
@@ -145,6 +146,7 @@ export function OperationModal({
             value={kind}
           />
           <Select
+            allowDeselect={false}
             data={accounts}
             label={t(kind === 'transfer' ? 'operations.transfer_source_label' : 'operations.account_label')}
             onChange={(value) => setAccountId(value ?? '')}
@@ -153,6 +155,7 @@ export function OperationModal({
           />
           {kind === 'transfer' ? (
             <Select
+              allowDeselect={false}
               data={accounts}
               label={t('operations.transfer_account_label')}
               onChange={(value) => setTransferAccountId(value ?? '')}
@@ -161,6 +164,7 @@ export function OperationModal({
             />
           ) : kind === 'expense' ? (
             <Select
+              allowDeselect={false}
               data={categories}
               label={t('operations.category_label')}
               onChange={(value) => setCategoryId(value ?? '')}
@@ -169,6 +173,7 @@ export function OperationModal({
             />
           ) : (
             <Select
+              allowDeselect={false}
               data={sources}
               label={t('operations.source_label')}
               onChange={(value) => setSourceId(value ?? '')}

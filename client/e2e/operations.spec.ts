@@ -7,10 +7,7 @@ test('пользователь создаёт и редактирует дохо
   const categoryName = `Покупки ${suffix}`
   const sourceName = `Премия ${suffix}`
 
-  await page.goto('/login')
-  await page.getByLabel('Email').fill('admin@example.test')
-  await page.getByLabel('Пароль').fill('Password123!')
-  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.goto('/home')
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Счета' }).click()
@@ -272,14 +269,13 @@ test('лента фильтруется по счёту и категории, �
 })
 
 async function chooseOption(page: import('@playwright/test').Page, label: string, option: string) {
-  await page.getByRole('dialog').getByLabel(label).click()
+  const select = page.getByRole('dialog').getByLabel(label)
+  await select.click()
   await page.getByRole('option', { name: option }).click()
+  await expect(select).toHaveValue(option)
 }
 
 async function signIn(page: import('@playwright/test').Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email').fill('admin@example.test')
-  await page.getByLabel('Пароль').fill('Password123!')
-  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.goto('/home')
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
 }

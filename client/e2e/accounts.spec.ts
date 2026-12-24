@@ -5,10 +5,7 @@ test('счёт можно удалить только пустым, а архи�
   const emptyAccountName = `Пустой счёт ${suffix}`
   const archivedAccountName = `Архивный счёт ${suffix}`
 
-  await page.goto('/login')
-  await page.getByLabel('Email').fill('admin@example.test')
-  await page.getByLabel('Пароль').fill('Password123!')
-  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.goto('/home')
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Счета' }).click()

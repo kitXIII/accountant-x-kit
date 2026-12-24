@@ -18,9 +18,13 @@ test('обзор показывает баланс и денежный пото�
 
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
   await expect(page.getByText('Общий баланс')).toBeVisible()
-  await expect(page.getByText(formatMoney(overview.total_balance_cents), { exact: true })).toBeVisible()
+  const balanceRow = page.locator('dl > div').filter({ has: page.getByText('Общий баланс', { exact: true }) })
+  await expect(balanceRow.locator('dd')).toHaveText(formatMoney(overview.total_balance_cents))
   await expect(page.getByText('Денежный поток за текущий месяц')).toBeVisible()
-  await expect(page.getByText(formatMoney(overview.month_cash_flow_cents), { exact: true })).toBeVisible()
+  const cashFlowRow = page
+    .locator('dl > div')
+    .filter({ has: page.getByText('Денежный поток за текущий месяц', { exact: true }) })
+  await expect(cashFlowRow.locator('dd')).toHaveText(formatMoney(overview.month_cash_flow_cents))
 
   if (overview.accounts_count === 0) {
     await expect(page.getByRole('link', { name: 'Добавить счёт' })).toBeVisible()
@@ -30,10 +34,7 @@ test('обзор показывает баланс и денежный пото�
 })
 
 async function signIn(page: import('@playwright/test').Page) {
-  await page.goto('/login')
-  await page.getByLabel('Email').fill('admin@example.test')
-  await page.getByLabel('Пароль').fill('Password123!')
-  await page.getByRole('button', { name: 'Войти' }).click()
+  await page.goto('/home')
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
 }
 

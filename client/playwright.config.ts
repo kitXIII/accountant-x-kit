@@ -4,12 +4,14 @@ import { defineConfig, devices } from '@playwright/test'
 // API поднимается в Docker (compose), Vite — через webServer ниже.
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: 'http://localhost:8080',
+    storageState: 'test-results/auth-state.json',
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
