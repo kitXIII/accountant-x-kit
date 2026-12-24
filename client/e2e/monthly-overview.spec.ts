@@ -18,9 +18,9 @@ test('обзор показывает баланс и денежный пото�
 
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
   await expect(page.getByText('Общий баланс')).toBeVisible()
-  await expect(page.getByText(formatMoney(overview.total_balance_cents))).toBeVisible()
+  await expect(page.getByText(formatMoney(overview.total_balance_cents), { exact: true })).toBeVisible()
   await expect(page.getByText('Денежный поток за текущий месяц')).toBeVisible()
-  await expect(page.getByText(formatMoney(overview.month_cash_flow_cents))).toBeVisible()
+  await expect(page.getByText(formatMoney(overview.month_cash_flow_cents), { exact: true })).toBeVisible()
 
   if (overview.accounts_count === 0) {
     await expect(page.getByRole('link', { name: 'Добавить счёт' })).toBeVisible()

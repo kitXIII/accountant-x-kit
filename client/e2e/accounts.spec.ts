@@ -9,7 +9,7 @@ test('счёт можно удалить только пустым, а архи�
   await page.getByLabel('Email').fill('admin@example.test')
   await page.getByLabel('Пароль').fill('Password123!')
   await page.getByRole('button', { name: 'Войти' }).click()
-  await expect(page.getByRole('heading', { name: 'Вы вошли' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Счета' }).click()
   await page.getByLabel('Название').fill(emptyAccountName)
