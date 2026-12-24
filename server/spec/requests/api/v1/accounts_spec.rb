@@ -224,7 +224,7 @@ RSpec.describe "Accounts", type: :request do
         )
       end
 
-      it "не создаёт запись истории при нулевом начальном остатке" do
+      it "создаёт отдельную запись истории при нулевом начальном остатке" do
         user = User.create!(
           email: "zero@example.test",
           password: TestCredentials::CURRENT,
@@ -237,8 +237,15 @@ RSpec.describe "Accounts", type: :request do
              headers: { "X-CSRF-Token" => csrf_token }
 
         expect(response).to have_http_status(:created)
+        expect(response.parsed_body.dig("account", "balance_cents")).to eq(0)
         account_id = response.parsed_body.dig("account", "id")
-        expect(Entry.where(account_id: account_id)).to be_empty
+        expect(Entry.where(account_id: account_id).pluck(:kind, :amount_cents)).to eq([ [ "initial_balance", 0 ] ])
+
+        get "/api/v1/accounts/#{account_id}/entries"
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.fetch("entries")).to include(
+          include("kind" => "initial_balance", "amount_cents" => 0)
+        )
       end
     end
   end
@@ -359,7 +366,7 @@ RSpec.describe "Accounts", type: :request do
       security [ { SessionCookie: [] } ]
       parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
 
-      response "204", "пустой счёт удалён" do
+      response "204", "счёт с нулевым начальным остатком удалён" do
         let!(:user) do
           User.create!(
             email: "delete-owner@example.test",
@@ -425,6 +432,51 @@ RSpec.describe "Accounts", type: :request do
           expect(response).to have_http_status(:conflict)
           expect(response.parsed_body.dig("error", "code")).to eq("conflict")
           expect(Account.exists?(destination.id)).to be(true)
+        end
+
+        it "не удаляет счёт с фактической операцией" do
+          user = User.create!(
+            email: "operation-account-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+          account = user.accounts.create!(kind: :money, name: "С операцией", initial_balance_cents: 0)
+          user.entries.create!(
+            account:,
+            kind: :income,
+            income_source: user.income_sources.create!(name: "Возврат"),
+            amount_cents: 1,
+            occurred_on: Date.current
+          )
+          csrf_token = sign_in_as(user)
+
+          delete "/api/v1/accounts/#{account.id}", headers: { "X-CSRF-Token" => csrf_token }
+
+          expect(response).to have_http_status(:conflict)
+          expect(Account.exists?(account.id)).to be(true)
+        end
+
+        it "не удаляет счёт, с которого был перевод" do
+          user = User.create!(
+            email: "outgoing-transfer-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+          source = user.accounts.create!(kind: :money, name: "Источник", initial_balance_cents: 2)
+          destination = user.accounts.create!(kind: :money, name: "Получатель", initial_balance_cents: 0)
+          user.entries.create!(
+            account: source,
+            transfer_account: destination,
+            kind: :transfer,
+            amount_cents: 1,
+            occurred_on: Date.current
+          )
+          csrf_token = sign_in_as(user)
+
+          delete "/api/v1/accounts/#{source.id}", headers: { "X-CSRF-Token" => csrf_token }
+
+          expect(response).to have_http_status(:conflict)
+          expect(Account.exists?(source.id)).to be(true)
         end
       end
 

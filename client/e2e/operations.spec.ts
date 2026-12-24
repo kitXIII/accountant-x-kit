@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 test('пользователь создаёт и редактирует доходы и расходы, история показывает баланс', async ({ page }) => {
-  const suffix = Date.now()
+  const suffix = `operations-${Date.now()}`
   const accountName = `Карта ${suffix}`
+  const destinationName = `Копилка ${suffix}`
   const categoryName = `Покупки ${suffix}`
   const sourceName = `Премия ${suffix}`
 
@@ -17,6 +18,10 @@ test('пользователь создаёт и редактирует дохо
   await page.getByLabel('Начальный остаток').fill('1000')
   await page.getByRole('button', { name: 'Создать счёт' }).click()
   await expect(page.getByRole('link', { name: accountName })).toBeVisible()
+  await page.getByLabel('Название').fill(destinationName)
+  await page.getByLabel('Начальный остаток').fill('0')
+  await page.getByRole('button', { name: 'Создать счёт' }).click()
+  await expect(page.getByRole('link', { name: destinationName })).toBeVisible()
 
   await page.getByRole('link', { name: 'Категории расходов' }).click()
   await page.getByLabel('Новая категория').fill(categoryName)
@@ -69,13 +74,25 @@ test('пользователь создаёт и редактирует дохо
   await page.getByRole('link', { name: accountName }).click()
   const editedExpenseCard = page.locator('.mantine-Paper-root').filter({ hasText: categoryName })
   await editedExpenseCard.getByRole('button', { name: 'Изменить' }).click()
-  await page.getByRole('button', { name: 'Отменить расход' }).click()
-  await expect(
-    page
-      .locator('.mantine-Paper-root')
-      .filter({ hasText: categoryName })
-      .filter({ has: page.getByRole('button', { name: 'Изменить' }) }),
-  ).toHaveCount(0)
+  await chooseOption(page, 'Тип операции', 'Перевод')
+  await chooseOption(page, 'Счёт-получатель', destinationName)
+  await page.getByLabel('Сумма в рублях').fill('50')
+  await page.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Счета' }).click()
+  await page.getByRole('link', { name: destinationName }).click()
+  await expect(page.getByText('50,00 ₽').first()).toBeVisible()
+  await page.getByRole('link', { name: 'Счета' }).click()
+  await page.getByRole('link', { name: accountName }).click()
+  await expect(page.getByText('950,00 ₽').first()).toBeVisible()
+  const convertedTransfer = page
+    .locator('.mantine-Paper-root')
+    .filter({ hasText: accountName })
+    .filter({ hasText: destinationName })
+  await convertedTransfer.getByRole('button', { name: 'Изменить' }).click()
+  await page.getByRole('button', { name: 'Удалить перевод' }).click()
+  await expect(page.getByText('Перевод')).toHaveCount(0)
   await expect(page.getByText('1 000,00 ₽').first()).toBeVisible()
 
   await page.getByRole('link', { name: 'Операции' }).click()

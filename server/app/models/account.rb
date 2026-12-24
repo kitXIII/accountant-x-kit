@@ -17,7 +17,7 @@ class Account < ApplicationRecord
             numericality: { only_integer: true, greater_than_or_equal_to: 0 },
             on: :create
 
-  after_create :record_initial_balance, if: -> { initial_balance_cents.to_i.positive? }
+  after_create :record_initial_balance
 
   def archived?
     archived_at.present?

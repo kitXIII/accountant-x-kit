@@ -17,8 +17,16 @@ test('счёт можно удалить только пустым, а архи�
   await page.getByRole('button', { name: 'Создать счёт' }).click()
   const emptyAccount = page.getByRole('group', { name: emptyAccountName })
   await expect(emptyAccount).toBeVisible()
+  await page.getByRole('link', { name: emptyAccountName }).click()
+  await expect(page.getByText('Начальный остаток')).toBeVisible()
+  await expect(page.getByText('0,00 ₽').first()).toBeVisible()
+  await page.getByRole('link', { name: 'Счета' }).click()
+
   page.once('dialog', (dialog) => dialog.accept())
-  await emptyAccount.getByRole('button', { name: `Удалить «${emptyAccountName}»` }).click()
+  await page
+    .getByRole('group', { name: emptyAccountName })
+    .getByRole('button', { name: `Удалить «${emptyAccountName}»` })
+    .click()
   await expect(page.getByRole('group', { name: emptyAccountName })).toHaveCount(0)
 
   await page.getByLabel('Название').fill(archivedAccountName)

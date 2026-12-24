@@ -41,10 +41,10 @@ RSpec.describe Account, type: :model do
       expect(entry.amount_cents).to eq(100_000)
     end
 
-    it "не создаёт запись при нулевом начальном остатке" do
+    it "фиксирует нулевой начальный остаток отдельной записью" do
       account = user.accounts.create!(kind: :money, name: "Наличные", initial_balance_cents: 0)
 
-      expect(account.entries).to be_empty
+      expect(account.entries.pluck(:kind, :amount_cents)).to eq([ [ "initial_balance", 0 ] ])
     end
   end
 end

@@ -12,7 +12,9 @@ class Entry < ApplicationRecord
     transfer: "transfer"
   }, validate: true
 
-  validates :amount_cents, presence: true, numericality: { only_integer: true, greater_than: 0 }
+  validates :amount_cents, presence: true
+  validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }, unless: :initial_balance?
+  validates :amount_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, if: :initial_balance?
   validates :occurred_on, presence: true
   validate :classification_matches_kind
   validate :classifications_belong_to_user

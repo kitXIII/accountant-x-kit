@@ -265,7 +265,7 @@ paths:
           type: string
       responses:
         '204':
-          description: пустой счёт удалён
+          description: счёт с нулевым начальным остатком удалён
         '409':
           description: счёт с историей нельзя удалить
           content:

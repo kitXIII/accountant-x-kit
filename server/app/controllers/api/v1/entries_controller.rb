@@ -111,6 +111,9 @@ module Api
             current_user.income_sources, attributes[:income_source_id], entry, :income_source_id
           ) if attributes.key?(:income_source_id)
           entry.expense_category = nil
+        elsif entry.transfer?
+          entry.expense_category = nil
+          entry.income_source = nil
         end
       end
 

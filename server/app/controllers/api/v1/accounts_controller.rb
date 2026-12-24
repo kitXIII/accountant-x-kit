@@ -45,7 +45,8 @@ module Api
       def destroy
         Account.transaction do
           account = current_user.accounts.lock.find(params[:id])
-          if account.entries.exists? || account.incoming_transfers.exists?
+          if account.entries.where.not(kind: :initial_balance, amount_cents: 0).exists? ||
+             account.incoming_transfers.exists?
             raise Api::Error.new(
               code: "conflict",
               status: :conflict,

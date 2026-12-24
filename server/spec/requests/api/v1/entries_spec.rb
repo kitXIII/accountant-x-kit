@@ -891,6 +891,114 @@ RSpec.describe "Entries", type: :request do
           expect(response.parsed_body.fetch("entries").count { |item| item.fetch("id") == operation.id }).to eq(1)
         end
       end
+
+      response "200", "редактирование перевода обновляет обе стороны одной записи" do
+        schema type: :object, required: %w[entry], properties: { entry: entry_schema }
+
+        let!(:user) do
+          User.create!(
+            email: "expense-to-transfer@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:source_account) { user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 10_000) }
+        let!(:destination_account) { user.accounts.create!(kind: :money, name: "Копилка", initial_balance_cents: 200) }
+        let!(:category) { user.expense_categories.create!(name: "Продукты") }
+        let!(:operation) do
+          user.entries.create!(
+            account: source_account,
+            kind: :expense,
+            expense_category: category,
+            amount_cents: 1_250,
+            occurred_on: Date.current
+          )
+        end
+        let(:id) { operation.id }
+        let(:entry) do
+          {
+            kind: "transfer",
+            transfer_account_id: destination_account.id,
+            amount_cents: 750,
+            occurred_on: "2026-12-23"
+          }
+        end
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do |updated_response|
+          payload = updated_response.parsed_body.fetch("entry")
+          expect(payload).to include(
+            "kind" => "transfer",
+            "account_id" => source_account.id,
+            "expense_category_id" => nil,
+            "expense_category_name" => nil,
+            "income_source_id" => nil,
+            "income_source_name" => nil,
+            "transfer_account_id" => destination_account.id,
+            "amount_cents" => 750
+          )
+          expect(source_account.reload.balance_cents).to eq(9_250)
+          expect(destination_account.reload.balance_cents).to eq(950)
+
+          [ source_account, destination_account ].each do |account|
+            get "/api/v1/accounts/#{account.id}/entries"
+            expect(response.parsed_body.fetch("entries").map { |item| item.fetch("id") }).to include(operation.id)
+          end
+          get "/api/v1/entries"
+          feed_entry = response.parsed_body.fetch("entries").find { |item| item.fetch("id") == operation.id }
+          expect(feed_entry).to include("kind" => "transfer", "expense_category_id" => nil)
+        end
+      end
+
+      response "200", "редактирование перевода обновляет обе стороны одной записи" do
+        schema type: :object, required: %w[entry], properties: { entry: entry_schema }
+
+        let!(:user) do
+          User.create!(
+            email: "income-to-transfer@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:source_account) { user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 10_000) }
+        let!(:destination_account) { user.accounts.create!(kind: :money, name: "Копилка", initial_balance_cents: 200) }
+        let!(:income_source) { user.income_sources.create!(name: "Возврат") }
+        let!(:operation) do
+          user.entries.create!(
+            account: source_account,
+            kind: :income,
+            income_source:,
+            amount_cents: 500,
+            occurred_on: Date.current
+          )
+        end
+        let(:id) { operation.id }
+        let(:entry) do
+          {
+            kind: "transfer",
+            transfer_account_id: destination_account.id,
+            amount_cents: 250,
+            occurred_on: "2026-12-23"
+          }
+        end
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do |updated_response|
+          payload = updated_response.parsed_body.fetch("entry")
+          expect(payload).to include(
+            "kind" => "transfer",
+            "account_id" => source_account.id,
+            "expense_category_id" => nil,
+            "expense_category_name" => nil,
+            "income_source_id" => nil,
+            "income_source_name" => nil,
+            "transfer_account_id" => destination_account.id,
+            "amount_cents" => 250
+          )
+          expect(source_account.reload.balance_cents).to eq(9_750)
+          expect(destination_account.reload.balance_cents).to eq(450)
+        end
+      end
     end
   end
 end
