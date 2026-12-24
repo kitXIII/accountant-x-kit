@@ -24,6 +24,7 @@ Rails.application.routes.draw do
       resource :email_confirmation, only: %i[create update], path: "email-confirmation"
       resource :password_reset, only: %i[create update], path: "password-reset"
       resource :email_change, only: %i[create update], path: "email-change"
+      resources :accounts, only: %i[index create]
     end
 
     match "*unmatched", to: "not_found#show", via: :all
