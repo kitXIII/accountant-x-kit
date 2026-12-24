@@ -37,6 +37,8 @@ RSpec.describe "Entries", type: :request do
       tags "Entries"
       produces "application/json"
       security [ { SessionCookie: [] } ]
+      parameter name: :account_id, in: :query, required: false, schema: { type: :integer }
+      parameter name: :expense_category_id, in: :query, required: false, schema: { type: :integer }
 
       response "200", "список операций пользователя" do
         schema type: :object, required: %w[entries], properties: {
@@ -59,6 +61,20 @@ RSpec.describe "Entries", type: :request do
             amount_cents: 1_250,
             occurred_on: Date.current,
             expense_category: category
+          )
+        end
+        let!(:transfer_account) do
+          user.accounts.create!(kind: :money, name: "Копилка", initial_balance_cents: 2_000)
+        end
+        let!(:income_entry) do
+          user.entries.create!(
+            account:, kind: :income, income_source: user.income_sources.create!(name: "Зарплата"),
+            amount_cents: 5_000, occurred_on: Date.current
+          )
+        end
+        let!(:transfer_entry) do
+          user.entries.create!(
+            account:, transfer_account:, kind: :transfer, amount_cents: 1_000, occurred_on: Date.current
           )
         end
         before { category.update!(archived_at: Time.current) }
@@ -89,6 +105,103 @@ RSpec.describe "Entries", type: :request do
           ids = response.parsed_body.fetch("entries").map { |item| item.fetch("id") }
           expect(ids).to include(entry.id)
           expect(ids).not_to include(other_entry.id)
+          kinds = response.parsed_body.fetch("entries").map { |item| item.fetch("kind") }
+          expect(kinds).to include("income", "expense", "transfer")
+        end
+      end
+
+      response "200", "список операций пользователя" do
+        schema type: :object, required: %w[entries], properties: {
+          entries: { type: :array, items: entry_schema }
+        }
+
+        let!(:user) do
+          User.create!(
+            email: "feed-account-filter@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:source_account) { user.accounts.create!(kind: :money, name: "Источник", initial_balance_cents: 10_000) }
+        let!(:target_account) { user.accounts.create!(kind: :money, name: "Получатель", initial_balance_cents: 1_000) }
+        let!(:other_account) { user.accounts.create!(kind: :money, name: "Другой", initial_balance_cents: 0) }
+        let!(:outgoing_transfer) do
+          user.entries.create!(
+            account: source_account, transfer_account: target_account, kind: :transfer,
+            amount_cents: 1_000, occurred_on: Date.current
+          )
+        end
+        let!(:incoming_transfer) do
+          user.entries.create!(
+            account: other_account, transfer_account: source_account, kind: :transfer,
+            amount_cents: 500, occurred_on: Date.current
+          )
+        end
+        let!(:unrelated_entry) do
+          user.entries.create!(
+            account: other_account, kind: :income, income_source: user.income_sources.create!(name: "Доход"),
+            amount_cents: 2_000, occurred_on: Date.current
+          )
+        end
+        let(:account_id) { source_account.id }
+
+        before { sign_in_as(user) }
+
+        run_test! do |response|
+          ids = response.parsed_body.fetch("entries").map { |item| item.fetch("id") }
+          expect(ids).to contain_exactly(
+            source_account.entries.find_by!(kind: :initial_balance).id,
+            outgoing_transfer.id,
+            incoming_transfer.id
+          )
+
+          get "/api/v1/entries", params: { account_id: target_account.id }
+          target_ids = self.response.parsed_body.fetch("entries").map { |item| item.fetch("id") }
+          expect(target_ids).to contain_exactly(
+            target_account.entries.find_by!(kind: :initial_balance).id,
+            outgoing_transfer.id
+          )
+        end
+      end
+
+      response "200", "список операций пользователя" do
+        schema type: :object, required: %w[entries], properties: {
+          entries: { type: :array, items: entry_schema }
+        }
+
+        let!(:user) do
+          User.create!(
+            email: "feed-category-filter@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 10_000) }
+        let!(:category) { user.expense_categories.create!(name: "Продукты") }
+        let!(:other_category) { user.expense_categories.create!(name: "Транспорт") }
+        let!(:matching_entry) do
+          user.entries.create!(
+            account:, kind: :expense, expense_category: category, amount_cents: 1_000, occurred_on: Date.current
+          )
+        end
+        let!(:other_entry) do
+          user.entries.create!(
+            account:, kind: :expense, expense_category: other_category, amount_cents: 500, occurred_on: Date.current
+          )
+        end
+        let!(:income_entry) do
+          user.entries.create!(
+            account:, kind: :income, income_source: user.income_sources.create!(name: "Доход"),
+            amount_cents: 2_000, occurred_on: Date.current
+          )
+        end
+        let(:expense_category_id) { category.id }
+
+        before { sign_in_as(user) }
+
+        run_test! do |response|
+          ids = response.parsed_body.fetch("entries").map { |item| item.fetch("id") }
+          expect(ids).to contain_exactly(matching_entry.id)
         end
       end
     end
