@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       get "health", to: "health#show"
       get "csrf-token", to: "csrf_tokens#show"
+      get "overview", to: "overview#show"
       resources :registrations, only: :create
       resource :session, only: %i[show create destroy]
       resource :email_confirmation, only: %i[create update], path: "email-confirmation"

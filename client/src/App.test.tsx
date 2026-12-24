@@ -42,7 +42,7 @@ describe('маршруты авторизации', () => {
 
     renderWithProviders(<App />, { route: '/login' })
 
-    await screen.findByRole('heading', { name: 'Вы вошли' })
+    await screen.findByRole('heading', { name: 'Обзор месяца' })
     expect(window.location.pathname).toBe('/home')
   })
 
@@ -138,7 +138,7 @@ describe('маршруты авторизации', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Подтвердить смену email' }))
 
-    expect(await screen.findByRole('heading', { name: 'Вы вошли' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Обзор месяца' })).toBeDefined()
     expect(screen.getByText('new@example.com').textContent).toBe('new@example.com')
 
     const confirmation = fetchMock.mock.calls.find(
@@ -206,7 +206,7 @@ describe('маршруты авторизации', () => {
 
     renderWithProviders(<App />, { route: '/home' })
 
-    await screen.findByRole('heading', { name: 'Вы вошли' })
+    await screen.findByRole('heading', { name: 'Обзор месяца' })
     await userEvent.click(screen.getByRole('button', { name: 'Выход' }))
 
     await screen.findByRole('heading', { name: 'Вход' })
