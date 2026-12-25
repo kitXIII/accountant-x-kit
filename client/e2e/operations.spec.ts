@@ -181,7 +181,7 @@ test('перевод связан с обеими историями, редак
   await chooseOption(page, 'Счёт-получатель', sourceName)
   await page.getByLabel('Сумма в рублях').fill('100')
   await page.getByRole('button', { name: 'Сохранить' }).click()
-  await expect(page.getByRole('alert')).toContainText('Не удалось сохранить операцию')
+  await expect(page.getByRole('alert')).toContainText('Проверьте поля запроса')
   await page.getByRole('button', { name: 'Отмена' }).click()
 
   await page.getByRole('button', { name: 'Добавить операцию' }).click()
@@ -190,7 +190,7 @@ test('перевод связан с обеими историями, редак
   await chooseOption(page, 'Счёт-получатель', destinationName)
   await page.getByLabel('Сумма в рублях').fill('1001')
   await page.getByRole('button', { name: 'Сохранить' }).click()
-  await expect(page.getByRole('alert')).toContainText('Не удалось сохранить операцию')
+  await expect(page.getByRole('alert')).toContainText('Недостаточно средств на денежном счёте')
 })
 
 test('лента фильтруется по счёту и категории, перевод виден с обеих сторон', async ({ page }) => {
