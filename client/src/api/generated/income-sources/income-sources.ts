@@ -30,7 +30,8 @@ import type {
   Error,
   ListIncomeSources200,
   RenameIncomeSource200,
-  RenameIncomeSourceBody
+  RenameIncomeSourceBody,
+  UnarchiveIncomeSource200
 } from '../model';
 
 import { customFetch } from '../../client';
@@ -465,4 +466,99 @@ export const useArchiveIncomeSource = <TError = Error,
         TContext
       > => {
       return useMutation(getArchiveIncomeSourceMutationOptions(options), queryClient);
+    }
+    export type unarchiveIncomeSourceResponse200 = {
+  data: UnarchiveIncomeSource200
+  status: 200
+}
+
+export type unarchiveIncomeSourceResponse404 = {
+  data: Error
+  status: 404
+}
+
+export type unarchiveIncomeSourceResponse422 = {
+  data: Error
+  status: 422
+}
+
+export type unarchiveIncomeSourceResponseSuccess = (unarchiveIncomeSourceResponse200) & {
+  headers: Headers;
+};
+export type unarchiveIncomeSourceResponseError = (unarchiveIncomeSourceResponse404 | unarchiveIncomeSourceResponse422) & {
+  headers: Headers;
+};
+
+export type unarchiveIncomeSourceResponse = (unarchiveIncomeSourceResponseSuccess | unarchiveIncomeSourceResponseError)
+
+export const getUnarchiveIncomeSourceUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/income-sources/${id}/unarchive`
+}
+
+/**
+ * @summary Разархивация источника дохода
+ */
+export const unarchiveIncomeSource = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<unarchiveIncomeSourceResponse> => {
+
+  return customFetch<unarchiveIncomeSourceResponse>(getUnarchiveIncomeSourceUrl(id),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnarchiveIncomeSourceMutationKey = () => ['unarchiveIncomeSource'] as const;
+
+export const getUnarchiveIncomeSourceMutationOptions = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unarchiveIncomeSource>>, TError,UnarchiveIncomeSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unarchiveIncomeSource>>, TError,UnarchiveIncomeSourceMutationVariables, TContext> => {
+
+const mutationKey = getUnarchiveIncomeSourceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unarchiveIncomeSource>>, UnarchiveIncomeSourceMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  unarchiveIncomeSource(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnarchiveIncomeSourceMutationResult = NonNullable<Awaited<ReturnType<typeof unarchiveIncomeSource>>>
+
+    export type UnarchiveIncomeSourceMutationError = Error
+    export type UnarchiveIncomeSourceMutationVariables = {id: number}
+
+    /** @summary Разархивация источника дохода */
+export const useUnarchiveIncomeSource = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unarchiveIncomeSource>>, TError,UnarchiveIncomeSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unarchiveIncomeSource>>,
+        TError,
+        UnarchiveIncomeSourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnarchiveIncomeSourceMutationOptions(options), queryClient);
     }

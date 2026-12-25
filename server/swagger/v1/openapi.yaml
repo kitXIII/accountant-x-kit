@@ -243,6 +243,66 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Error"
+  "/api/v1/accounts/{id}/unarchive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Разархивация счёта
+      operationId: unarchiveAccount
+      tags:
+      - Accounts
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: счёт возвращён в активные
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - account
+                properties:
+                  account:
+                    type: object
+                    required:
+                    - id
+                    - kind
+                    - name
+                    - balance_cents
+                    - archived_at
+                    properties:
+                      id:
+                        type: integer
+                      kind:
+                        type: string
+                        enum:
+                        - money
+                        - credit
+                      name:
+                        type: string
+                      balance_cents:
+                        type: integer
+                      archived_at:
+                        type: string
+                        format: date-time
+                        nullable: true
+        '404':
+          description: счёт другого пользователя не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/accounts/{id}":
     parameters:
     - name: id
@@ -1067,6 +1127,50 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Error"
+  "/api/v1/expense-categories/{id}/unarchive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Разархивация категории расходов
+      operationId: unarchiveExpenseCategory
+      tags:
+      - ExpenseCategories
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: категория возвращена в активные
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - expense_category
+                properties:
+                  expense_category:
+                    "$ref": "#/components/schemas/ExpenseCategory"
+        '404':
+          description: категория не найдена
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '422':
+          description: имя занято активной категорией
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/api/v1/health":
     get:
       summary: Проверка работоспособности API
@@ -1238,6 +1342,50 @@ paths:
                     "$ref": "#/components/schemas/IncomeSource"
         '404':
           description: источник не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/api/v1/income-sources/{id}/unarchive":
+    parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    patch:
+      summary: Разархивация источника дохода
+      operationId: unarchiveIncomeSource
+      tags:
+      - IncomeSources
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: X-CSRF-Token
+        in: header
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: источник возвращён в активные
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - income_source
+                properties:
+                  income_source:
+                    "$ref": "#/components/schemas/IncomeSource"
+        '404':
+          description: источник не найден
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+        '422':
+          description: имя занято активным источником
           content:
             application/json:
               schema:

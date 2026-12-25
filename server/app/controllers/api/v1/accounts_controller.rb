@@ -42,6 +42,13 @@ module Api
         render json: { account: account_payload(account) }
       end
 
+      def unarchive
+        account = current_user.accounts.find(params[:id])
+        account.update!(archived_at: nil) if account.archived?
+
+        render json: { account: account_payload(account) }
+      end
+
       def destroy
         Account.transaction do
           account = current_user.accounts.lock.find(params[:id])
