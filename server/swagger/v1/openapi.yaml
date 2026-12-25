@@ -655,7 +655,7 @@ paths:
                         type: string
                         nullable: true
         '422':
-          description: архивная категория не выбирается для новой операции
+          description: операция на архивный счёт запрещена
           content:
             application/json:
               schema:
@@ -797,6 +797,12 @@ paths:
       responses:
         '204':
           description: удаление перевода восстанавливает балансы обеих сторон
+        '422':
+          description: удаление перевода не может увести денежный счёт в минус
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
     patch:
       summary: Редактирование дохода, расхода или перевода
       operationId: updateEntry
@@ -1246,7 +1252,7 @@ paths:
       - SessionCookie: []
       responses:
         '200':
-          description: обзор текущего пользователя
+          description: архивные счета не входят в общий баланс и счётчик
           content:
             application/json:
               schema:

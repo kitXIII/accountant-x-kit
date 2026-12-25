@@ -130,6 +130,48 @@ RSpec.describe "Monthly overview", type: :request do
           expect(response.parsed_body.dig("error", "code")).to eq("unauthorized")
         end
       end
+
+      response "200", "архивные счета не входят в общий баланс и счётчик" do
+        schema type: :object,
+               required: %w[
+                 total_balance_cents month_start month_end month_income_cents
+                 month_expense_cents month_cash_flow_cents accounts_count operations_count
+               ],
+               properties: {
+                 total_balance_cents: { type: :integer },
+                 month_start: { type: :string, format: :date },
+                 month_end: { type: :string, format: :date },
+                 month_income_cents: { type: :integer },
+                 month_expense_cents: { type: :integer },
+                 month_cash_flow_cents: { type: :integer },
+                 accounts_count: { type: :integer },
+                 operations_count: { type: :integer }
+               }
+
+        let!(:user) do
+          User.create!(
+            email: "overview-archived@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:active_account) do
+          user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 5_000)
+        end
+        let!(:archived_account) do
+          user.accounts.create!(kind: :money, name: "Архив", initial_balance_cents: 90_000, archived_at: Time.current)
+        end
+
+        before { sign_in_as(user) }
+
+        run_test! do |response|
+          expect(response.parsed_body).to include(
+            "total_balance_cents" => 5_000,
+            "accounts_count" => 1,
+            "operations_count" => 0
+          )
+        end
+      end
     end
   end
 end

@@ -8,10 +8,10 @@ module Api
       ]
 
       def index
-        entries = current_user.entries
+        entries = current_user.entries.where(kind: %w[income expense transfer])
         if params[:account_id].present?
           entries = entries.where(account_id: params[:account_id]).or(
-            current_user.entries.where(transfer_account_id: params[:account_id])
+            current_user.entries.where(kind: %w[income expense transfer], transfer_account_id: params[:account_id])
           )
         end
         if params[:expense_category_id].present?
@@ -33,6 +33,7 @@ module Api
         attributes = entry_params
         account = current_user.accounts.find(entry_account_id)
         transfer_account = current_user.accounts.find(attributes[:transfer_account_id]) if attributes[:transfer_account_id].present?
+        ensure_account_active!(account, :account_id)
 
         Entry.transaction do
           Account.where(id: [ account.id, transfer_account&.id ].compact).order(:id).lock.load
@@ -41,8 +42,9 @@ module Api
           entry.transfer_account = transfer_account
           assign_classification(entry, attributes)
           ensure_operation_kind!(entry)
+          ensure_transfer_account_active!(transfer_account)
           entry.save!
-          validate_balances!(entry)
+          validate_balances!([ account, transfer_account ], [ transfer_account ])
           render json: { entry: entry_payload(entry) }, status: :created
         end
       end
@@ -63,6 +65,8 @@ module Api
             previous_transfer_account
           end
 
+        ensure_account_active!(account, :account_id, previous_account)
+
         Entry.transaction do
           Account.where(id: [ previous_account.id, previous_transfer_account&.id, account.id, transfer_account&.id ])
                  .order(:id).lock.load
@@ -71,19 +75,25 @@ module Api
           entry.transfer_account = transfer_account
           assign_classification(entry, attributes)
           ensure_operation_kind!(entry)
+          ensure_transfer_account_active!(transfer_account, previous_transfer_account)
           entry.save!
-
-          validate_balances!(entry)
+          validate_balances!(
+            [ previous_account, account, previous_transfer_account, transfer_account ],
+            [ transfer_account ]
+          )
           render json: { entry: entry_payload(entry) }
         end
       end
 
       def destroy
         entry = current_user.entries.where(kind: %w[income expense transfer]).find(params[:id])
+        account = entry.account
+        transfer_account = entry.transfer_account
 
         Entry.transaction do
-          Account.where(id: [ entry.account_id, entry.transfer_account_id ].compact).order(:id).lock.load
+          Account.where(id: [ account.id, transfer_account&.id ].compact).order(:id).lock.load
           entry.destroy!
+          validate_balances!([ account, transfer_account ], [ transfer_account ])
           head :no_content
         end
       end
@@ -98,6 +108,21 @@ module Api
 
       def entry_account_id
         params.require(:entry)[:account_id]
+      end
+
+      # Отклоняет операцию на архивном счёте. Редактирование записи на прежнем
+      # архивном счёте разрешено: история остаётся доступной.
+      def ensure_account_active!(account, field, previous = nil)
+        return if !account.archived? || (previous && account.id == previous.id)
+
+        raise_api_error(field, "entries.account_archived")
+      end
+
+      def ensure_transfer_account_active!(transfer_account, previous = nil)
+        return if transfer_account.nil?
+        return if !transfer_account.archived? || (previous && transfer_account.id == previous.id)
+
+        raise_api_error(:transfer_account_id, "entries.account_archived")
       end
 
       def assign_classification(entry, attributes)
@@ -121,23 +146,32 @@ module Api
         return nil if id.blank?
 
         classification = scope.find(id)
+        # Редактирование старой операции с прежней архивной категорией разрешено:
+        # блокируется только переназначение на архивную категорию.
+        return classification if entry.persisted? && entry.public_send(field).to_s == id.to_s
         return classification unless classification.archived?
 
-        entry.errors.add(field, :invalid)
-        raise ActiveRecord::RecordInvalid, entry
+        raise_api_error(field, "entries.classification_archived")
       end
 
-      def validate_balances!(entry)
-        if entry.account.money? && entry.account.balance_cents.negative?
-          entry.errors.add(:account_id, :invalid)
-          raise ActiveRecord::RecordInvalid, entry
+      # Проверяет балансы всех затронутых операцией счетов после сохранения:
+      # денежный счёт не может уйти в минус, а погашение кредитного счёта — превысить долг.
+      def validate_balances!(money_accounts, credit_accounts)
+        money_accounts.compact.each do |account|
+          account.entries.reset
+          account.incoming_transfers.reset
+          next unless account.money? && account.balance_cents.negative?
+
+          raise_api_error(:account_id, "entries.insufficient_funds")
         end
 
-        return unless entry.transfer? && entry.transfer_account.credit? &&
-                      entry.transfer_account.balance_cents.positive?
+        credit_accounts.compact.each do |account|
+          account.entries.reset
+          account.incoming_transfers.reset
+          next unless account.credit? && account.balance_cents.positive?
 
-        entry.errors.add(:transfer_account_id, :invalid)
-        raise ActiveRecord::RecordInvalid, entry
+          raise_api_error(:transfer_account_id, "entries.credit_overpaid")
+        end
       end
 
       def ensure_operation_kind!(entry)
@@ -145,6 +179,16 @@ module Api
 
         entry.errors.add(:kind, :inclusion)
         raise ActiveRecord::RecordInvalid, entry
+      end
+
+      def raise_api_error(field, key)
+        error = Api::Error.new(
+          code: "validation_failed",
+          status: :unprocessable_content,
+          message: I18n.t(key),
+          details: [ { field: field.to_s, code: "invalid" } ]
+        )
+        raise error
       end
 
       def render_entries(entries)

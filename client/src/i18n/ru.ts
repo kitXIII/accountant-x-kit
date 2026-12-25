@@ -178,7 +178,6 @@ export const ru = {
   'categories.create_error': 'Не удалось создать категорию.',
   'categories.rename_error': 'Не удалось переименовать категорию.',
   'categories.archive_error': 'Не удалось архивировать категорию.',
-  'categories.duplicate': 'Категория с таким названием уже существует.',
   'categories.blank': 'Укажите название категории.',
 
   'sources.title': 'Источники дохода',
@@ -197,6 +196,5 @@ export const ru = {
   'sources.create_error': 'Не удалось создать источник.',
   'sources.rename_error': 'Не удалось переименовать источник.',
   'sources.archive_error': 'Не удалось архивировать источник.',
-  'sources.duplicate': 'Источник с таким названием уже существует.',
   'sources.blank': 'Укажите название источника.',
 } as const

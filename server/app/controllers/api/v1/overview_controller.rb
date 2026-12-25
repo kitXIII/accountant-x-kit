@@ -11,13 +11,13 @@ module Api
         month_expense_cents = month_entries.expense.sum(:amount_cents)
 
         render json: {
-          total_balance_cents: current_user.accounts.sum(&:balance_cents),
+          total_balance_cents: current_user.accounts.active.sum(&:balance_cents),
           month_start:,
           month_end:,
           month_income_cents:,
           month_expense_cents:,
           month_cash_flow_cents: month_income_cents - month_expense_cents,
-          accounts_count: current_user.accounts.count,
+          accounts_count: current_user.accounts.active.count,
           operations_count: current_user.entries.where(kind: %w[income expense transfer]).count
         }
       end

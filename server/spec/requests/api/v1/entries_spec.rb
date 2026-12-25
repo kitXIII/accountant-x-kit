@@ -150,7 +150,6 @@ RSpec.describe "Entries", type: :request do
         run_test! do |response|
           ids = response.parsed_body.fetch("entries").map { |item| item.fetch("id") }
           expect(ids).to contain_exactly(
-            source_account.entries.find_by!(kind: :initial_balance).id,
             outgoing_transfer.id,
             incoming_transfer.id
           )
@@ -158,7 +157,6 @@ RSpec.describe "Entries", type: :request do
           get "/api/v1/entries", params: { account_id: target_account.id }
           target_ids = self.response.parsed_body.fetch("entries").map { |item| item.fetch("id") }
           expect(target_ids).to contain_exactly(
-            target_account.entries.find_by!(kind: :initial_balance).id,
             outgoing_transfer.id
           )
         end
@@ -593,6 +591,44 @@ RSpec.describe "Entries", type: :request do
         end
       end
 
+      response "422", "операция на архивный счёт запрещена" do
+        schema "$ref" => "#/components/schemas/Error"
+
+        let!(:user) do
+          User.create!(
+            email: "archived-account@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) do
+          user.accounts.create!(kind: :money, name: "Архивный", initial_balance_cents: 0).tap do |item|
+            item.update!(archived_at: Time.current)
+          end
+        end
+        let!(:category) { user.expense_categories.create!(name: "Продукты") }
+        let(:entry) do
+          {
+            kind: "expense",
+            account_id: account.id,
+            amount_cents: 100,
+            occurred_on: "2026-12-24",
+            expense_category_id: category.id
+          }
+        end
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do |response|
+          expect(response.parsed_body).to include(
+            "error" => include(
+              "code" => "validation_failed",
+              "details" => include(include("field" => "account_id")),
+              "request_id" => be_present
+            )
+          )
+        end
+      end
+
       response "201", "покупка по кредитному счёту учитывается как расход" do
         schema type: :object, required: %w[entry], properties: { entry: entry_schema }
 
@@ -771,6 +807,47 @@ RSpec.describe "Entries", type: :request do
           expect(response.parsed_body.fetch("entries").map { |item| item.fetch("id") }).not_to include(operation.id)
         end
       end
+
+      response "422", "удаление перевода не может увести денежный счёт в минус" do
+        schema "$ref" => "#/components/schemas/Error"
+
+        let!(:user) do
+          User.create!(
+            email: "transfer-delete-overdraft@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:source_account) { user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 1_000) }
+        let!(:destination_account) { user.accounts.create!(kind: :money, name: "Копилка", initial_balance_cents: 0) }
+        let!(:category) { user.expense_categories.create!(name: "Покупка") }
+        let!(:operation) do
+          user.entries.create!(
+            account: source_account,
+            transfer_account: destination_account,
+            kind: :transfer,
+            amount_cents: 1_000,
+            occurred_on: Date.current
+          )
+        end
+        let!(:expense) do
+          user.entries.create!(
+            account: destination_account,
+            kind: :expense,
+            expense_category: category,
+            amount_cents: 1_000,
+            occurred_on: Date.current
+          )
+        end
+        let(:id) { operation.id }
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("validation_failed")
+          expect(response.parsed_body.dig("error", "details")).to include(include("field" => "account_id"))
+          expect(Entry.exists?(operation.id)).to be(true)
+        end
+      end
     end
 
     patch "Редактирование дохода, расхода или перевода" do
@@ -831,6 +908,39 @@ RSpec.describe "Entries", type: :request do
           expect(feed_entry.fetch("amount_cents")).to eq(750)
           get "/api/v1/accounts"
           expect(response.parsed_body.dig("accounts", 0, "balance_cents")).to eq(9_250)
+        end
+      end
+
+      response "200", "операция сохраняется с прежней архивной категорией" do
+        schema type: :object, required: %w[entry], properties: { entry: entry_schema }
+
+        let!(:user) do
+          User.create!(
+            email: "edit-archived-category@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { user.accounts.create!(kind: :money, name: "Наличные", initial_balance_cents: 10_000) }
+        let!(:category) { user.expense_categories.create!(name: "Такси") }
+        let!(:operation) do
+          user.entries.create!(
+            account:,
+            kind: :expense,
+            amount_cents: 1_250,
+            occurred_on: Date.current,
+            expense_category: category
+          )
+        end
+        let(:id) { operation.id }
+        let(:entry) { { amount_cents: 750, expense_category_id: category.id } }
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        before { category.update!(archived_at: Time.current) }
+
+        run_test! do |updated_response|
+          expect(updated_response.parsed_body.dig("entry", "amount_cents")).to eq(750)
+          expect(updated_response.parsed_body.dig("entry", "expense_category_id")).to eq(category.id)
         end
       end
 
