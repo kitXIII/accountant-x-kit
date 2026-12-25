@@ -409,12 +409,19 @@ export type cancelEntryResponse204 = {
   status: 204
 }
 
+export type cancelEntryResponse422 = {
+  data: Error
+  status: 422
+}
+
 export type cancelEntryResponseSuccess = (cancelEntryResponse204) & {
   headers: Headers;
 };
-;
+export type cancelEntryResponseError = (cancelEntryResponse422) & {
+  headers: Headers;
+};
 
-export type cancelEntryResponse = (cancelEntryResponseSuccess)
+export type cancelEntryResponse = (cancelEntryResponseSuccess | cancelEntryResponseError)
 
 export const getCancelEntryUrl = (id: number,) => {
 
@@ -444,7 +451,7 @@ export const cancelEntry = async (id: number, options?: Parameters<typeof custom
 
 export const getCancelEntryMutationKey = () => ['cancelEntry'] as const;
 
-export const getCancelEntryMutationOptions = <TError = unknown,
+export const getCancelEntryMutationOptions = <TError = Error,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelEntry>>, TError,CancelEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof cancelEntry>>, TError,CancelEntryMutationVariables, TContext> => {
 
@@ -473,11 +480,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CancelEntryMutationResult = NonNullable<Awaited<ReturnType<typeof cancelEntry>>>
 
-    export type CancelEntryMutationError = unknown
+    export type CancelEntryMutationError = Error
     export type CancelEntryMutationVariables = {id: number}
 
     /** @summary Удаление дохода, расхода или перевода */
-export const useCancelEntry = <TError = unknown,
+export const useCancelEntry = <TError = Error,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelEntry>>, TError,CancelEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cancelEntry>>,

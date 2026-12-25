@@ -26,7 +26,6 @@ const labels: ManageItemsLabels = {
   createError: 'sources.create_error',
   renameError: 'sources.rename_error',
   archiveError: 'sources.archive_error',
-  duplicate: 'sources.duplicate',
   blank: 'sources.blank',
 }
 

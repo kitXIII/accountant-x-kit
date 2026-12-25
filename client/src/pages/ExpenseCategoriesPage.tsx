@@ -26,7 +26,6 @@ const labels: ManageItemsLabels = {
   createError: 'categories.create_error',
   renameError: 'categories.rename_error',
   archiveError: 'categories.archive_error',
-  duplicate: 'categories.duplicate',
   blank: 'categories.blank',
 }
 

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Alert, Button, Group, Modal, Select, Stack, TextInput } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
+import { ApiError } from '../api/client'
 import { t } from '../i18n'
 import { parseMoneyToCents } from '../utils/money'
 
@@ -58,7 +59,7 @@ export function OperationModal({
   const [categoryId, setCategoryId] = useState(String(operation?.expense_category_id ?? ''))
   const [sourceId, setSourceId] = useState(String(operation?.income_source_id ?? ''))
   const [validationError, setValidationError] = useState(false)
-  const [submitError, setSubmitError] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -77,7 +78,7 @@ export function OperationModal({
     }
 
     setValidationError(false)
-    setSubmitError(false)
+    setSubmitError('')
     const values: OperationValues = {
       kind,
       account_id: Number(accountId),
@@ -91,32 +92,32 @@ export function OperationModal({
     try {
       await onSave(values)
       onClose()
-    } catch {
-      setSubmitError(true)
+    } catch (error) {
+      setSubmitError(error instanceof ApiError ? error.message : t('operations.save_error'))
     }
   }
 
   const cancelExpense = async () => {
     if (!onCancelExpense) return
 
-    setSubmitError(false)
+    setSubmitError('')
     try {
       await onCancelExpense()
       onClose()
-    } catch {
-      setSubmitError(true)
+    } catch (error) {
+      setSubmitError(error instanceof ApiError ? error.message : t('operations.save_error'))
     }
   }
 
   const deleteTransfer = async () => {
     if (!onDeleteTransfer) return
 
-    setSubmitError(false)
+    setSubmitError('')
     try {
       await onDeleteTransfer()
       onClose()
-    } catch {
-      setSubmitError(true)
+    } catch (error) {
+      setSubmitError(error instanceof ApiError ? error.message : t('operations.save_error'))
     }
   }
 
@@ -202,7 +203,7 @@ export function OperationModal({
           )}
           {submitError && (
             <Alert color="red" role="alert">
-              {t('operations.save_error')}
+              {submitError}
             </Alert>
           )}
           <Group justify="end">

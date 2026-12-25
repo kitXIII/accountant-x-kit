@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ActionIcon, Alert, Button, Group, List, Paper, Stack, Text, TextInput, Title, Tooltip } from '@mantine/core'
+import { ApiError } from '../api/client'
 import { t, type TranslationKey } from '../i18n'
 
 // Структурный тип: совместим с ExpenseCategory и IncomeSource из сгенерированной модели.
@@ -23,7 +24,6 @@ export type ManageItemsLabels = {
   createError: TranslationKey
   renameError: TranslationKey
   archiveError: TranslationKey
-  duplicate: TranslationKey
   blank: TranslationKey
 }
 
@@ -44,7 +44,7 @@ export function ManageItems({ items, labels, onCreate, onRename, onArchive, crea
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editValue, setEditValue] = useState('')
   const [busy, setBusy] = useState<Busy>({ create: false })
-  const [errorKey, setErrorKey] = useState<TranslationKey | null>(null)
+  const [errorKey, setErrorKey] = useState<string>('')
 
   const activeItems = items.filter((item) => item.archived_at === null)
   const archivedItems = items.filter((item) => item.archived_at !== null)
@@ -53,16 +53,16 @@ export function ManageItems({ items, labels, onCreate, onRename, onArchive, crea
     event.preventDefault()
     const value = name.trim()
     if (!value) {
-      setErrorKey(labels.blank)
+      setErrorKey(t(labels.blank))
       return
     }
-    setErrorKey(null)
+    setErrorKey('')
     setBusy((current) => ({ ...current, create: true }))
     try {
       await onCreate(value)
       setName('')
     } catch (error) {
-      setErrorKey(isTaken(error) ? labels.duplicate : labels.createError)
+      setErrorKey(errorMessage(error, labels.createError))
     } finally {
       setBusy((current) => ({ ...current, create: false }))
     }
@@ -71,34 +71,34 @@ export function ManageItems({ items, labels, onCreate, onRename, onArchive, crea
   const startEdit = (item: Item) => {
     setEditingId(item.id)
     setEditValue(item.name)
-    setErrorKey(null)
+    setErrorKey('')
   }
 
   const saveEdit = async (item: Item) => {
     const value = editValue.trim()
     if (!value) {
-      setErrorKey(labels.blank)
+      setErrorKey(t(labels.blank))
       return
     }
-    setErrorKey(null)
+    setErrorKey('')
     setBusy((current) => ({ ...current, renameId: item.id }))
     try {
       await onRename(item, value)
       setEditingId(null)
     } catch (error) {
-      setErrorKey(isTaken(error) ? labels.duplicate : labels.renameError)
+      setErrorKey(errorMessage(error, labels.renameError))
     } finally {
       setBusy((current) => ({ ...current, renameId: undefined }))
     }
   }
 
   const archive = async (item: Item) => {
-    setErrorKey(null)
+    setErrorKey('')
     setBusy((current) => ({ ...current, archiveId: item.id }))
     try {
       await onArchive(item)
-    } catch {
-      setErrorKey(labels.archiveError)
+    } catch (error) {
+      setErrorKey(errorMessage(error, labels.archiveError))
     } finally {
       setBusy((current) => ({ ...current, archiveId: undefined }))
     }
@@ -114,7 +114,7 @@ export function ManageItems({ items, labels, onCreate, onRename, onArchive, crea
 
         {errorKey && (
           <Alert color="red" role="alert">
-            {t(errorKey)}
+            {errorKey}
           </Alert>
         )}
 
@@ -225,9 +225,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-// Распознаём ошибку «имя уже занято» по деталям валидации.
-function isTaken(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null || !('details' in error)) return false
-  const details = (error as { details?: Array<{ field?: string; code?: string }> }).details
-  return Array.isArray(details) && details.some((detail) => detail.field === 'name' && detail.code === 'taken')
+// Сообщение API предпочтительнее статичного текста: ADR-0002 требует показывать переведённый message сервера.
+function errorMessage(error: unknown, fallback: TranslationKey): string {
+  return error instanceof ApiError ? error.message : t(fallback)
 }

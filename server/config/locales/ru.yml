@@ -25,6 +25,11 @@ ru:
     email_change_sent: "Письмо подтверждения отправлено на новый адрес"
   accounts:
     delete_conflict: "Нельзя удалить счёт, пока в его истории есть записи"
+  entries:
+    insufficient_funds: "Недостаточно средств на денежном счёте"
+    credit_overpaid: "Погашение кредитного счёта не может превышать сумму долга"
+    account_archived: "Нельзя внести операцию на архивный счёт"
+    classification_archived: "Нельзя выбрать архивную категорию или источник"
   mailer:
     link_instruction: "Для продолжения откройте ссылку:"
     email_confirmation_subject: "Подтвердите адрес электронной почты"
