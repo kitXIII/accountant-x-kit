@@ -31,15 +31,18 @@ Rails.application.routes.draw do
         end
         member do
           patch :archive
+          patch :unarchive
         end
       end
       get "accounts/:account_id/entries", to: "entries#account_index"
       resources :entries, only: %i[index create update destroy]
       resources :expense_categories, only: %i[index create update], path: "expense-categories" do
         patch "archive", on: :member
+        patch "unarchive", on: :member
       end
       resources :income_sources, only: %i[index create update], path: "income-sources" do
         patch "archive", on: :member
+        patch "unarchive", on: :member
       end
     end
 

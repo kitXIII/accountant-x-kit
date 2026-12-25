@@ -42,4 +42,10 @@ test('счёт можно удалить только пустым, а архи�
   await archivedLink.click()
   await expect(page.getByText('1 000,00 ₽').first()).toBeVisible()
   await expect(page.getByText('Начальный остаток')).toBeVisible()
+
+  // Разархивируем счёт и проверяем, что он вернулся в активный список.
+  await page.getByRole('link', { name: 'Счета' }).click()
+  await page.getByRole('button', { name: `Вернуть «${archivedAccountName}»` }).click()
+  await expect(page.getByRole('group', { name: archivedAccountName })).toBeVisible()
+  await expect(page.getByRole('button', { name: `Архивировать «${archivedAccountName}»` })).toBeVisible()
 })

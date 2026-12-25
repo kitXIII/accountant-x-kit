@@ -5,6 +5,7 @@ import {
   useCreateExpenseCategory,
   useListExpenseCategories,
   useRenameExpenseCategory,
+  useUnarchiveExpenseCategory,
 } from '../api/generated/expense-categories/expense-categories'
 import type { ExpenseCategory } from '../api/generated/model/expenseCategory'
 import { ManageItems, type ManageItemsLabels } from '../components/ManageItems'
@@ -21,11 +22,13 @@ const labels: ManageItemsLabels = {
   archivedEmpty: 'categories.archived_empty',
   renameLabel: 'categories.rename_label',
   archiveLabel: 'categories.archive_label',
+  unarchiveLabel: 'categories.unarchive_label',
   renameSubmit: 'categories.rename_submit',
   renameCancel: 'categories.rename_cancel',
   createError: 'categories.create_error',
   renameError: 'categories.rename_error',
   archiveError: 'categories.archive_error',
+  unarchiveError: 'categories.unarchive_error',
   blank: 'categories.blank',
 }
 
@@ -35,6 +38,7 @@ export function ExpenseCategoriesPage() {
   const create = useCreateExpenseCategory()
   const rename = useRenameExpenseCategory()
   const archive = useArchiveExpenseCategory()
+  const unarchive = useUnarchiveExpenseCategory()
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: getListExpenseCategoriesQueryKey() })
 
@@ -55,6 +59,11 @@ export function ExpenseCategoriesPage() {
     await invalidate()
   }
 
+  const onUnarchive = async (item: ExpenseCategory) => {
+    await unarchive.mutateAsync({ id: item.id })
+    await invalidate()
+  }
+
   return (
     <ManageItems
       createPending={create.isPending}
@@ -63,6 +72,7 @@ export function ExpenseCategoriesPage() {
       onArchive={onArchive}
       onCreate={onCreate}
       onRename={onRename}
+      onUnarchive={onUnarchive}
     />
   )
 }

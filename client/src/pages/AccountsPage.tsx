@@ -15,7 +15,8 @@ export function AccountsPage() {
   const list = useListAccounts()
   const archivedList = useListArchivedAccounts()
   const { createAccount, isPending: isCreating, error: createError } = useCreateAccount()
-  const { archiveAccount, deleteAccount, isArchiving, isDeleting } = useAccountLifecycle()
+  const { archiveAccount, unarchiveAccount, deleteAccount, isArchiving, isUnarchiving, isDeleting } =
+    useAccountLifecycle()
 
   const [name, setName] = useState('')
   const [kind, setKind] = useState<ListAccounts200AccountsItemKind>('money')
@@ -47,6 +48,15 @@ export function AccountsPage() {
       await archiveAccount(accountId)
     } catch {
       setLifecycleError(t('accounts.archive_error'))
+    }
+  }
+
+  const unarchive = async (accountId: number) => {
+    setLifecycleError('')
+    try {
+      await unarchiveAccount(accountId)
+    } catch {
+      setLifecycleError(t('accounts.unarchive_error'))
     }
   }
 
@@ -169,9 +179,19 @@ export function AccountsPage() {
             <Anchor component={Link} m={0} size="sm" to={`/operations?accountId=${account.id}`}>
               {account.name}
             </Anchor>
-            <Text c="dimmed" m={0} size="sm">
-              {formatMoney(account.balance_cents)}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              <Text c="dimmed" m={0} size="sm">
+                {formatMoney(account.balance_cents)}
+              </Text>
+              <Button
+                disabled={isArchiving || isUnarchiving || isDeleting}
+                onClick={() => unarchive(account.id)}
+                size="xs"
+                variant="subtle"
+              >
+                {t('accounts.unarchive_action', { name: account.name })}
+              </Button>
+            </Group>
           </Group>
         ))}
       </Stack>

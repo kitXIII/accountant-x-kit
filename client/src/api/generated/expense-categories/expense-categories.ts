@@ -30,7 +30,8 @@ import type {
   Error,
   ListExpenseCategories200,
   RenameExpenseCategory200,
-  RenameExpenseCategoryBody
+  RenameExpenseCategoryBody,
+  UnarchiveExpenseCategory200
 } from '../model';
 
 import { customFetch } from '../../client';
@@ -465,4 +466,99 @@ export const useArchiveExpenseCategory = <TError = Error,
         TContext
       > => {
       return useMutation(getArchiveExpenseCategoryMutationOptions(options), queryClient);
+    }
+    export type unarchiveExpenseCategoryResponse200 = {
+  data: UnarchiveExpenseCategory200
+  status: 200
+}
+
+export type unarchiveExpenseCategoryResponse404 = {
+  data: Error
+  status: 404
+}
+
+export type unarchiveExpenseCategoryResponse422 = {
+  data: Error
+  status: 422
+}
+
+export type unarchiveExpenseCategoryResponseSuccess = (unarchiveExpenseCategoryResponse200) & {
+  headers: Headers;
+};
+export type unarchiveExpenseCategoryResponseError = (unarchiveExpenseCategoryResponse404 | unarchiveExpenseCategoryResponse422) & {
+  headers: Headers;
+};
+
+export type unarchiveExpenseCategoryResponse = (unarchiveExpenseCategoryResponseSuccess | unarchiveExpenseCategoryResponseError)
+
+export const getUnarchiveExpenseCategoryUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/expense-categories/${id}/unarchive`
+}
+
+/**
+ * @summary Разархивация категории расходов
+ */
+export const unarchiveExpenseCategory = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<unarchiveExpenseCategoryResponse> => {
+
+  return customFetch<unarchiveExpenseCategoryResponse>(getUnarchiveExpenseCategoryUrl(id),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnarchiveExpenseCategoryMutationKey = () => ['unarchiveExpenseCategory'] as const;
+
+export const getUnarchiveExpenseCategoryMutationOptions = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unarchiveExpenseCategory>>, TError,UnarchiveExpenseCategoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unarchiveExpenseCategory>>, TError,UnarchiveExpenseCategoryMutationVariables, TContext> => {
+
+const mutationKey = getUnarchiveExpenseCategoryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unarchiveExpenseCategory>>, UnarchiveExpenseCategoryMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  unarchiveExpenseCategory(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnarchiveExpenseCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof unarchiveExpenseCategory>>>
+
+    export type UnarchiveExpenseCategoryMutationError = Error
+    export type UnarchiveExpenseCategoryMutationVariables = {id: number}
+
+    /** @summary Разархивация категории расходов */
+export const useUnarchiveExpenseCategory = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unarchiveExpenseCategory>>, TError,UnarchiveExpenseCategoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unarchiveExpenseCategory>>,
+        TError,
+        UnarchiveExpenseCategoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnarchiveExpenseCategoryMutationOptions(options), queryClient);
     }

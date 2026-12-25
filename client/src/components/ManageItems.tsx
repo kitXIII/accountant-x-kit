@@ -19,11 +19,13 @@ export type ManageItemsLabels = {
   archivedEmpty: TranslationKey
   renameLabel: TranslationKey
   archiveLabel: TranslationKey
+  unarchiveLabel: TranslationKey
   renameSubmit: TranslationKey
   renameCancel: TranslationKey
   createError: TranslationKey
   renameError: TranslationKey
   archiveError: TranslationKey
+  unarchiveError: TranslationKey
   blank: TranslationKey
 }
 
@@ -33,13 +35,22 @@ export type ManageItemsProps = {
   onCreate: (name: string) => Promise<void>
   onRename: (item: Item, name: string) => Promise<void>
   onArchive: (item: Item) => Promise<void>
+  onUnarchive: (item: Item) => Promise<void>
   createPending: boolean
 }
 
 // Индикатор занятости конкретной операции для доступности.
-type Busy = { create: boolean; renameId?: number; archiveId?: number }
+type Busy = { create: boolean; renameId?: number; archiveId?: number; unarchiveId?: number }
 
-export function ManageItems({ items, labels, onCreate, onRename, onArchive, createPending }: ManageItemsProps) {
+export function ManageItems({
+  items,
+  labels,
+  onCreate,
+  onRename,
+  onArchive,
+  onUnarchive,
+  createPending,
+}: ManageItemsProps) {
   const [name, setName] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editValue, setEditValue] = useState('')
@@ -101,6 +112,18 @@ export function ManageItems({ items, labels, onCreate, onRename, onArchive, crea
       setErrorKey(errorMessage(error, labels.archiveError))
     } finally {
       setBusy((current) => ({ ...current, archiveId: undefined }))
+    }
+  }
+
+  const unarchive = async (item: Item) => {
+    setErrorKey('')
+    setBusy((current) => ({ ...current, unarchiveId: item.id }))
+    try {
+      await onUnarchive(item)
+    } catch (error) {
+      setErrorKey(errorMessage(error, labels.unarchiveError))
+    } finally {
+      setBusy((current) => ({ ...current, unarchiveId: undefined }))
     }
   }
 
@@ -201,9 +224,20 @@ export function ManageItems({ items, labels, onCreate, onRename, onArchive, crea
             <List listStyleType="none" spacing="xs">
               {archivedItems.map((item) => (
                 <List.Item key={item.id}>
-                  <Text c="dimmed" td="line-through">
-                    {item.name}
-                  </Text>
+                  <Group gap="xs" wrap="nowrap">
+                    <Text c="dimmed" td="line-through">
+                      {item.name}
+                    </Text>
+                    <Button
+                      loading={busy.unarchiveId === item.id}
+                      onClick={() => unarchive(item)}
+                      size="xs"
+                      type="button"
+                      variant="subtle"
+                    >
+                      {t(labels.unarchiveLabel)}
+                    </Button>
+                  </Group>
                 </List.Item>
               ))}
             </List>

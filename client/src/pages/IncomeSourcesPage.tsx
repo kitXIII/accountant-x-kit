@@ -5,6 +5,7 @@ import {
   useCreateIncomeSource,
   useListIncomeSources,
   useRenameIncomeSource,
+  useUnarchiveIncomeSource,
 } from '../api/generated/income-sources/income-sources'
 import type { IncomeSource } from '../api/generated/model/incomeSource'
 import { ManageItems, type ManageItemsLabels } from '../components/ManageItems'
@@ -21,11 +22,13 @@ const labels: ManageItemsLabels = {
   archivedEmpty: 'sources.archived_empty',
   renameLabel: 'sources.rename_label',
   archiveLabel: 'sources.archive_label',
+  unarchiveLabel: 'sources.unarchive_label',
   renameSubmit: 'sources.rename_submit',
   renameCancel: 'sources.rename_cancel',
   createError: 'sources.create_error',
   renameError: 'sources.rename_error',
   archiveError: 'sources.archive_error',
+  unarchiveError: 'sources.unarchive_error',
   blank: 'sources.blank',
 }
 
@@ -35,6 +38,7 @@ export function IncomeSourcesPage() {
   const create = useCreateIncomeSource()
   const rename = useRenameIncomeSource()
   const archive = useArchiveIncomeSource()
+  const unarchive = useUnarchiveIncomeSource()
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: getListIncomeSourcesQueryKey() })
 
@@ -55,6 +59,11 @@ export function IncomeSourcesPage() {
     await invalidate()
   }
 
+  const onUnarchive = async (item: IncomeSource) => {
+    await unarchive.mutateAsync({ id: item.id })
+    await invalidate()
+  }
+
   return (
     <ManageItems
       createPending={create.isPending}
@@ -63,6 +72,7 @@ export function IncomeSourcesPage() {
       onArchive={onArchive}
       onCreate={onCreate}
       onRename={onRename}
+      onUnarchive={onUnarchive}
     />
   )
 }

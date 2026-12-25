@@ -29,7 +29,8 @@ import type {
   CreateAccountBody,
   Error,
   ListAccounts200,
-  ListArchivedAccounts200
+  ListArchivedAccounts200,
+  UnarchiveAccount200
 } from '../model';
 
 import { customFetch } from '../../client';
@@ -491,6 +492,96 @@ export const useArchiveAccount = <TError = Error,
         TContext
       > => {
       return useMutation(getArchiveAccountMutationOptions(options), queryClient);
+    }
+    export type unarchiveAccountResponse200 = {
+  data: UnarchiveAccount200
+  status: 200
+}
+
+export type unarchiveAccountResponse404 = {
+  data: Error
+  status: 404
+}
+
+export type unarchiveAccountResponseSuccess = (unarchiveAccountResponse200) & {
+  headers: Headers;
+};
+export type unarchiveAccountResponseError = (unarchiveAccountResponse404) & {
+  headers: Headers;
+};
+
+export type unarchiveAccountResponse = (unarchiveAccountResponseSuccess | unarchiveAccountResponseError)
+
+export const getUnarchiveAccountUrl = (id: number,) => {
+
+
+
+
+  return `/api/v1/accounts/${id}/unarchive`
+}
+
+/**
+ * @summary Разархивация счёта
+ */
+export const unarchiveAccount = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<unarchiveAccountResponse> => {
+
+  return customFetch<unarchiveAccountResponse>(getUnarchiveAccountUrl(id),
+  {
+    ...options,
+    method: 'PATCH'
+
+
+  }
+);}
+
+
+
+
+
+export const getUnarchiveAccountMutationKey = () => ['unarchiveAccount'] as const;
+
+export const getUnarchiveAccountMutationOptions = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unarchiveAccount>>, TError,UnarchiveAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unarchiveAccount>>, TError,UnarchiveAccountMutationVariables, TContext> => {
+
+const mutationKey = getUnarchiveAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unarchiveAccount>>, UnarchiveAccountMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  unarchiveAccount(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnarchiveAccountMutationResult = NonNullable<Awaited<ReturnType<typeof unarchiveAccount>>>
+
+    export type UnarchiveAccountMutationError = Error
+    export type UnarchiveAccountMutationVariables = {id: number}
+
+    /** @summary Разархивация счёта */
+export const useUnarchiveAccount = <TError = Error,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unarchiveAccount>>, TError,UnarchiveAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof unarchiveAccount>>,
+        TError,
+        UnarchiveAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUnarchiveAccountMutationOptions(options), queryClient);
     }
     export type deleteAccountResponse204 = {
   data: void

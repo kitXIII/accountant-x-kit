@@ -356,6 +356,87 @@ RSpec.describe "Accounts", type: :request do
     end
   end
 
+  path "/api/v1/accounts/{id}/unarchive" do
+    parameter name: :id, in: :path, required: true, schema: { type: :integer }
+
+    patch "Разархивация счёта" do
+      operationId "unarchiveAccount"
+      tags "Accounts"
+      produces "application/json"
+      security [ { SessionCookie: [] } ]
+      parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
+
+      response "200", "счёт возвращён в активные" do
+        schema type: :object,
+               required: %w[account],
+               properties: { account: account_schema }
+
+        let!(:user) do
+          User.create!(
+            email: "unarchive-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) do
+          user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 25_000, archived_at: Time.current)
+        end
+        let(:id) { account.id }
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("account", "archived_at")).to be_nil
+          expect(account.reload.archived_at).to be_nil
+
+          get "/api/v1/accounts"
+          expect(self.response.parsed_body.fetch("accounts").map { |a| a["id"] }).to eq([ account.id ])
+        end
+      end
+
+      response "404", "счёт другого пользователя не найден" do
+        schema "$ref" => "#/components/schemas/Error"
+
+        let!(:owner) do
+          User.create!(
+            email: "unarchive-owner@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:other_user) do
+          User.create!(
+            email: "unarchive-other@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { owner.accounts.create!(kind: :money, name: "Чужой", initial_balance_cents: 0, archived_at: Time.current) }
+        let(:id) { account.id }
+        let(:"X-CSRF-Token") { sign_in_as(other_user) }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("not_found")
+          expect(account.reload.archived_at).to be_present
+        end
+      end
+
+      it "не меняет уже активный счёт" do
+        user = User.create!(
+          email: "unarchive-active@example.test",
+          password: TestCredentials::CURRENT,
+          email_confirmed_at: Time.current
+        )
+        account = user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 0)
+        csrf_token = sign_in_as(user)
+
+        patch "/api/v1/accounts/#{account.id}/unarchive", headers: { "X-CSRF-Token" => csrf_token }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.dig("account", "archived_at")).to be_nil
+      end
+    end
+  end
+
   path "/api/v1/accounts/{id}" do
     parameter name: :id, in: :path, required: true, schema: { type: :integer }
 
