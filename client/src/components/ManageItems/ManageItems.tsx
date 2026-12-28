@@ -1,46 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { ActionIcon, Alert, Button, Group, List, Paper, Stack, Text, TextInput, Title, Tooltip } from '@mantine/core'
-import { ApiError } from '../api/client'
-import { t, type TranslationKey } from '../i18n'
-
-// Структурный тип: совместим с ExpenseCategory и IncomeSource из сгенерированной модели.
-type Item = { id: number; name: string; archived_at: string | null }
-
-// Лейблы и тексты для конкретного типа сущности.
-export type ManageItemsLabels = {
-  title: TranslationKey
-  description: TranslationKey
-  createLabel: TranslationKey
-  createPlaceholder: TranslationKey
-  createSubmit: TranslationKey
-  activeTitle: TranslationKey
-  archivedTitle: TranslationKey
-  empty: TranslationKey
-  archivedEmpty: TranslationKey
-  renameLabel: TranslationKey
-  archiveLabel: TranslationKey
-  unarchiveLabel: TranslationKey
-  renameSubmit: TranslationKey
-  renameCancel: TranslationKey
-  createError: TranslationKey
-  renameError: TranslationKey
-  archiveError: TranslationKey
-  unarchiveError: TranslationKey
-  blank: TranslationKey
-}
-
-export type ManageItemsProps = {
-  items: Item[]
-  labels: ManageItemsLabels
-  onCreate: (name: string) => Promise<void>
-  onRename: (item: Item, name: string) => Promise<void>
-  onArchive: (item: Item) => Promise<void>
-  onUnarchive: (item: Item) => Promise<void>
-  createPending: boolean
-}
-
-// Индикатор занятости конкретной операции для доступности.
-type Busy = { create: boolean; renameId?: number; archiveId?: number; unarchiveId?: number }
+import { ApiError } from '../../api/client'
+import { t, type TranslationKey } from '../../i18n'
+import { Section } from './Section'
+import type { Busy, Item, ManageItemsProps } from './types'
 
 export function ManageItems({
   items,
@@ -245,17 +208,6 @@ export function ManageItems({
         </Section>
       </Stack>
     </Paper>
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Stack gap="xs">
-      <Title order={2} size="h4">
-        {title}
-      </Title>
-      {children}
-    </Stack>
   )
 }
 

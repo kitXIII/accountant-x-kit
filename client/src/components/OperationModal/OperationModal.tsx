@@ -1,45 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Alert, Button, Group, Modal, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import { ApiError } from '../api/client'
-import { t } from '../i18n'
-import { parseMoneyToCents } from '../utils/money'
-
-export type OperationOption = { value: string; label: string }
-type OperationValues = {
-  kind: 'income' | 'expense' | 'transfer'
-  account_id: number
-  amount_cents: number
-  occurred_on: string
-  description?: string
-  expense_category_id?: number
-  income_source_id?: number
-  transfer_account_id?: number
-}
-
-export type EditableOperation = {
-  id: number
-  kind: 'income' | 'expense' | 'transfer'
-  account_id: number
-  amount_cents: number
-  occurred_on: string
-  description: string | null
-  expense_category_id: number | null
-  income_source_id: number | null
-  transfer_account_id: number | null
-}
-
-type Props = {
-  accounts: OperationOption[]
-  categories: OperationOption[]
-  sources: OperationOption[]
-  operation?: EditableOperation
-  saving: boolean
-  onClose: () => void
-  onSave: (values: OperationValues) => Promise<void>
-  onCancelExpense?: () => Promise<void>
-  onDeleteTransfer?: () => Promise<void>
-}
+import { ApiError } from '../../api/client'
+import { t } from '../../i18n'
+import { parseMoneyToCents } from '../../utils/money'
+import { DESCRIPTION_MAX_LENGTH, MOBILE_MEDIA_QUERY } from './constants'
+import { formatAmountInput, today } from './helpers'
+import type { OperationModalProps, OperationValues } from './types'
 
 export function OperationModal({
   accounts,
@@ -51,8 +18,8 @@ export function OperationModal({
   onSave,
   onCancelExpense,
   onDeleteTransfer,
-}: Props) {
-  const isMobile = useMediaQuery('(max-width: 48em)')
+}: OperationModalProps) {
+  const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY)
   const [kind, setKind] = useState<'income' | 'expense' | 'transfer'>(operation?.kind ?? 'expense')
   const [accountId, setAccountId] = useState(String(operation?.account_id ?? accounts[0]?.value ?? ''))
   const [transferAccountId, setTransferAccountId] = useState(String(operation?.transfer_account_id ?? ''))
@@ -202,7 +169,7 @@ export function OperationModal({
           />
           <Textarea
             label={t('operations.description_label')}
-            maxLength={255}
+            maxLength={DESCRIPTION_MAX_LENGTH}
             onChange={(event) => setDescription(event.currentTarget.value)}
             value={description}
           />
@@ -238,13 +205,4 @@ export function OperationModal({
       </form>
     </Modal>
   )
-}
-
-function today() {
-  const date = new Date()
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-
-function formatAmountInput(cents: number) {
-  return `${Math.trunc(cents / 100)},${String(cents % 100).padStart(2, '0')}`
 }
