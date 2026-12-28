@@ -31,7 +31,7 @@ test('обзор показывает баланс и денежный пото�
   if (overview.accounts_count === 0) {
     await expect(page.getByRole('link', { name: 'Добавить счёт' })).toBeVisible()
   } else if (overview.operations_count === 0) {
-    await expect(page.getByRole('link', { name: 'Добавить операцию' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Добавить операцию' }).last()).toBeVisible()
   }
 })
 
