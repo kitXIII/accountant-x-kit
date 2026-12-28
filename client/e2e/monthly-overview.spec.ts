@@ -16,11 +16,10 @@ test('обзор показывает баланс и денежный пото�
     operations_count: number
   }
 
-  await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
-  await expect(page.getByText('Общий баланс')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Мои счета' })).toBeVisible()
   const balanceCard = page.getByRole('group', { name: 'Общий баланс' })
+  await expect(balanceCard).toBeVisible()
   await expect(balanceCard.getByText(formatMoney(overview.total_balance_cents))).toBeVisible()
-  await expect(page.getByText('Денежный поток за текущий месяц')).toBeVisible()
   const cashFlowCard = page.getByRole('group', { name: 'Денежный поток за текущий месяц' })
   await expect(cashFlowCard.getByText(formatMoney(overview.month_cash_flow_cents))).toBeVisible()
 
@@ -33,7 +32,7 @@ test('обзор показывает баланс и денежный пото�
 
 async function signIn(page: import('@playwright/test').Page) {
   await page.goto('/home')
-  await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Мои счета' })).toBeVisible()
 }
 
 function formatMoney(cents: number) {

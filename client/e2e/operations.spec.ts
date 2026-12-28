@@ -8,7 +8,7 @@ test('пользователь создаёт и редактирует дохо
   const sourceName = `Премия ${suffix}`
 
   await page.goto('/home')
-  await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Мои счета' })).toBeVisible()
 
   await openSettingsTab(page, 'Счета')
   await page.getByLabel('Название').fill(accountName)
@@ -268,5 +268,5 @@ async function chooseOption(page: import('@playwright/test').Page, label: string
 
 async function signIn(page: import('@playwright/test').Page) {
   await page.goto('/home')
-  await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Мои счета' })).toBeVisible()
 }

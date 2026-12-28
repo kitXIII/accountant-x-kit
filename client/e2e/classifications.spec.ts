@@ -37,5 +37,5 @@ async function openSettingsTab(page: import('@playwright/test').Page, tab: strin
 
 async function signIn(page: import('@playwright/test').Page) {
   await page.goto('/home')
-  await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Мои счета' })).toBeVisible()
 }
