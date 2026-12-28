@@ -102,7 +102,13 @@ PGPORT=5433 mise run db
 PGPORT=5433 mise run check:server
 ```
 
-Каждый worktree получает собственный Compose-проект и volume, поэтому базы разных worktree не пересекаются, если у них разные `PGPORT`. Порты API (`3000`) и Vite (`8080`) этой настройкой не меняются: `mise run dev` одновременно в двух worktree по-прежнему конфликтует.
+Host-порт API задаётся переменной `APIPORT` и по умолчанию равен `3000`. Vite проксирует `/api`, `/admin` и `/assets` на тот же порт, поэтому задавать его нужно и для `mise run dev`, и для `mise run check:e2e`:
+
+```sh
+APIPORT=3100 mise run check:e2e
+```
+
+Каждый worktree получает собственный Compose-проект и volume, поэтому базы разных worktree не пересекаются, если у них разные `PGPORT`. Порт Vite (`8080`) этой настройкой не меняется: `mise run dev` одновременно в двух worktree по-прежнему конфликтует из-за него.
 
 ## Сборка
 

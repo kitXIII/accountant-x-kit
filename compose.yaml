@@ -25,7 +25,7 @@ services:
       PGPASSWORD: postgres
       MAILER_SENDER: no-reply@accountant-x.localhost
     ports:
-      - "3000:3000"
+      - "${APIPORT:-3000}:3000"
     volumes:
       - ./server:/app
     depends_on:
