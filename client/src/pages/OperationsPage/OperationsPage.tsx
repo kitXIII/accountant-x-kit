@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { ActionIcon, Alert, Button, Group, Popover, Select, Stack, Table, Text, Title } from '@mantine/core'
 import { useSearchParams } from 'react-router-dom'
-import type { EditableOperation, OperationOption } from '../components/OperationModal'
-import { OperationModal } from '../components/OperationModal'
-import { useOperations } from '../hooks/useOperations'
-import { t, type TranslationKey } from '../i18n'
-import { formatMoney } from '../utils/money'
-import { updateOperationFilters } from '../utils/operationFilters'
+import type { EditableOperation, OperationOption } from '../../components/OperationModal'
+import { OperationModal } from '../../components/OperationModal'
+import { useOperations } from '../../hooks/useOperations'
+import { t } from '../../i18n'
+import { formatMoney } from '../../utils/money'
+import { updateOperationFilters } from '../../utils/operationFilters'
+import { operationTitle, readId } from './helpers'
 
 export function OperationsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -228,17 +229,4 @@ export function OperationsPage() {
       )}
     </Stack>
   )
-}
-
-function readId(value: string | null): number | undefined {
-  if (!value) return undefined
-  const parsed = Number(value)
-  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined
-}
-
-function operationTitle(kind: string): TranslationKey {
-  if (kind === 'expense') return 'operations.kind_expense'
-  if (kind === 'income') return 'operations.kind_income'
-  if (kind === 'transfer') return 'operations.kind_transfer'
-  return 'operations.initial_balance'
 }
