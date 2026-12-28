@@ -88,6 +88,7 @@ describe('маршруты авторизации', () => {
     renderWithProviders(<App />, { route: '/profile' })
 
     expect((await screen.findByText('user@example.com')).textContent).toBe('user@example.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Изменить email' }))
     await userEvent.type(await screen.findByLabelText('Новый email'), 'new@example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Отправить ссылку' }))
 
@@ -164,7 +165,7 @@ describe('маршруты авторизации', () => {
       'Ссылка недействительна или уже использована. Запросите новое письмо.',
     )
     await userEvent.click(screen.getByRole('link', { name: 'Запросить новое письмо' }))
-    expect(await screen.findByRole('heading', { name: 'Изменить email' })).toBeDefined()
+    expect(await screen.findByRole('button', { name: 'Изменить email' })).toBeDefined()
   })
 
   it('показывает на главной баланс и список счетов, не показывая email и роль', async () => {

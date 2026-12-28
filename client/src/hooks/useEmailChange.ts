@@ -23,6 +23,7 @@ export function useEmailChange() {
     confirmEmailChange,
     requestPending: request.isPending,
     requestError: request.error,
+    resetRequestError: () => request.reset(),
     confirmationPending: confirmation.isPending,
     confirmationError: confirmation.error,
   }
