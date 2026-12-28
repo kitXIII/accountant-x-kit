@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('обзор показывает баланс и денежный поток текущего месяца', async ({ page }) => {
   await signIn(page)
-  await page.goto('/accounts')
+  await page.goto('/settings/accounts')
 
   const overviewResponse = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/v1/overview')
   await page.goto('/home')
@@ -18,13 +18,15 @@ test('обзор показывает баланс и денежный пото�
 
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
   await expect(page.getByText('Общий баланс')).toBeVisible()
-  const balanceRow = page.locator('dl > div').filter({ has: page.getByText('Общий баланс', { exact: true }) })
-  await expect(balanceRow.locator('dd')).toHaveText(formatMoney(overview.total_balance_cents))
+  const balanceCard = page.locator('.mantine-Paper-root').filter({
+    has: page.getByText('Общий баланс', { exact: true }),
+  })
+  await expect(balanceCard.getByText(formatMoney(overview.total_balance_cents))).toBeVisible()
   await expect(page.getByText('Денежный поток за текущий месяц')).toBeVisible()
-  const cashFlowRow = page
-    .locator('dl > div')
-    .filter({ has: page.getByText('Денежный поток за текущий месяц', { exact: true }) })
-  await expect(cashFlowRow.locator('dd')).toHaveText(formatMoney(overview.month_cash_flow_cents))
+  const cashFlowCard = page.locator('.mantine-Paper-root').filter({
+    has: page.getByText('Денежный поток за текущий месяц', { exact: true }),
+  })
+  await expect(cashFlowCard.getByText(formatMoney(overview.month_cash_flow_cents))).toBeVisible()
 
   if (overview.accounts_count === 0) {
     await expect(page.getByRole('link', { name: 'Добавить счёт' })).toBeVisible()
