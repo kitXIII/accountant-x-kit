@@ -6,7 +6,7 @@ test('счёт можно удалить только пустым, а архи�
   const archivedAccountName = `Архивный счёт ${suffix}`
 
   await page.goto('/home')
-  await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Мои счета' })).toBeVisible()
 
   await openAccountsSettings(page)
   await page.getByLabel('Название').fill(emptyAccountName)

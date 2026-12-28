@@ -70,9 +70,6 @@ export function AppLayout({ user, children }: { user?: GetSession200User; childr
 function NavigationLinks({ user, onNavigate }: { user: GetSession200User; onNavigate?: () => void }) {
   return (
     <>
-      <Anchor component={Link} onClick={onNavigate} to="/home">
-        {t('nav.overview')}
-      </Anchor>
       <Anchor component={Link} onClick={onNavigate} to="/operations">
         {t('nav.operations')}
       </Anchor>

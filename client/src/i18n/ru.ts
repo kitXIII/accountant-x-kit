@@ -11,7 +11,6 @@ export const ru = {
   'layout.sign_out': 'Выход',
   'layout.sign_out_error': 'Не удалось завершить сеанс.',
 
-  'home.eyebrow': 'Личный кабинет',
   'home.title': 'Обзор месяца',
   'home.accounts_title': 'Мои счета',
   'home.manage_accounts': 'Управлять счетами',
@@ -132,7 +131,6 @@ export const ru = {
   'nav.expense_categories': 'Категории расходов',
   'nav.income_sources': 'Источники дохода',
   'nav.operations': 'Операции',
-  'nav.overview': 'Обзор',
   'nav.settings': 'Настройки',
   'nav.profile': 'Профиль',
 

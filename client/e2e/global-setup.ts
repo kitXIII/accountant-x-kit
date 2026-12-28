@@ -16,7 +16,7 @@ export default async function globalSetup(config: FullConfig) {
     await page.getByLabel('Email').fill('admin@example.test')
     await page.getByLabel('Пароль').fill('Password123!')
     await page.getByRole('button', { name: 'Войти' }).click()
-    await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Мои счета' })).toBeVisible()
     await mkdir(dirname(storageStatePath), { recursive: true })
     await context.storageState({ path: storageStatePath })
     await context.close()
