@@ -18,14 +18,10 @@ test('обзор показывает баланс и денежный пото�
 
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
   await expect(page.getByText('Общий баланс')).toBeVisible()
-  const balanceCard = page.locator('.mantine-Paper-root').filter({
-    has: page.getByText('Общий баланс', { exact: true }),
-  })
+  const balanceCard = page.getByRole('group', { name: 'Общий баланс' })
   await expect(balanceCard.getByText(formatMoney(overview.total_balance_cents))).toBeVisible()
   await expect(page.getByText('Денежный поток за текущий месяц')).toBeVisible()
-  const cashFlowCard = page.locator('.mantine-Paper-root').filter({
-    has: page.getByText('Денежный поток за текущий месяц', { exact: true }),
-  })
+  const cashFlowCard = page.getByRole('group', { name: 'Денежный поток за текущий месяц' })
   await expect(cashFlowCard.getByText(formatMoney(overview.month_cash_flow_cents))).toBeVisible()
 
   if (overview.accounts_count === 0) {

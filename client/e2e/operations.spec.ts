@@ -23,7 +23,7 @@ test('пользователь создаёт и редактирует дохо
   await openSettingsTab(page, 'Категории расходов')
   await page.getByLabel('Новая категория').fill(categoryName)
   await page.getByRole('button', { name: 'Добавить' }).click()
-  await expect(page.locator('.mantine-Paper-root').filter({ hasText: categoryName })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: categoryName })).toBeVisible()
 
   await page.getByRole('tab', { name: 'Источники дохода' }).click()
   await page.getByLabel('Новый источник').fill(sourceName)

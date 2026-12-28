@@ -95,7 +95,7 @@ export function HomePage() {
 
 function SummaryCard({ label, value, valueColor }: { label: string; value: string; valueColor?: string }) {
   return (
-    <Paper withBorder p="lg" radius="md">
+    <Paper aria-label={label} role="group" withBorder p="lg" radius="md">
       <Stack gap="xs">
         <Text c="dimmed" size="sm">
           {label}
