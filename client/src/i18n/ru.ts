@@ -54,6 +54,7 @@ export const ru = {
 
   'email_change.eyebrow': 'Безопасность аккаунта',
   'email_change.change_link': 'Изменить email',
+  'email_change.cancel': 'Отмена',
   'email_change.request_title': 'Изменить email',
   'email_change.new_email_label': 'Новый email',
   'email_change.request_submit': 'Отправить ссылку',
