@@ -2,6 +2,9 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// Порт API на хосте; должен совпадать с публикацией в compose.yaml.
+const apiTarget = `http://localhost:${process.env.APIPORT ?? '3000'}`
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
@@ -17,10 +20,10 @@ export default defineConfig({
     port: 8080,
     strictPort: true,
     proxy: {
-      '/api': 'http://localhost:3000',
+      '/api': apiTarget,
       // Host не переписываем: Rails сравнивает Origin формы с Host при проверке CSRF.
-      '/admin': { target: 'http://localhost:3000', changeOrigin: false },
-      '/assets': 'http://localhost:3000',
+      '/admin': { target: apiTarget, changeOrigin: false },
+      '/assets': apiTarget,
     },
   },
 })
