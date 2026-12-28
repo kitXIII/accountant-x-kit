@@ -25,4 +25,9 @@ export type ListEntries200EntriesItem = {
   transfer_account_id: number | null;
   /** @nullable */
   transfer_account_name: string | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  description?: string | null;
 };

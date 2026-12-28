@@ -27,7 +27,8 @@ RSpec.describe "Entries", type: :request do
       income_source_id: { type: :integer, nullable: true },
       income_source_name: { type: :string, nullable: true },
       transfer_account_id: { type: :integer, nullable: true },
-      transfer_account_name: { type: :string, nullable: true }
+      transfer_account_name: { type: :string, nullable: true },
+      description: { type: :string, nullable: true, maxLength: 255 }
     }
   }
 
@@ -39,6 +40,7 @@ RSpec.describe "Entries", type: :request do
       security [ { SessionCookie: [] } ]
       parameter name: :account_id, in: :query, required: false, schema: { type: :integer }
       parameter name: :expense_category_id, in: :query, required: false, schema: { type: :integer }
+      parameter name: :income_source_id, in: :query, required: false, schema: { type: :integer }
 
       response "200", "список операций пользователя" do
         schema type: :object, required: %w[entries], properties: {
@@ -202,6 +204,47 @@ RSpec.describe "Entries", type: :request do
           expect(ids).to contain_exactly(matching_entry.id)
         end
       end
+
+      response "200", "лента фильтруется по источнику дохода" do
+        schema type: :object, required: %w[entries], properties: {
+          entries: { type: :array, items: entry_schema }
+        }
+
+        let!(:user) do
+          User.create!(
+            email: "feed-source-filter@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 0) }
+        let!(:source) { user.income_sources.create!(name: "Зарплата") }
+        let!(:other_source) { user.income_sources.create!(name: "Подарок") }
+        let!(:matching_entry) do
+          user.entries.create!(
+            account:, kind: :income, income_source: source, amount_cents: 1_000, occurred_on: Date.current
+          )
+        end
+        let!(:other_entry) do
+          user.entries.create!(
+            account:, kind: :income, income_source: other_source, amount_cents: 2_000, occurred_on: Date.current
+          )
+        end
+        let!(:expense_entry) do
+          user.entries.create!(
+            account:, kind: :expense, expense_category: user.expense_categories.create!(name: "Еда"),
+            amount_cents: 500, occurred_on: Date.current
+          )
+        end
+        let(:income_source_id) { source.id }
+
+        before { sign_in_as(user) }
+
+        run_test! do |response|
+          ids = response.parsed_body.fetch("entries").map { |item| item.fetch("id") }
+          expect(ids).to contain_exactly(matching_entry.id)
+        end
+      end
     end
 
     post "Создание дохода, расхода или перевода" do
@@ -221,7 +264,8 @@ RSpec.describe "Entries", type: :request do
           occurred_on: { type: :string, format: :date },
           expense_category_id: { type: :integer },
           income_source_id: { type: :integer },
-          transfer_account_id: { type: :integer }
+          transfer_account_id: { type: :integer },
+          description: { type: :string, maxLength: 255 }
         }
       }
       parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
@@ -244,7 +288,8 @@ RSpec.describe "Entries", type: :request do
             account_id: account.id,
             amount_cents: 1_250,
             occurred_on: "2026-12-24",
-            expense_category_id: category.id
+            expense_category_id: category.id,
+            description: "а" * 255
           }
         end
         let(:"X-CSRF-Token") { sign_in_as(user) }
@@ -260,7 +305,8 @@ RSpec.describe "Entries", type: :request do
             "expense_category_id" => category.id,
             "expense_category_name" => "Продукты",
             "income_source_id" => nil,
-            "income_source_name" => nil
+            "income_source_name" => nil,
+            "description" => "а" * 255
           )
 
           get "/api/v1/accounts"
@@ -409,6 +455,37 @@ RSpec.describe "Entries", type: :request do
           expect(response.parsed_body.dig("error", "code")).to eq("validation_failed")
           expect(response.parsed_body.dig("error", "details")).to include(include("field" => "transfer_account_id"))
           expect(user.entries.where(kind: :transfer)).to be_empty
+        end
+      end
+
+      response "422", "описание операции длиннее 255 символов отклонено" do
+        schema "$ref" => "#/components/schemas/Error"
+
+        let!(:user) do
+          User.create!(
+            email: "entry-description-too-long@example.test",
+            password: TestCredentials::CURRENT,
+            email_confirmed_at: Time.current
+          )
+        end
+        let!(:account) { user.accounts.create!(kind: :money, name: "Кошелёк", initial_balance_cents: 10_000) }
+        let!(:category) { user.expense_categories.create!(name: "Еда") }
+        let(:entry) do
+          {
+            kind: "expense",
+            account_id: account.id,
+            amount_cents: 1_000,
+            occurred_on: "2026-12-24",
+            expense_category_id: category.id,
+            description: "а" * 256
+          }
+        end
+        let(:"X-CSRF-Token") { sign_in_as(user) }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("validation_failed")
+          expect(response.parsed_body.dig("error", "details")).to include(include("field" => "description"))
+          expect(user.entries.where(kind: :expense)).to be_empty
         end
       end
 
@@ -866,7 +943,8 @@ RSpec.describe "Entries", type: :request do
           occurred_on: { type: :string, format: :date },
           expense_category_id: { type: :integer, nullable: true },
           income_source_id: { type: :integer, nullable: true },
-          transfer_account_id: { type: :integer, nullable: true }
+          transfer_account_id: { type: :integer, nullable: true },
+          description: { type: :string, nullable: true, maxLength: 255 }
         }
       }
       parameter name: :"X-CSRF-Token", in: :header, required: true, schema: { type: :string }
@@ -893,19 +971,22 @@ RSpec.describe "Entries", type: :request do
           )
         end
         let(:id) { operation.id }
-        let(:entry) { { amount_cents: 750, occurred_on: "2026-12-23" } }
+        let(:entry) { { amount_cents: 750, occurred_on: "2026-12-23", description: "Обновлённое описание" } }
         let(:"X-CSRF-Token") { sign_in_as(user) }
 
         run_test! do |updated_response|
           expect(updated_response.parsed_body.dig("entry", "amount_cents")).to eq(750)
           expect(updated_response.parsed_body.dig("entry", "occurred_on")).to eq("2026-12-23")
+          expect(updated_response.parsed_body.dig("entry", "description")).to eq("Обновлённое описание")
 
           get "/api/v1/accounts/#{account.id}/entries"
           account_entry = response.parsed_body.fetch("entries").find { |item| item.fetch("id") == operation.id }
           expect(account_entry.fetch("amount_cents")).to eq(750)
+          expect(account_entry.fetch("description")).to eq("Обновлённое описание")
           get "/api/v1/entries"
           feed_entry = response.parsed_body.fetch("entries").find { |item| item.fetch("id") == operation.id }
           expect(feed_entry.fetch("amount_cents")).to eq(750)
+          expect(feed_entry.fetch("description")).to eq("Обновлённое описание")
           get "/api/v1/accounts"
           expect(response.parsed_body.dig("accounts", 0, "balance_cents")).to eq(9_250)
         end

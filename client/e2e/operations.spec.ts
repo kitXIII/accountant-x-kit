@@ -10,7 +10,7 @@ test('пользователь создаёт и редактирует дохо
   await page.goto('/home')
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByLabel('Название').fill(accountName)
   await page.getByLabel('Начальный остаток').fill('1000')
   await page.getByRole('button', { name: 'Создать счёт' }).click()
@@ -20,12 +20,12 @@ test('пользователь создаёт и редактирует дохо
   await page.getByRole('button', { name: 'Создать счёт' }).click()
   await expect(page.getByRole('link', { name: destinationName })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Категории расходов' }).click()
+  await openSettingsTab(page, 'Категории расходов')
   await page.getByLabel('Новая категория').fill(categoryName)
   await page.getByRole('button', { name: 'Добавить' }).click()
   await expect(page.locator('.mantine-Paper-root').filter({ hasText: categoryName })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Источники дохода' }).click()
+  await page.getByRole('tab', { name: 'Источники дохода' }).click()
   await page.getByLabel('Новый источник').fill(sourceName)
   await page.getByRole('button', { name: 'Добавить' }).click()
   await expect(page.getByText(sourceName)).toBeVisible()
@@ -47,46 +47,44 @@ test('пользователь создаёт и редактирует дохо
   expect(dialogBounds?.width).toBe(390)
   expect(dialogBounds?.height).toBe(844)
   await dialog.getByRole('button', { name: 'Отмена' }).click()
+  await page.setViewportSize({ width: 1280, height: 800 })
 
   await page.getByRole('button', { name: 'Добавить операцию' }).click()
   await chooseOption(page, 'Финансовый счёт', accountName)
   await chooseOption(page, 'Категория расходов', categoryName)
   await page.getByLabel('Сумма в рублях').fill('100')
   await page.getByRole('button', { name: 'Сохранить' }).click()
-  await expect(page.locator('.mantine-Paper-root').filter({ hasText: categoryName })).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: categoryName })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByRole('link', { name: accountName }).click()
   await expect(page.getByText('900,00 ₽').first()).toBeVisible()
-  const expenseCard = page.locator('.mantine-Paper-root').filter({ hasText: categoryName })
-  await expenseCard.getByRole('button', { name: 'Изменить' }).click()
+  const expenseRow = page.getByRole('row').filter({ hasText: categoryName })
+  await expenseRow.getByRole('button', { name: 'Изменить' }).click()
   await page.getByLabel('Сумма в рублях').fill('80')
   await page.getByLabel('Дата операции').fill('2026-12-20')
   await page.getByRole('button', { name: 'Сохранить' }).click()
   await expect(page.getByText('920,00 ₽').first()).toBeVisible()
 
   await page.getByRole('link', { name: 'Операции' }).click()
-  await expect(page.getByText(categoryName).first()).toBeVisible()
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await expect(page.getByRole('row').filter({ hasText: categoryName })).toBeVisible()
+  await openSettingsTab(page, 'Счета')
   await page.getByRole('link', { name: accountName }).click()
-  const editedExpenseCard = page.locator('.mantine-Paper-root').filter({ hasText: categoryName })
-  await editedExpenseCard.getByRole('button', { name: 'Изменить' }).click()
+  const editedExpenseRow = page.getByRole('row').filter({ hasText: categoryName })
+  await editedExpenseRow.getByRole('button', { name: 'Изменить' }).click()
   await chooseOption(page, 'Тип операции', 'Перевод')
   await chooseOption(page, 'Счёт-получатель', destinationName)
   await page.getByLabel('Сумма в рублях').fill('50')
   await page.getByRole('button', { name: 'Сохранить' }).click()
   await expect(page.getByRole('alert')).toHaveCount(0)
 
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByRole('link', { name: destinationName }).click()
   await expect(page.getByText('50,00 ₽').first()).toBeVisible()
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByRole('link', { name: accountName }).click()
   await expect(page.getByText('950,00 ₽').first()).toBeVisible()
-  const convertedTransfer = page
-    .locator('.mantine-Paper-root')
-    .filter({ hasText: accountName })
-    .filter({ hasText: destinationName })
+  const convertedTransfer = page.getByRole('row').filter({ hasText: accountName }).filter({ hasText: destinationName })
   await convertedTransfer.getByRole('button', { name: 'Изменить' }).click()
   await page.getByRole('button', { name: 'Удалить перевод' }).click()
   await expect(page.getByText('Перевод')).toHaveCount(0)
@@ -99,9 +97,9 @@ test('пользователь создаёт и редактирует дохо
   await chooseOption(page, 'Источник дохода', sourceName)
   await page.getByLabel('Сумма в рублях').fill('250')
   await page.getByRole('button', { name: 'Сохранить' }).click()
-  await expect(page.locator('.mantine-Paper-root').filter({ hasText: sourceName })).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: sourceName })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByRole('link', { name: accountName }).click()
   await expect(page.getByText('1 250,00 ₽').first()).toBeVisible()
 })
@@ -112,7 +110,7 @@ test('перевод связан с обеими историями, редак
   const destinationName = `Копилка ${suffix}`
 
   await signIn(page)
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByLabel('Название').fill(sourceName)
   await page.getByLabel('Начальный остаток').fill('1000')
   await page.getByRole('button', { name: 'Создать счёт' }).click()
@@ -138,38 +136,29 @@ test('перевод связан с обеими историями, редак
   await expect(dialog.getByLabel('Дата операции')).toHaveValue(today)
   await page.getByRole('button', { name: 'Сохранить' }).click()
 
-  const transferCard = page
-    .locator('.mantine-Paper-root')
-    .filter({ hasText: sourceName })
-    .filter({ hasText: destinationName })
-  await expect(transferCard).toContainText('Перевод')
-  await transferCard.getByRole('button', { name: 'Изменить' }).click()
+  const transferRow = page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName })
+  await expect(transferRow).toContainText('Перевод')
+  await transferRow.getByRole('button', { name: 'Изменить' }).click()
   await page.getByLabel('Сумма в рублях').fill('80')
   await page.getByLabel('Дата операции').fill('2026-12-20')
   await page.getByRole('button', { name: 'Сохранить' }).click()
 
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByRole('link', { name: destinationName }).click()
   await expect(page.getByText('330,00 ₽').first()).toBeVisible()
-  const destinationTransfer = page
-    .locator('.mantine-Paper-root')
-    .filter({ hasText: sourceName })
-    .filter({ hasText: destinationName })
+  const destinationTransfer = page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName })
   await expect(destinationTransfer).toContainText('80,00 ₽')
 
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByRole('link', { name: sourceName }).click()
   await expect(page.getByText('920,00 ₽').first()).toBeVisible()
-  const sourceTransfer = page
-    .locator('.mantine-Paper-root')
-    .filter({ hasText: sourceName })
-    .filter({ hasText: destinationName })
+  const sourceTransfer = page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName })
   await sourceTransfer.getByRole('button', { name: 'Изменить' }).click()
   await page.getByRole('button', { name: 'Удалить перевод' }).click()
 
   await expect(page.getByText('Перевод')).toHaveCount(0)
   await expect(page.getByText('1 000,00 ₽').first()).toBeVisible()
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByRole('link', { name: destinationName }).click()
   await expect(page.getByText('250,00 ₽').first()).toBeVisible()
   await expect(page.getByText('Перевод')).toHaveCount(0)
@@ -201,7 +190,7 @@ test('лента фильтруется по счёту и категории, �
   const travelCategory = `Транспорт ленты ${suffix}`
 
   await signIn(page)
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openSettingsTab(page, 'Счета')
   await page.getByLabel('Название').fill(sourceName)
   await page.getByLabel('Начальный остаток').fill('1000')
   await page.getByRole('button', { name: 'Создать счёт' }).click()
@@ -211,7 +200,7 @@ test('лента фильтруется по счёту и категории, �
   await page.getByRole('button', { name: 'Создать счёт' }).click()
   await expect(page.getByRole('link', { name: destinationName })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Категории расходов' }).click()
+  await openSettingsTab(page, 'Категории расходов')
   await page.getByLabel('Новая категория').fill(foodCategory)
   await page.getByRole('button', { name: 'Добавить' }).click()
   await expect(page.getByText(foodCategory)).toBeVisible()
@@ -241,32 +230,34 @@ test('лента фильтруется по счёту и категории, �
 
   await page.getByRole('combobox', { name: 'Категория расходов' }).click()
   await page.getByRole('option', { name: foodCategory }).click()
-  await expect(page.locator('.mantine-Paper-root').filter({ hasText: foodCategory })).toBeVisible()
-  await expect(page.locator('.mantine-Paper-root').filter({ hasText: travelCategory })).toHaveCount(0)
-  await expect(
-    page.locator('.mantine-Paper-root').filter({ hasText: sourceName }).filter({ hasText: destinationName }),
-  ).toHaveCount(0)
+  await expect(page.getByRole('row').filter({ hasText: foodCategory })).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: travelCategory })).toHaveCount(0)
+  await expect(page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName })).toHaveCount(
+    0,
+  )
   await expect(page).toHaveURL(/categoryId=\d+/)
 
   await page.getByRole('combobox', { name: 'Финансовый счёт' }).click()
   await page.getByRole('option', { name: sourceName }).click()
-  await expect(page.locator('.mantine-Paper-root').filter({ hasText: foodCategory })).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: foodCategory })).toBeVisible()
   await expect(page).toHaveURL(/accountId=\d+.*categoryId=\d+|categoryId=\d+.*accountId=\d+/)
 
   await page.getByRole('combobox', { name: 'Категория расходов' }).click()
   await page.getByRole('option', { name: 'Все категории' }).click()
-  const transfer = page
-    .locator('.mantine-Paper-root')
-    .filter({ hasText: sourceName })
-    .filter({ hasText: destinationName })
+  const transfer = page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName })
   await expect(transfer).toContainText('Перевод')
 
   await page.getByRole('combobox', { name: 'Финансовый счёт' }).click()
   await page.getByRole('option', { name: destinationName }).click()
   await expect(
-    page.locator('.mantine-Paper-root').filter({ hasText: sourceName }).filter({ hasText: destinationName }),
+    page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName }),
   ).toContainText('Перевод')
 })
+
+async function openSettingsTab(page: import('@playwright/test').Page, tab: string) {
+  await page.getByRole('link', { name: 'Настройки' }).click()
+  await page.getByRole('tab', { name: tab }).click()
+}
 
 async function chooseOption(page: import('@playwright/test').Page, label: string, option: string) {
   const select = page.getByRole('dialog').getByLabel(label)

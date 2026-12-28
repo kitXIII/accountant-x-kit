@@ -8,7 +8,7 @@ test('категорию и источник дохода можно разар�
   await signIn(page)
 
   // Категория расходов: архивируем и возвращаем из архива.
-  await page.getByRole('link', { name: 'Категории расходов' }).click()
+  await openSettingsTab(page, 'Категории расходов')
   await page.getByLabel('Новая категория').fill(categoryName)
   await page.getByRole('button', { name: 'Добавить' }).click()
   const categoryItem = page.getByRole('listitem').filter({ hasText: categoryName })
@@ -19,7 +19,7 @@ test('категорию и источник дохода можно разар�
   await expect(categoryItem.getByRole('button', { name: 'Архивировать категорию' })).toBeVisible()
 
   // Источник дохода: архивируем и возвращаем из архива.
-  await page.getByRole('link', { name: 'Источники дохода' }).click()
+  await page.getByRole('tab', { name: 'Источники дохода' }).click()
   await page.getByLabel('Новый источник').fill(sourceName)
   await page.getByRole('button', { name: 'Добавить' }).click()
   const sourceItem = page.getByRole('listitem').filter({ hasText: sourceName })
@@ -29,6 +29,11 @@ test('категорию и источник дохода можно разар�
   await sourceItem.getByRole('button', { name: 'Вернуть из архива' }).click()
   await expect(sourceItem.getByRole('button', { name: 'Архивировать источник' })).toBeVisible()
 })
+
+async function openSettingsTab(page: import('@playwright/test').Page, tab: string) {
+  await page.getByRole('link', { name: 'Настройки' }).click()
+  await page.getByRole('tab', { name: tab }).click()
+}
 
 async function signIn(page: import('@playwright/test').Page) {
   await page.goto('/home')

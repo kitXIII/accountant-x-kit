@@ -4,7 +4,7 @@ module Api
       before_action :authenticate_user!
 
       wrap_parameters :entry, format: %i[json], include: %i[
-        kind account_id transfer_account_id amount_cents occurred_on expense_category_id income_source_id
+        kind account_id transfer_account_id amount_cents occurred_on expense_category_id income_source_id description
       ]
 
       def index
@@ -16,6 +16,9 @@ module Api
         end
         if params[:expense_category_id].present?
           entries = entries.where(kind: :expense, expense_category_id: params[:expense_category_id])
+        end
+        if params[:income_source_id].present?
+          entries = entries.where(kind: :income, income_source_id: params[:income_source_id])
         end
 
         render_entries(entries.includes(:account, :transfer_account, :expense_category, :income_source))
@@ -102,7 +105,7 @@ module Api
 
       def entry_params
         params.require(:entry).permit(
-          :kind, :amount_cents, :occurred_on, :expense_category_id, :income_source_id, :transfer_account_id
+          :kind, :amount_cents, :occurred_on, :expense_category_id, :income_source_id, :transfer_account_id, :description
         )
       end
 
@@ -208,7 +211,8 @@ module Api
           income_source_id: entry.income_source_id,
           income_source_name: entry.income_source&.name,
           transfer_account_id: entry.transfer_account_id,
-          transfer_account_name: entry.transfer_account&.name
+          transfer_account_name: entry.transfer_account&.name,
+          description: entry.description
         }
       end
     end

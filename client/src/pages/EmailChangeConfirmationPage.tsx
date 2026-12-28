@@ -17,7 +17,7 @@ export function EmailChangeConfirmationPage({ token, user }: { token: string; us
   const confirm = async () => {
     try {
       await confirmEmailChange(token)
-      navigate('/home', { replace: true, state: { emailChangeResult: 'success' } })
+      navigate('/profile', { replace: true, state: { emailChangeResult: 'success' } })
     } catch {
       // Ошибка отображается из состояния мутации.
     }
@@ -42,7 +42,7 @@ export function EmailChangeConfirmationPage({ token, user }: { token: string; us
               {confirmationPending ? t('email_change.confirm_submitting') : t('email_change.confirm_submit')}
             </Button>
             {confirmationError && (
-              <Button component={Link} to="/email-change" variant="default">
+              <Button component={Link} to="/profile" variant="default">
                 {t('email_change.retry_request')}
               </Button>
             )}

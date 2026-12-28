@@ -1,24 +1,30 @@
-import { Link, useLocation } from 'react-router-dom'
-import { Alert, Button, Group, Stack, Text } from '@mantine/core'
+import { Link } from 'react-router-dom'
+import { Alert, Anchor, Button, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useGetMonthlyOverview } from '../api/generated/overview/overview'
-import type { GetSession200User } from '../api/generated/model'
-import { AuthCard } from '../components/AuthCard'
+import { useListAccounts } from '../api/generated/accounts/accounts'
 import { t } from '../i18n'
 import { formatMoney } from '../utils/money'
 
-export function HomePage({ user }: { user: GetSession200User }) {
-  const location = useLocation()
+export function HomePage() {
   const overviewQuery = useGetMonthlyOverview()
-  const emailChangeResult = (location.state as { emailChangeResult?: string } | null)?.emailChangeResult
+  const accountsQuery = useListAccounts()
   const overview = overviewQuery.data?.status === 200 ? overviewQuery.data.data : undefined
+  const accounts = accountsQuery.data?.status === 200 ? accountsQuery.data.data.accounts : []
 
   return (
-    <AuthCard eyebrow={t('home.eyebrow')} title={t('home.title')}>
-      {emailChangeResult === 'success' && (
-        <Alert color="green" role="status">
-          {t('email_change.confirm_success')}
-        </Alert>
-      )}
+    <Stack gap="xl">
+      <Group align="end" justify="space-between">
+        <div>
+          <Text c="dimmed" fw={600} size="sm">
+            {t('home.eyebrow')}
+          </Text>
+          <Title order={1}>{t('home.title')}</Title>
+        </div>
+        <Button component={Link} to="/operations">
+          {t('overview.add_operation')}
+        </Button>
+      </Group>
+
       {overviewQuery.isPending && <Text>{t('overview.loading')}</Text>}
       {(overviewQuery.isError || (overviewQuery.data && overviewQuery.data.status !== 200)) && (
         <Alert color="red" role="alert">
@@ -26,29 +32,20 @@ export function HomePage({ user }: { user: GetSession200User }) {
         </Alert>
       )}
       {overview && (
-        <Stack gap="xs">
-          <Stack component="dl" gap="xs" m={0}>
-            <Group component="div" justify="space-between" wrap="nowrap">
-              <Text c="dimmed" component="dt" m={0} size="sm">
-                {t('overview.total_balance')}
-              </Text>
-              <Text component="dd" fw={600} m={0}>
-                {formatMoney(overview.total_balance_cents)}
-              </Text>
-            </Group>
-            <Group component="div" justify="space-between" wrap="nowrap">
-              <Text c="dimmed" component="dt" m={0} size="sm">
-                {t('overview.month_cash_flow')}
-              </Text>
-              <Text c={overview.month_cash_flow_cents < 0 ? 'red' : undefined} component="dd" fw={600} m={0}>
-                {formatMoney(overview.month_cash_flow_cents)}
-              </Text>
-            </Group>
-          </Stack>
+        <>
+          <SimpleGrid cols={{ base: 1, sm: 2 }}>
+            <SummaryCard label={t('overview.total_balance')} value={formatMoney(overview.total_balance_cents)} />
+            <SummaryCard
+              label={t('overview.month_cash_flow')}
+              value={formatMoney(overview.month_cash_flow_cents)}
+              valueColor={overview.month_cash_flow_cents < 0 ? 'red' : undefined}
+            />
+          </SimpleGrid>
+
           {overview.accounts_count === 0 ? (
             <Alert color="blue">
               {t('overview.no_accounts')}
-              <Button component={Link} display="block" mt="xs" to="/accounts" variant="light">
+              <Button component={Link} display="block" mt="xs" to="/settings/accounts" variant="light">
                 {t('overview.add_account')}
               </Button>
             </Alert>
@@ -60,29 +57,53 @@ export function HomePage({ user }: { user: GetSession200User }) {
               </Button>
             </Alert>
           ) : null}
-        </Stack>
+        </>
       )}
-      <Stack component="dl" gap="xs" m={0}>
-        <Group component="div" justify="space-between" wrap="nowrap">
-          <Text c="dimmed" component="dt" m={0} size="sm">
-            {t('home.email')}
-          </Text>
-          <Text component="dd" fw={500} m={0} size="sm">
-            {user.email}
-          </Text>
-        </Group>
-        <Group component="div" justify="space-between" wrap="nowrap">
-          <Text c="dimmed" component="dt" m={0} size="sm">
-            {t('home.role')}
-          </Text>
-          <Text component="dd" fw={500} m={0} size="sm">
-            {user.role}
-          </Text>
-        </Group>
+
+      <Paper withBorder p="lg" radius="md">
+        <Stack gap="md">
+          <Group justify="space-between">
+            <Title order={2} size="h3">
+              {t('home.accounts_title')}
+            </Title>
+            <Anchor component={Link} to="/settings/accounts">
+              {t('home.manage_accounts')}
+            </Anchor>
+          </Group>
+          {accountsQuery.isPending && <Text>{t('accounts.loading')}</Text>}
+          {accountsQuery.isError && (
+            <Alert color="red" role="alert">
+              {t('accounts.list_error')}
+            </Alert>
+          )}
+          {!accountsQuery.isPending && accounts.length === 0 && <Text c="dimmed">{t('accounts.empty')}</Text>}
+          {accounts.map((account) => (
+            <Group key={account.id} justify="space-between" wrap="nowrap">
+              <Anchor component={Link} fw={500} to={`/operations?accountId=${account.id}`}>
+                {account.name}
+              </Anchor>
+              <Text c={account.balance_cents < 0 ? 'red' : undefined} fw={600}>
+                {formatMoney(account.balance_cents)}
+              </Text>
+            </Group>
+          ))}
+        </Stack>
+      </Paper>
+    </Stack>
+  )
+}
+
+function SummaryCard({ label, value, valueColor }: { label: string; value: string; valueColor?: string }) {
+  return (
+    <Paper withBorder p="lg" radius="md">
+      <Stack gap="xs">
+        <Text c="dimmed" size="sm">
+          {label}
+        </Text>
+        <Text c={valueColor} fw={700} size="xl">
+          {value}
+        </Text>
       </Stack>
-      <Button component={Link} mt="md" to="/email-change" variant="default">
-        {t('email_change.change_link')}
-      </Button>
-    </AuthCard>
+    </Paper>
   )
 }

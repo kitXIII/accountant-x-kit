@@ -15,6 +15,12 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 })
 
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()

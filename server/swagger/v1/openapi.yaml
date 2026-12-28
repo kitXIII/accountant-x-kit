@@ -575,9 +575,14 @@ paths:
         required: false
         schema:
           type: integer
+      - name: income_source_id
+        in: query
+        required: false
+        schema:
+          type: integer
       responses:
         '200':
-          description: список операций пользователя
+          description: лента фильтруется по источнику дохода
           content:
             application/json:
               schema:
@@ -639,6 +644,10 @@ paths:
                         transfer_account_name:
                           type: string
                           nullable: true
+                        description:
+                          type: string
+                          nullable: true
+                          maxLength: 255
     post:
       summary: Создание дохода, расхода или перевода
       operationId: createEntry
@@ -714,6 +723,10 @@ paths:
                       transfer_account_name:
                         type: string
                         nullable: true
+                      description:
+                        type: string
+                        nullable: true
+                        maxLength: 255
         '422':
           description: операция на архивный счёт запрещена
           content:
@@ -757,6 +770,9 @@ paths:
                   type: integer
                 transfer_account_id:
                   type: integer
+                description:
+                  type: string
+                  maxLength: 255
   "/api/v1/accounts/{account_id}/entries":
     get:
       summary: История операций счёта
@@ -835,6 +851,10 @@ paths:
                         transfer_account_name:
                           type: string
                           nullable: true
+                        description:
+                          type: string
+                          nullable: true
+                          maxLength: 255
   "/api/v1/entries/{id}":
     delete:
       summary: Удаление дохода, расхода или перевода
@@ -943,6 +963,10 @@ paths:
                       transfer_account_name:
                         type: string
                         nullable: true
+                      description:
+                        type: string
+                        nullable: true
+                        maxLength: 255
       requestBody:
         content:
           application/json:
@@ -972,6 +996,10 @@ paths:
                 transfer_account_id:
                   type: integer
                   nullable: true
+                description:
+                  type: string
+                  nullable: true
+                  maxLength: 255
   "/api/v1/expense-categories":
     get:
       summary: Список категорий расходов

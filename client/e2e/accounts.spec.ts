@@ -8,16 +8,17 @@ test('счёт можно удалить только пустым, а архи�
   await page.goto('/home')
   await expect(page.getByRole('heading', { name: 'Обзор месяца' })).toBeVisible()
 
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openAccountsSettings(page)
   await page.getByLabel('Название').fill(emptyAccountName)
   await page.getByLabel('Начальный остаток').fill('0')
   await page.getByRole('button', { name: 'Создать счёт' }).click()
   const emptyAccount = page.getByRole('group', { name: emptyAccountName })
   await expect(emptyAccount).toBeVisible()
   await page.getByRole('link', { name: emptyAccountName }).click()
-  await expect(page.getByText('Начальный остаток')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'История счёта' })).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: 'Начальный остаток' })).toContainText('0,00 ₽')
   await expect(page.getByText('0,00 ₽').first()).toBeVisible()
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openAccountsSettings(page)
 
   page.once('dialog', (dialog) => dialog.accept())
   await page
@@ -40,12 +41,17 @@ test('счёт можно удалить только пустым, а архи�
   const archivedLink = page.getByRole('link', { name: archivedAccountName })
   await expect(archivedLink).toBeVisible()
   await archivedLink.click()
-  await expect(page.getByText('1 000,00 ₽').first()).toBeVisible()
-  await expect(page.getByText('Начальный остаток')).toBeVisible()
+  await expect(page.getByRole('table')).toBeVisible()
+  await expect(page.getByRole('row').filter({ hasText: 'Начальный остаток' })).toContainText('1 000,00 ₽')
 
   // Разархивируем счёт и проверяем, что он вернулся в активный список.
-  await page.getByRole('link', { name: 'Счета' }).click()
+  await openAccountsSettings(page)
   await page.getByRole('button', { name: `Вернуть «${archivedAccountName}»` }).click()
   await expect(page.getByRole('group', { name: archivedAccountName })).toBeVisible()
   await expect(page.getByRole('button', { name: `Архивировать «${archivedAccountName}»` })).toBeVisible()
 })
+
+async function openAccountsSettings(page: import('@playwright/test').Page) {
+  await page.getByRole('link', { name: 'Настройки' }).click()
+  await page.getByRole('tab', { name: 'Счета' }).click()
+}
