@@ -79,24 +79,21 @@ describe('маршруты авторизации', () => {
     expect(window.location.pathname).toBe('/login')
   })
 
-  it('позволяет запросить смену email из личного кабинета', async () => {
+  it('позволяет запросить смену email из профиля', async () => {
     const fetchMock = stubApi({
       'GET /api/v1/session': userSession,
       'POST /api/v1/email-change': () => json(202, { message: 'Письмо отправлено' }),
     })
 
-    renderWithProviders(<App />, { route: '/home' })
+    renderWithProviders(<App />, { route: '/profile' })
 
     expect((await screen.findByText('user@example.com')).textContent).toBe('user@example.com')
-    await userEvent.click(await screen.findByRole('link', { name: 'Изменить email' }))
     await userEvent.type(await screen.findByLabelText('Новый email'), 'new@example.com')
     await userEvent.click(screen.getByRole('button', { name: 'Отправить ссылку' }))
 
     expect((await screen.findByRole('status')).textContent).toContain(
       'Если адрес можно изменить, письмо со ссылкой отправлено.',
     )
-    await userEvent.click(screen.getByRole('link', { name: 'Вернуться в личный кабинет' }))
-    expect((await screen.findByText('user@example.com')).textContent).toBe('user@example.com')
 
     const request = fetchMock.mock.calls.find(
       ([url, init]) => url === '/api/v1/email-change' && init?.method === 'POST',
@@ -138,7 +135,7 @@ describe('маршруты авторизации', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Подтвердить смену email' }))
 
-    expect(await screen.findByRole('heading', { name: 'Обзор месяца' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Профиль' })).toBeDefined()
     expect(screen.getByText('new@example.com').textContent).toBe('new@example.com')
 
     const confirmation = fetchMock.mock.calls.find(
@@ -149,7 +146,7 @@ describe('маршруты авторизации', () => {
     expect(new Headers(confirmation?.[1]?.headers).get('X-CSRF-Token')).toBe('csrf-token')
   })
 
-  it('показывает ошибку использованного токена и позволяет запросить новое письмо', async () => {
+  it('показывает ошибку использованного токена и позволяет повторить запрос из профиля', async () => {
     const fetchMock = stubApi({
       'GET /api/v1/session': userSession,
       'PATCH /api/v1/email-change': () =>
@@ -168,6 +165,144 @@ describe('маршруты авторизации', () => {
     )
     await userEvent.click(screen.getByRole('link', { name: 'Запросить новое письмо' }))
     expect(await screen.findByRole('heading', { name: 'Изменить email' })).toBeDefined()
+  })
+
+  it('показывает на главной баланс и список счетов, не показывая email и роль', async () => {
+    stubApi({
+      'GET /api/v1/session': userSession,
+      'GET /api/v1/overview': () =>
+        json(200, {
+          total_balance_cents: 25_000,
+          month_start: '2026-12-01',
+          month_end: '2026-12-31',
+          month_income_cents: 0,
+          month_expense_cents: 0,
+          month_cash_flow_cents: 0,
+          accounts_count: 1,
+          operations_count: 0,
+        }),
+      'GET /api/v1/accounts': () =>
+        json(200, {
+          accounts: [{ id: 7, kind: 'money', name: 'Наличные', balance_cents: 25_000, archived_at: null }],
+          total_balance_cents: 25_000,
+        }),
+    })
+
+    renderWithProviders(<App />, { route: '/home' })
+
+    expect(await screen.findByText('Наличные')).toBeDefined()
+    expect(screen.getByRole('link', { name: 'Наличные' }).getAttribute('href')).toBe('/operations?accountId=7')
+    expect(screen.queryByText('user@example.com')).toBeNull()
+    expect(screen.queryByText('Роль')).toBeNull()
+  })
+
+  it('открывает мобильное меню и переходит к профилю', async () => {
+    stubApi({ 'GET /api/v1/session': userSession })
+
+    renderWithProviders(<App />, { route: '/home' })
+
+    await userEvent.click(await screen.findByLabelText('Открыть меню'))
+    await userEvent.click(screen.getByRole('link', { name: 'Профиль' }))
+
+    expect(await screen.findByRole('heading', { name: 'Профиль' })).toBeDefined()
+    expect(window.location.pathname).toBe('/profile')
+  })
+
+  it('сохраняет выбранный таб настроек в URL и поддерживает старую ссылку', async () => {
+    stubApi({
+      'GET /api/v1/session': userSession,
+      'GET /api/v1/accounts': () => json(200, { accounts: [], total_balance_cents: 0 }),
+      'GET /api/v1/accounts/archived': () => json(200, { accounts: [], total_balance_cents: 0 }),
+      'GET /api/v1/expense-categories': () => json(200, { expense_categories: [] }),
+      'GET /api/v1/income-sources': () => json(200, { income_sources: [] }),
+    })
+
+    renderWithProviders(<App />, { route: '/categories' })
+
+    expect(await screen.findByRole('heading', { name: 'Категории расходов' })).toBeDefined()
+    expect(window.location.pathname).toBe('/settings/categories')
+    await userEvent.click(screen.getByRole('tab', { name: 'Источники дохода' }))
+
+    expect(await screen.findByRole('heading', { name: 'Источники дохода' })).toBeDefined()
+    expect(window.location.pathname).toBe('/settings/sources')
+  })
+
+  it('перенаправляет старые адреса управления счётом и смены email', async () => {
+    stubApi({
+      'GET /api/v1/session': userSession,
+      'GET /api/v1/accounts': () => json(200, { accounts: [], total_balance_cents: 0 }),
+      'GET /api/v1/accounts/archived': () => json(200, { accounts: [], total_balance_cents: 0 }),
+    })
+
+    renderWithProviders(<App />, { route: '/accounts' })
+
+    expect(await screen.findByRole('heading', { name: 'Мои счета' })).toBeDefined()
+    expect(window.location.pathname).toBe('/settings/accounts')
+  })
+
+  it('показывает операции таблицей и раскрывает описание операции', async () => {
+    stubApi({
+      'GET /api/v1/session': userSession,
+      'GET /api/v1/accounts': () =>
+        json(200, {
+          accounts: [{ id: 2, kind: 'money', name: 'Кошелёк', balance_cents: 5_000, archived_at: null }],
+          total_balance_cents: 5_000,
+        }),
+      'GET /api/v1/expense-categories': () =>
+        json(200, { expense_categories: [{ id: 4, name: 'Еда', archived_at: null }] }),
+      'GET /api/v1/income-sources': () =>
+        json(200, { income_sources: [{ id: 5, name: 'Зарплата', archived_at: null }] }),
+      'GET /api/v1/entries': () =>
+        json(200, {
+          entries: [
+            {
+              id: 9,
+              kind: 'expense',
+              account_id: 2,
+              account_name: 'Кошелёк',
+              amount_cents: 1_000,
+              occurred_on: '2026-12-27',
+              expense_category_id: 4,
+              expense_category_name: 'Еда',
+              income_source_id: null,
+              income_source_name: null,
+              transfer_account_id: null,
+              transfer_account_name: null,
+              description: 'Обед с коллегами',
+            },
+          ],
+        }),
+    })
+
+    renderWithProviders(<App />, { route: '/operations' })
+
+    expect(await screen.findByRole('table')).toBeDefined()
+    expect(screen.getByRole('columnheader', { name: 'Дата' })).toBeDefined()
+    expect(screen.getByRole('columnheader', { name: 'Операция' })).toBeDefined()
+    expect(screen.getAllByText('Кошелёк').length).toBeGreaterThan(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Показать описание операции' }))
+    expect(await screen.findByText('Обед с коллегами')).toBeDefined()
+    await userEvent.click(screen.getByRole('button', { name: 'Изменить' }))
+    expect(await screen.findByLabelText('Описание (необязательно, до 255 символов)')).toBeDefined()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Отмена' }))
+  })
+
+  it('применяет фильтр источника дохода из адреса страницы', async () => {
+    const fetchMock = stubApi({
+      'GET /api/v1/session': userSession,
+      'GET /api/v1/accounts': () => json(200, { accounts: [], total_balance_cents: 0 }),
+      'GET /api/v1/expense-categories': () => json(200, { expense_categories: [] }),
+      'GET /api/v1/income-sources': () =>
+        json(200, { income_sources: [{ id: 5, name: 'Зарплата', archived_at: null }] }),
+      'GET /api/v1/entries?income_source_id=5': () => json(200, { entries: [] }),
+    })
+
+    renderWithProviders(<App />, { route: '/operations?sourceId=5' })
+
+    expect(await screen.findByText('Операций пока нет.')).toBeDefined()
+    expect(fetchMock.mock.calls.some(([url]) => url === '/api/v1/entries?income_source_id=5')).toBe(true)
+    expect(screen.getByRole('combobox', { name: 'Источник дохода' }).getAttribute('value')).toBe('Зарплата')
   })
 
   it('не отправляет регистрацию с паролем короче 8 символов', async () => {

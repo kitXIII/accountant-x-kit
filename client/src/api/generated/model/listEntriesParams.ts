@@ -8,4 +8,5 @@
 export type ListEntriesParams = {
   account_id?: number;
   expense_category_id?: number;
+  income_source_id?: number;
 };

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,6 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000004) do
     t.bigint "expense_category_id"
     t.bigint "income_source_id"
     t.bigint "transfer_account_id"
+    t.string "description", limit: 255
     t.index ["account_id"], name: "index_entries_on_account_id"
     t.index ["expense_category_id"], name: "index_entries_on_expense_category_id"
     t.index ["income_source_id"], name: "index_entries_on_income_source_id"

@@ -15,4 +15,6 @@ export type CreateEntryBody = {
   expense_category_id?: number;
   income_source_id?: number;
   transfer_account_id?: number;
+  /** @maxLength 255 */
+  description?: string;
 };

@@ -7,13 +7,14 @@ import { useCurrentUser } from './hooks/useCurrentUser'
 import { AccountsPage } from './pages/AccountsPage'
 import { CheckEmailPage } from './pages/CheckEmailPage'
 import { EntryPage } from './pages/EntryPage'
-import { EmailChangeRequestPage } from './pages/EmailChangeRequestPage'
 import { ExpenseCategoriesPage } from './pages/ExpenseCategoriesPage'
 import { HomePage } from './pages/HomePage'
 import { IncomeSourcesPage } from './pages/IncomeSourcesPage'
 import { LoginPage } from './pages/LoginPage'
 import { OperationsPage } from './pages/OperationsPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { RegistrationPage } from './pages/RegistrationPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { t } from './i18n'
 import { getReturnTo } from './utils/returnTo'
 
@@ -69,28 +70,30 @@ export function AppRoutes() {
         <Route path="/check-email" element={<CheckEmailPage />} />
         <Route
           path="/home"
-          element={user ? <HomePage user={user} /> : <Navigate to="/login" replace state={loginRedirectState} />}
-        />
-        <Route
-          path="/accounts"
-          element={user ? <AccountsPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
+          element={user ? <HomePage /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route
           path="/operations"
           element={user ? <OperationsPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
         <Route
-          path="/email-change"
-          element={user ? <EmailChangeRequestPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
-        />
+          path="/settings"
+          element={user ? <SettingsPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
+        >
+          <Route index element={<Navigate to="accounts" replace />} />
+          <Route path="accounts" element={<AccountsPage />} />
+          <Route path="categories" element={<ExpenseCategoriesPage />} />
+          <Route path="sources" element={<IncomeSourcesPage />} />
+          <Route path="*" element={<Navigate to="/settings/accounts" replace />} />
+        </Route>
         <Route
-          path="/categories"
-          element={user ? <ExpenseCategoriesPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
+          path="/profile"
+          element={user ? <ProfilePage user={user} /> : <Navigate to="/login" replace state={loginRedirectState} />}
         />
-        <Route
-          path="/sources"
-          element={user ? <IncomeSourcesPage /> : <Navigate to="/login" replace state={loginRedirectState} />}
-        />
+        <Route path="/accounts" element={<Navigate to="/settings/accounts" replace />} />
+        <Route path="/categories" element={<Navigate to="/settings/categories" replace />} />
+        <Route path="/sources" element={<Navigate to="/settings/sources" replace />} />
+        <Route path="/email-change" element={<Navigate to="/profile" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppLayout>

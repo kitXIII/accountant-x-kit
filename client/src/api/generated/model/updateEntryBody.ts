@@ -18,4 +18,9 @@ export type UpdateEntryBody = {
   income_source_id?: number | null;
   /** @nullable */
   transfer_account_id?: number | null;
+  /**
+     * @maxLength 255
+     * @nullable
+     */
+  description?: string | null;
 };

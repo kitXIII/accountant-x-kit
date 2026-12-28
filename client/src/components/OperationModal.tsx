@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Alert, Button, Group, Modal, Select, Stack, TextInput } from '@mantine/core'
+import { Alert, Button, Group, Modal, Select, Stack, Textarea, TextInput } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { ApiError } from '../api/client'
 import { t } from '../i18n'
@@ -11,6 +11,7 @@ type OperationValues = {
   account_id: number
   amount_cents: number
   occurred_on: string
+  description?: string
   expense_category_id?: number
   income_source_id?: number
   transfer_account_id?: number
@@ -22,6 +23,7 @@ export type EditableOperation = {
   account_id: number
   amount_cents: number
   occurred_on: string
+  description: string | null
   expense_category_id: number | null
   income_source_id: number | null
   transfer_account_id: number | null
@@ -56,6 +58,7 @@ export function OperationModal({
   const [transferAccountId, setTransferAccountId] = useState(String(operation?.transfer_account_id ?? ''))
   const [amount, setAmount] = useState(operation ? formatAmountInput(operation.amount_cents) : '')
   const [occurredOn, setOccurredOn] = useState(operation?.occurred_on ?? today())
+  const [description, setDescription] = useState(operation?.description ?? '')
   const [categoryId, setCategoryId] = useState(String(operation?.expense_category_id ?? ''))
   const [sourceId, setSourceId] = useState(String(operation?.income_source_id ?? ''))
   const [validationError, setValidationError] = useState(false)
@@ -84,6 +87,7 @@ export function OperationModal({
       account_id: Number(accountId),
       amount_cents: amountCents,
       occurred_on: occurredOn,
+      description: description.trim(),
       ...(kind === 'expense' ? { expense_category_id: Number(categoryId) } : {}),
       ...(kind === 'income' ? { income_source_id: Number(sourceId) } : {}),
       ...(kind === 'transfer' ? { transfer_account_id: Number(transferAccountId) } : {}),
@@ -195,6 +199,12 @@ export function OperationModal({
             required
             type="date"
             value={occurredOn}
+          />
+          <Textarea
+            label={t('operations.description_label')}
+            maxLength={255}
+            onChange={(event) => setDescription(event.currentTarget.value)}
+            value={description}
           />
           {validationError && (
             <Alert color="red" role="alert">

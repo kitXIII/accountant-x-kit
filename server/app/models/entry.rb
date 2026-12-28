@@ -16,6 +16,7 @@ class Entry < ApplicationRecord
   validates :amount_cents, numericality: { only_integer: true, greater_than: 0 }, unless: :initial_balance?
   validates :amount_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, if: :initial_balance?
   validates :occurred_on, presence: true
+  validates :description, length: { maximum: 255 }
   validate :classification_matches_kind
   validate :classifications_belong_to_user
   validate :transfer_accounts_match

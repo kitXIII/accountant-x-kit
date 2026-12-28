@@ -13,12 +13,16 @@ import type { CreateEntryBody, UpdateEntryBody } from '../api/generated/model'
 
 export type OperationValues = CreateEntryBody
 
-export function useOperations(accountId?: number, expenseCategoryId?: number) {
+export function useOperations(accountId?: number, expenseCategoryId?: number, incomeSourceId?: number) {
   const queryClient = useQueryClient()
   const accountsQuery = useListAccounts()
   const categoriesQuery = useListExpenseCategories()
   const sourcesQuery = useListIncomeSources()
-  const entriesQuery = useListEntries({ account_id: accountId, expense_category_id: expenseCategoryId })
+  const entriesQuery = useListEntries({
+    account_id: accountId,
+    expense_category_id: expenseCategoryId,
+    income_source_id: incomeSourceId,
+  })
   const createMutation = useCreateEntry()
   const cancelMutation = useCancelEntry()
   const updateMutation = useUpdateEntry()
