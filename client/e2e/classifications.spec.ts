@@ -19,7 +19,7 @@ test('категорию и источник дохода можно разар�
   await expect(categoryItem.getByRole('button', { name: 'Архивировать категорию' })).toBeVisible()
 
   // Источник дохода: архивируем и возвращаем из архива.
-  await page.getByRole('tab', { name: 'Источники дохода' }).click()
+  await page.getByRole('link', { name: 'Источники дохода' }).click()
   await page.getByLabel('Новый источник').fill(sourceName)
   await page.getByRole('button', { name: 'Добавить' }).click()
   const sourceItem = page.getByRole('listitem').filter({ hasText: sourceName })
@@ -33,7 +33,7 @@ test('категорию и источник дохода можно разар�
 async function openSettingsTab(page: import('@playwright/test').Page, tab: string) {
   await page.getByRole('button', { name: 'Меню пользователя' }).click()
   await page.getByRole('menuitem', { name: 'Настройки' }).click()
-  await page.getByRole('tab', { name: tab }).click()
+  await page.getByRole('link', { name: tab }).click()
 }
 
 async function signIn(page: import('@playwright/test').Page) {

@@ -25,7 +25,7 @@ test('пользователь создаёт и редактирует дохо
   await page.getByRole('button', { name: 'Добавить' }).click()
   await expect(page.getByRole('listitem').filter({ hasText: categoryName })).toBeVisible()
 
-  await page.getByRole('tab', { name: 'Источники дохода' }).click()
+  await page.getByRole('link', { name: 'Источники дохода' }).click()
   await page.getByLabel('Новый источник').fill(sourceName)
   await page.getByRole('button', { name: 'Добавить' }).click()
   await expect(page.getByText(sourceName)).toBeVisible()
@@ -257,7 +257,7 @@ test('лента фильтруется по счёту и категории, �
 async function openSettingsTab(page: import('@playwright/test').Page, tab: string) {
   await page.getByRole('button', { name: 'Меню пользователя' }).click()
   await page.getByRole('menuitem', { name: 'Настройки' }).click()
-  await page.getByRole('tab', { name: tab }).click()
+  await page.getByRole('link', { name: tab }).click()
 }
 
 async function chooseOption(page: import('@playwright/test').Page, label: string, option: string) {

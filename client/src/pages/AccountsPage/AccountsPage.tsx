@@ -72,7 +72,7 @@ export function AccountsPage() {
   }
 
   return (
-    <AuthCard eyebrow={t('accounts.eyebrow')} title={t('accounts.title')}>
+    <AuthCard title={t('accounts.title')}>
       <form onSubmit={submit}>
         <Stack gap="md">
           <TextInput
