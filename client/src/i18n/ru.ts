@@ -27,7 +27,6 @@ export const ru = {
   'overview.no_operations': 'Операций пока нет. Добавьте первую операцию.',
   'overview.add_operation': 'Добавить операцию',
 
-  'accounts.eyebrow': 'Счета',
   'accounts.title': 'Мои счета',
   'accounts.name_label': 'Название',
   'accounts.kind_label': 'Тип счёта',

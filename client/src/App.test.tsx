@@ -221,7 +221,7 @@ describe('маршруты авторизации', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Меню пользователя' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Настройки' }))
 
-    expect(await screen.findByRole('tab', { name: 'Счета' })).toBeDefined()
+    expect(await screen.findByRole('link', { name: 'Счета' })).toBeDefined()
     expect(window.location.pathname).toBe('/settings/accounts')
   })
 
@@ -254,7 +254,7 @@ describe('маршруты авторизации', () => {
 
     expect(await screen.findByRole('heading', { name: 'Категории расходов' })).toBeDefined()
     expect(window.location.pathname).toBe('/settings/categories')
-    await userEvent.click(screen.getByRole('tab', { name: 'Источники дохода' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Источники дохода' }))
 
     expect(await screen.findByRole('heading', { name: 'Источники дохода' })).toBeDefined()
     expect(window.location.pathname).toBe('/settings/sources')
