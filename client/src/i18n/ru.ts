@@ -3,6 +3,7 @@ export const ru = {
   'session.server_error': 'Не удалось связаться с сервером. Попробуйте обновить страницу.',
 
   'layout.navigation': 'Навигация',
+  'layout.user_menu': 'Меню пользователя',
   'layout.admin': 'Администрирование',
   'layout.accounts': 'Счета',
   'layout.open_menu': 'Открыть меню',
