@@ -32,7 +32,7 @@ test('пользователь создаёт и редактирует дохо
 
   await page.getByRole('link', { name: 'Операции' }).click()
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
 
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
@@ -49,7 +49,7 @@ test('пользователь создаёт и редактирует дохо
   await dialog.getByRole('button', { name: 'Отмена' }).click()
   await page.setViewportSize({ width: 1280, height: 800 })
 
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
   await chooseOption(page, 'Финансовый счёт', accountName)
   await chooseOption(page, 'Категория расходов', categoryName)
   await page.getByLabel('Сумма в рублях').fill('100')
@@ -91,7 +91,7 @@ test('пользователь создаёт и редактирует дохо
   await expect(page.getByText('1 000,00 ₽').first()).toBeVisible()
 
   await page.getByRole('link', { name: 'Операции' }).click()
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
   await chooseOption(page, 'Тип операции', 'Доход')
   await chooseOption(page, 'Финансовый счёт', accountName)
   await chooseOption(page, 'Источник дохода', sourceName)
@@ -121,7 +121,7 @@ test('перевод связан с обеими историями, редак
   await expect(page.getByRole('link', { name: destinationName })).toBeVisible()
 
   await page.getByRole('link', { name: 'Операции' }).click()
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
   const dialog = page.getByRole('dialog')
   await chooseOption(page, 'Тип операции', 'Перевод')
   await chooseOption(page, 'Счёт-источник', sourceName)
@@ -164,7 +164,7 @@ test('перевод связан с обеими историями, редак
   await expect(page.getByText('Перевод')).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Операции' }).click()
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
   await chooseOption(page, 'Тип операции', 'Перевод')
   await chooseOption(page, 'Счёт-источник', sourceName)
   await chooseOption(page, 'Счёт-получатель', sourceName)
@@ -173,7 +173,7 @@ test('перевод связан с обеими историями, редак
   await expect(page.getByRole('alert')).toContainText('Проверьте поля запроса')
   await page.getByRole('button', { name: 'Отмена' }).click()
 
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
   await chooseOption(page, 'Тип операции', 'Перевод')
   await chooseOption(page, 'Счёт-источник', sourceName)
   await chooseOption(page, 'Счёт-получатель', destinationName)
@@ -209,19 +209,19 @@ test('лента фильтруется по счёту и категории, �
   await expect(page.getByText(travelCategory)).toBeVisible()
 
   await page.getByRole('link', { name: 'Операции' }).click()
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
   await chooseOption(page, 'Финансовый счёт', sourceName)
   await chooseOption(page, 'Категория расходов', foodCategory)
   await page.getByLabel('Сумма в рублях').fill('100')
   await page.getByRole('button', { name: 'Сохранить' }).click()
 
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
   await chooseOption(page, 'Финансовый счёт', destinationName)
   await chooseOption(page, 'Категория расходов', travelCategory)
   await page.getByLabel('Сумма в рублях').fill('50')
   await page.getByRole('button', { name: 'Сохранить' }).click()
 
-  await page.getByRole('button', { name: 'Добавить операцию' }).click()
+  await page.getByRole('button', { name: 'Добавить' }).click()
   await chooseOption(page, 'Тип операции', 'Перевод')
   await chooseOption(page, 'Счёт-источник', sourceName)
   await chooseOption(page, 'Счёт-получатель', destinationName)

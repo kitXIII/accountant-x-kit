@@ -76,14 +76,9 @@ export function OperationsPage() {
 
   return (
     <Stack gap="md">
-      <Group align="end" justify="space-between">
-        <div>
-          <Text c="dimmed" size="sm">
-            {t('operations.eyebrow')}
-          </Text>
-          <Title order={1}>{t(selectedAccount ? 'operations.account_title' : 'operations.title')}</Title>
-        </div>
-        <Button disabled={isLoading || hasError || accounts.length === 0} onClick={openNewOperation}>
+      <Group align="end">
+        <Title order={1}>{t(selectedAccount ? 'operations.account_title' : 'operations.title')}</Title>
+        <Button disabled={isLoading || hasError || accounts.length === 0} ml="auto" onClick={openNewOperation}>
           {t('operations.add')}
         </Button>
       </Group>
