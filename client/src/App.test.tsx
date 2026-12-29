@@ -311,7 +311,10 @@ describe('маршруты авторизации', () => {
 
     expect(await screen.findByRole('table')).toBeDefined()
     expect(screen.getByRole('columnheader', { name: 'Дата' })).toBeDefined()
-    expect(screen.getByRole('columnheader', { name: 'Операция' })).toBeDefined()
+    expect(screen.queryByRole('columnheader', { name: 'Операция' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Категория' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Источник' })).toBeDefined()
+    expect(screen.getByText('27.12')).toBeDefined()
     expect(screen.getAllByText('Кошелёк').length).toBeGreaterThan(0)
     await userEvent.click(screen.getByRole('button', { name: 'Показать описание операции' }))
     expect(await screen.findByText('Обед с коллегами')).toBeDefined()
@@ -329,13 +332,18 @@ describe('маршруты авторизации', () => {
       'GET /api/v1/income-sources': () =>
         json(200, { income_sources: [{ id: 5, name: 'Зарплата', archived_at: null }] }),
       'GET /api/v1/entries?income_source_id=5': () => json(200, { entries: [] }),
+      'GET /api/v1/entries': () => json(200, { entries: [] }),
     })
 
     renderWithProviders(<App />, { route: '/operations?sourceId=5' })
 
     expect(await screen.findByText('Операций пока нет.')).toBeDefined()
     expect(fetchMock.mock.calls.some(([url]) => url === '/api/v1/entries?income_source_id=5')).toBe(true)
-    expect(screen.getByRole('combobox', { name: 'Источник дохода' }).getAttribute('value')).toBe('Зарплата')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Источник' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Все источники' }))
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => url === '/api/v1/entries')).toBe(true))
   })
 
   it('не отправляет регистрацию с паролем короче 8 символов', async () => {

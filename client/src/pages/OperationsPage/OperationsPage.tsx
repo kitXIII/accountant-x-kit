@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { ActionIcon, Alert, Button, Group, Popover, Select, Stack, Table, Text, Title } from '@mantine/core'
+import { ActionIcon, Alert, Button, Group, Popover, Stack, Table, Text, Title } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
+import { IconPlus } from '@tabler/icons-react'
 import { useSearchParams } from 'react-router-dom'
 import type { EditableOperation, OperationOption } from '../../components/OperationModal'
 import { OperationModal } from '../../components/OperationModal'
@@ -7,7 +9,9 @@ import { useOperations } from '../../hooks/useOperations'
 import { t } from '../../i18n'
 import { formatMoney } from '../../utils/money'
 import { updateOperationFilters } from '../../utils/operationFilters'
-import { operationTitle, readId } from './helpers'
+import { FilterHeader } from './FilterHeader'
+import { MOBILE_MEDIA_QUERY } from './constants'
+import { formatShortDate, readId } from './helpers'
 
 export function OperationsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -16,6 +20,7 @@ export function OperationsPage() {
   const sourceId = readId(searchParams.get('sourceId'))
   const { accounts, categories, entries, hasError, isLoading, isSaving, cancelEntry, deleteEntry, saveEntry, sources } =
     useOperations(accountId, categoryId, sourceId)
+  const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY)
   const [modalOpened, setModalOpened] = useState(false)
   const [editing, setEditing] = useState<EditableOperation>()
 
@@ -35,21 +40,14 @@ export function OperationsPage() {
       value: String(source.id),
       label: source.archived_at === null ? source.name : `${source.name} (${t('operations.archived_item')})`,
     }))
-  const accountFilterOptions = [{ value: 'all', label: t('operations.all_accounts') }, ...accountOptions]
-  const categoryFilterOptions: OperationOption[] = [
-    { value: 'all', label: t('operations.all_categories') },
-    ...categories.map((category) => ({
-      value: String(category.id),
-      label: category.archived_at === null ? category.name : `${category.name} (${t('operations.archived_item')})`,
-    })),
-  ]
-  const sourceFilterOptions: OperationOption[] = [
-    { value: 'all', label: t('operations.all_sources') },
-    ...sources.map((source) => ({
-      value: String(source.id),
-      label: source.archived_at === null ? source.name : `${source.name} (${t('operations.archived_item')})`,
-    })),
-  ]
+  const categoryFilterOptions: OperationOption[] = categories.map((category) => ({
+    value: String(category.id),
+    label: category.archived_at === null ? category.name : `${category.name} (${t('operations.archived_item')})`,
+  }))
+  const sourceFilterOptions: OperationOption[] = sources.map((source) => ({
+    value: String(source.id),
+    label: source.archived_at === null ? source.name : `${source.name} (${t('operations.archived_item')})`,
+  }))
   const selectedAccount = accounts.find((account) => account.id === accountId)
 
   const openNewOperation = () => {
@@ -78,30 +76,14 @@ export function OperationsPage() {
     <Stack gap="md">
       <Group align="end">
         <Title order={1}>{t(selectedAccount ? 'operations.account_title' : 'operations.title')}</Title>
-        <Button disabled={isLoading || hasError || accounts.length === 0} ml="auto" onClick={openNewOperation}>
-          {t('operations.add')}
+        <Button
+          aria-label={isMobile ? t('operations.add') : undefined}
+          disabled={isLoading || hasError || accounts.length === 0}
+          ml="auto"
+          onClick={openNewOperation}
+        >
+          {isMobile ? <IconPlus size={18} /> : t('operations.add')}
         </Button>
-      </Group>
-
-      <Group align="end" grow>
-        <Select
-          data={accountFilterOptions}
-          label={t('operations.account_filter')}
-          onChange={(value) => setSearchParams((current) => updateOperationFilters(current, 'accountId', value))}
-          value={accountId === undefined ? 'all' : String(accountId)}
-        />
-        <Select
-          data={categoryFilterOptions}
-          label={t('operations.category_filter')}
-          onChange={(value) => setSearchParams((current) => updateOperationFilters(current, 'categoryId', value))}
-          value={categoryId === undefined ? 'all' : String(categoryId)}
-        />
-        <Select
-          data={sourceFilterOptions}
-          label={t('operations.source_filter')}
-          onChange={(value) => setSearchParams((current) => updateOperationFilters(current, 'sourceId', value))}
-          value={sourceId === undefined ? 'all' : String(sourceId)}
-        />
       </Group>
 
       {selectedAccount && (
@@ -117,32 +99,69 @@ export function OperationsPage() {
           {t('operations.load_error')}
         </Alert>
       )}
-      {!isLoading && !hasError && entries.length === 0 && <Text c="dimmed">{t('operations.empty')}</Text>}
-
-      {!isLoading && !hasError && entries.length > 0 && (
+      {!isLoading && !hasError && (
         <div style={{ overflowX: 'auto' }}>
           <Table miw={920} striped withRowBorders highlightOnHover>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t('operations.date_column')}</Table.Th>
-                <Table.Th>{t('operations.operation_column')}</Table.Th>
-                <Table.Th>{t('operations.account_column')}</Table.Th>
-                <Table.Th>{t('operations.classification_column')}</Table.Th>
+                <Table.Th>
+                  <FilterHeader
+                    allLabel={t('operations.all_accounts')}
+                    label={t('operations.account_column')}
+                    onChange={(value) =>
+                      setSearchParams((current) => updateOperationFilters(current, 'accountId', value))
+                    }
+                    options={accountOptions}
+                    value={accountId === undefined ? null : String(accountId)}
+                  />
+                </Table.Th>
+                <Table.Th>
+                  <FilterHeader
+                    allLabel={t('operations.all_categories')}
+                    label={t('operations.category_column')}
+                    onChange={(value) =>
+                      setSearchParams((current) => updateOperationFilters(current, 'categoryId', value))
+                    }
+                    options={categoryFilterOptions}
+                    value={categoryId === undefined ? null : String(categoryId)}
+                  />
+                </Table.Th>
+                <Table.Th>
+                  <FilterHeader
+                    allLabel={t('operations.all_sources')}
+                    label={t('operations.source_column')}
+                    onChange={(value) =>
+                      setSearchParams((current) => updateOperationFilters(current, 'sourceId', value))
+                    }
+                    options={sourceFilterOptions}
+                    value={sourceId === undefined ? null : String(sourceId)}
+                  />
+                </Table.Th>
                 <Table.Th ta="right">{t('operations.amount_column')}</Table.Th>
                 <Table.Th>{t('operations.actions_column')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
+              {entries.length === 0 && (
+                <Table.Tr>
+                  <Table.Td colSpan={6}>
+                    <Text c="dimmed">{t('operations.empty')}</Text>
+                  </Table.Td>
+                </Table.Tr>
+              )}
               {entries.map((entry) => {
-                const title = operationTitle(entry.kind)
-                const classification =
+                const isTransferOrBalance = entry.kind === 'transfer' || entry.kind === 'initial_balance'
+                const categoryText =
                   entry.kind === 'expense'
-                    ? entry.expense_category_name
-                    : entry.kind === 'income'
-                      ? entry.income_source_name
-                      : entry.kind === 'transfer'
-                        ? t('operations.transfer')
-                        : t('operations.initial_balance')
+                    ? (entry.expense_category_name ?? t('operations.uncategorized'))
+                    : entry.kind === 'transfer'
+                      ? t('operations.transfer')
+                      : entry.kind === 'initial_balance'
+                        ? t('operations.initial_balance')
+                        : null
+                const sourceText =
+                  entry.kind === 'income' ? (entry.income_source_name ?? t('operations.uncategorized_source')) : null
                 const accountLabel =
                   entry.kind === 'transfer' && entry.transfer_account_name
                     ? `${entry.account_name} → ${entry.transfer_account_name}`
@@ -152,10 +171,14 @@ export function OperationsPage() {
 
                 return (
                   <Table.Tr key={entry.id}>
-                    <Table.Td>{entry.occurred_on}</Table.Td>
-                    <Table.Td>{t(title)}</Table.Td>
+                    <Table.Td>{formatShortDate(entry.occurred_on)}</Table.Td>
                     <Table.Td>{accountLabel}</Table.Td>
-                    <Table.Td>{classification ?? t('operations.uncategorized')}</Table.Td>
+                    <Table.Td>
+                      <Text c={isTransferOrBalance ? 'dimmed' : undefined} span>
+                        {categoryText ?? '—'}
+                      </Text>
+                    </Table.Td>
+                    <Table.Td>{sourceText ?? '—'}</Table.Td>
                     <Table.Td ta="right">
                       <Text
                         c={entry.kind === 'expense' ? 'red' : entry.kind === 'income' ? 'green' : undefined}

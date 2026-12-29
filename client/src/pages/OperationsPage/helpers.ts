@@ -1,4 +1,4 @@
-import type { TranslationKey } from '../../i18n'
+import { format, parseISO } from 'date-fns'
 
 export function readId(value: string | null): number | undefined {
   if (!value) return undefined
@@ -6,9 +6,7 @@ export function readId(value: string | null): number | undefined {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined
 }
 
-export function operationTitle(kind: string): TranslationKey {
-  if (kind === 'expense') return 'operations.kind_expense'
-  if (kind === 'income') return 'operations.kind_income'
-  if (kind === 'transfer') return 'operations.kind_transfer'
-  return 'operations.initial_balance'
+// Из «2026-12-27» делает «27.12».
+export function formatShortDate(isoDate: string): string {
+  return format(parseISO(isoDate), 'dd.MM')
 }
