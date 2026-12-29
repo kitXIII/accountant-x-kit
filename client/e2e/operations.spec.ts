@@ -228,8 +228,8 @@ test('лента фильтруется по счёту и категории, �
   await page.getByLabel('Сумма в рублях').fill('25')
   await page.getByRole('button', { name: 'Сохранить' }).click()
 
-  await page.getByRole('combobox', { name: 'Категория расходов' }).click()
-  await page.getByRole('option', { name: foodCategory }).click()
+  await page.getByRole('button', { name: 'Категория' }).click()
+  await page.getByRole('menuitem', { name: foodCategory }).click()
   await expect(page.getByRole('row').filter({ hasText: foodCategory })).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: travelCategory })).toHaveCount(0)
   await expect(page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName })).toHaveCount(
@@ -237,18 +237,18 @@ test('лента фильтруется по счёту и категории, �
   )
   await expect(page).toHaveURL(/categoryId=\d+/)
 
-  await page.getByRole('combobox', { name: 'Финансовый счёт' }).click()
-  await page.getByRole('option', { name: sourceName }).click()
+  await page.getByRole('button', { name: 'Счёт' }).click()
+  await page.getByRole('menuitem', { name: sourceName }).click()
   await expect(page.getByRole('row').filter({ hasText: foodCategory })).toBeVisible()
   await expect(page).toHaveURL(/accountId=\d+.*categoryId=\d+|categoryId=\d+.*accountId=\d+/)
 
-  await page.getByRole('combobox', { name: 'Категория расходов' }).click()
-  await page.getByRole('option', { name: 'Все категории' }).click()
+  await page.getByRole('button', { name: 'Категория' }).click()
+  await page.getByRole('menuitem', { name: 'Все категории' }).click()
   const transfer = page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName })
   await expect(transfer).toContainText('Перевод')
 
-  await page.getByRole('combobox', { name: 'Финансовый счёт' }).click()
-  await page.getByRole('option', { name: destinationName }).click()
+  await page.getByRole('button', { name: 'Счёт' }).click()
+  await page.getByRole('menuitem', { name: destinationName }).click()
   await expect(
     page.getByRole('row').filter({ hasText: sourceName }).filter({ hasText: destinationName }),
   ).toContainText('Перевод')
