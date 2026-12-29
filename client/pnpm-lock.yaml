@@ -14,6 +14,9 @@ importers:
       '@mantine/hooks':
         specifier: ^9.9.0
         version: 9.9.0(react@19.3.1)
+      '@tabler/icons-react':
+        specifier: ^3.62.0
+        version: 3.62.0(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -811,6 +814,14 @@ packages:
   '@sindresorhus/merge-streams@4.0.0':
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
+
+  '@tabler/icons-react@3.62.0':
+    resolution: {integrity: sha512-dUnf3UBlla14pFLC6m+Z7ar3ybIRV0bS3XQVmtTORXX63vR5LF2Dy4146ONomirARg+A9ejUUwotosfs/kCczg==}
+    peerDependencies:
+      react: '>= 16'
+
+  '@tabler/icons@3.62.0':
+    resolution: {integrity: sha512-GAnd989Zdn/Vsdddi2qTyMYrAjCcdkU2+Wmct2YCU4VOJEbYO0f4jbK2GnuQLsCFCezcTV/IHe3o8WteVNgSSg==}
 
   '@tanstack/query-core@5.108.7':
     resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
@@ -2309,6 +2320,13 @@ snapshots:
   '@sec-ant/readable-stream@0.4.1': {}
 
   '@sindresorhus/merge-streams@4.0.0': {}
+
+  '@tabler/icons-react@3.62.0(react@19.3.1)':
+    dependencies:
+      '@tabler/icons': 3.62.0
+      react: 19.3.1
+
+  '@tabler/icons@3.62.0': {}
 
   '@tanstack/query-core@5.108.7': {}
 

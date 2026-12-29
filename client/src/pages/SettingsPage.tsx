@@ -17,14 +17,16 @@ export function SettingsPage() {
 
   return (
     <Stack gap="lg">
-      <Title order={1}>{t('settings.title')}</Title>
+      <Title order={1} visibleFrom="sm">
+        {t('settings.title')}
+      </Title>
       <Tabs
         onChange={(value) => {
           if (value) navigate(`/settings/${value}`)
         }}
         value={activeTab}
       >
-        <Tabs.List aria-label={t('settings.tabs')}>
+        <Tabs.List aria-label={t('settings.tabs')} visibleFrom="sm">
           {settingsTabs.map((tab) => (
             <Tabs.Tab key={tab.value} value={tab.value}>
               {t(tab.label)}

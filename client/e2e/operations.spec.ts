@@ -255,7 +255,8 @@ test('лента фильтруется по счёту и категории, �
 })
 
 async function openSettingsTab(page: import('@playwright/test').Page, tab: string) {
-  await page.getByRole('link', { name: 'Настройки' }).click()
+  await page.getByRole('button', { name: 'Меню пользователя' }).click()
+  await page.getByRole('menuitem', { name: 'Настройки' }).click()
   await page.getByRole('tab', { name: tab }).click()
 }
 

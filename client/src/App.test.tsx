@@ -203,10 +203,42 @@ describe('маршруты авторизации', () => {
     renderWithProviders(<App />, { route: '/home' })
 
     await userEvent.click(await screen.findByLabelText('Открыть меню'))
-    await userEvent.click(screen.getByRole('link', { name: 'Профиль' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Профиль' }))
 
     expect(await screen.findByRole('heading', { name: 'Профиль' })).toBeDefined()
     expect(window.location.pathname).toBe('/profile')
+  })
+
+  it('открывает настройки из меню пользователя на десктопе', async () => {
+    stubApi({
+      'GET /api/v1/session': userSession,
+      'GET /api/v1/accounts': () => json(200, { accounts: [], total_balance_cents: 0 }),
+      'GET /api/v1/accounts/archived': () => json(200, { accounts: [], total_balance_cents: 0 }),
+    })
+
+    renderWithProviders(<App />, { route: '/home' })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Меню пользователя' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Настройки' }))
+
+    expect(await screen.findByRole('tab', { name: 'Счета' })).toBeDefined()
+    expect(window.location.pathname).toBe('/settings/accounts')
+  })
+
+  it('раскрывает подменю настроек в мобильном меню и открывает категории', async () => {
+    stubApi({
+      'GET /api/v1/session': userSession,
+      'GET /api/v1/expense-categories': () => json(200, { expense_categories: [] }),
+    })
+
+    renderWithProviders(<App />, { route: '/home' })
+
+    await userEvent.click(await screen.findByLabelText('Открыть меню'))
+    await userEvent.click(await screen.findByRole('button', { name: 'Настройки' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Категории расходов' }))
+
+    expect(await screen.findByRole('heading', { name: 'Категории расходов' })).toBeDefined()
+    expect(window.location.pathname).toBe('/settings/categories')
   })
 
   it('сохраняет выбранный таб настроек в URL и поддерживает старую ссылку', async () => {
@@ -343,7 +375,8 @@ describe('маршруты авторизации', () => {
     renderWithProviders(<App />, { route: '/home' })
 
     await screen.findByRole('heading', { name: 'Обзор месяца' })
-    await userEvent.click(screen.getByRole('button', { name: 'Выход' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Меню пользователя' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Выход' }))
 
     await screen.findByRole('heading', { name: 'Вход' })
     expect(window.location.pathname).toBe('/login')
