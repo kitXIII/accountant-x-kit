@@ -34,7 +34,14 @@ export function MobileNav({ user, isSigningOut, onSignOut }: NavProps) {
                 {t('layout.admin')}
               </Anchor>
             )}
-            <Button disabled={isSigningOut} onClick={onSignOut} type="button" variant="default">
+            <Button
+              color="red"
+              disabled={isSigningOut}
+              justify="flex-start"
+              onClick={onSignOut}
+              type="button"
+              variant="subtle"
+            >
               {isSigningOut ? t('layout.signing_out') : t('layout.sign_out')}
             </Button>
           </Stack>

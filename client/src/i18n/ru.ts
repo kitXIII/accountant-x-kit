@@ -142,8 +142,7 @@ export const ru = {
   'settings.categories': 'Категории расходов',
   'settings.sources': 'Источники дохода',
 
-  'operations.eyebrow': 'Финансовые операции',
-  'operations.title': 'Лента операций',
+  'operations.title': 'Операции',
   'operations.account_title': 'История счёта',
   'operations.all_accounts': 'Все счета',
   'operations.all_categories': 'Все категории',
@@ -151,7 +150,7 @@ export const ru = {
   'operations.account_filter': 'Финансовый счёт',
   'operations.category_filter': 'Категория расходов',
   'operations.source_filter': 'Источник дохода',
-  'operations.add': 'Добавить операцию',
+  'operations.add': 'Добавить',
   'operations.create_title': 'Новая операция',
   'operations.edit_title': 'Редактировать операцию',
   'operations.kind_label': 'Тип операции',

@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useOutletContext } from 'react-router-dom'
 import type { GetSession200User } from '../api/generated/model'
 import { EmailChangeModal } from '../components/EmailChangeModal'
 import { useEmailChange } from '../hooks/useEmailChange'
 import { t } from '../i18n'
 
-export function ProfilePage({ user }: { user: GetSession200User }) {
+export function ProfilePage() {
+  const { user } = useOutletContext<{ user: GetSession200User }>()
   const [emailChangeOpen, setEmailChangeOpen] = useState(false)
   const location = useLocation()
   const { requestEmailChange, requestPending, requestError, resetRequestError } = useEmailChange()
