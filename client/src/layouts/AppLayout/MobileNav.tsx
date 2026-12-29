@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Anchor, Burger, Button, Drawer, Stack, UnstyledButton } from '@mantine/core'
+import { Anchor, Burger, Button, Drawer, Stack } from '@mantine/core'
 import { Link, useLocation } from 'react-router-dom'
 import { t } from '../../i18n'
 import { SettingsSubmenu } from './SettingsSubmenu'
