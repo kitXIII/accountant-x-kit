@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Anchor, Burger, Button, Drawer, Stack } from '@mantine/core'
+import { Anchor, Burger, Button, Drawer, Stack, UnstyledButton } from '@mantine/core'
 import { Link, useLocation } from 'react-router-dom'
 import { t } from '../../i18n'
 import { SettingsSubmenu } from './SettingsSubmenu'
@@ -35,12 +35,14 @@ export function MobileNav({ user, isSigningOut, onSignOut }: NavProps) {
               </Anchor>
             )}
             <Button
+              size="md"
               color="red"
               disabled={isSigningOut}
               justify="flex-start"
               onClick={onSignOut}
               type="button"
               variant="subtle"
+              p={0}
             >
               {isSigningOut ? t('layout.signing_out') : t('layout.sign_out')}
             </Button>
