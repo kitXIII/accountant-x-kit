@@ -8,7 +8,7 @@ export function FilterHeader({ label, allLabel, options, value, onChange }: Filt
   return (
     <Menu position="bottom-start" shadow="md" width={220} withArrow withinPortal>
       <Menu.Target>
-        <UnstyledButton c={isActive ? 'blue' : undefined} fw={isActive ? 700 : 600}>
+        <UnstyledButton c={isActive ? 'blue' : undefined} fw={700} fz="sm">
           <Group gap={4} wrap="nowrap">
             {label}
             <IconChevronDown color={isActive ? 'var(--mantine-color-blue-6)' : undefined} size={14} />
